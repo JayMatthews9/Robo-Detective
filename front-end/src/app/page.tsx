@@ -21,7 +21,7 @@ export default function Home() {
             .
           </li>
           <li className="tracking-[-.01em]">
-            Save and see your changes instantly but never trust it lol.
+            Save and see your changes instantly but never trust it lol , try againb.
           </li>
         </ol>
 
