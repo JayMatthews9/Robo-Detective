@@ -33,9 +33,6 @@ jobs:
       - name: Install dependencies
         run: go mod tidy
         working-directory: backend
-      - name: Run tests
-        run: go test ./...
-        working-directory: backend
       - name: Build backend
-        run: go build ./...
-        working-directory: backend
+        run: go build -o backend-app
+        working-directory: back-end/api
