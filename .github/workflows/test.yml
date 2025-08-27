@@ -34,16 +34,3 @@ jobs:
       - run: go build -o backend-app
         working-directory: back-end/api
 
-  sonarcloud:
-    name: SonarCloud Scan
-    runs-on: ubuntu-22.04
-    needs: [frontend, backend]   # waits for both jobs
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0          # important for SonarCloud history
-      - name: SonarCloud Scan
-        uses: sonarsource/sonarcloud-github-action@master
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

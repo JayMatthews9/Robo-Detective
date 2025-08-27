@@ -13,7 +13,5 @@ func main() {
 	// Ping test
 	r.GET("/ping", getPong)
 
-	// Test comment 2
-
 	r.Run(":8080")
 }
