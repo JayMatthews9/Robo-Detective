@@ -17,6 +17,7 @@ jobs:
             node-version: 24.6
       - run: npm ci
         working-directory: front-end
+
       - run: npm run build
         working-directory: front-end
 
