@@ -14,10 +14,9 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-            node-version: 24.6
+          node-version: '24.x'
       - run: npm ci
         working-directory: front-end
-
       - run: npm run build
         working-directory: front-end
 
@@ -30,9 +29,21 @@ jobs:
         uses: actions/setup-go@v4
         with:
           go-version: '1.24'
-      - name: Install dependencies
-        run: go mod tidy
+      - run: go mod tidy
         working-directory: back-end
-      - name: Build backend
-        run: go build -o backend-app
+      - run: go build -o backend-app
         working-directory: back-end/api
+
+  sonarcloud:
+    name: SonarCloud Scan
+    runs-on: ubuntu-22.04
+    needs: [frontend, backend]   # waits for both jobs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # important for SonarCloud history
+      - name: SonarCloud Scan
+        uses: sonarsource/sonarcloud-github-action@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
