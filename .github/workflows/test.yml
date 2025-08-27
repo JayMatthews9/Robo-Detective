@@ -10,7 +10,7 @@ jobs:
     name: Frontend Tests
     runs-on: ubuntu-22.04
     container:
-      image: node:20
+      image: node:24.6.0
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js
