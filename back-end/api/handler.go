@@ -11,5 +11,5 @@ import (
 
 func getPong(c *gin.Context) {
 
-	c.JSON(http.StatusOK, gin.H{"message": "Ping !! :p"})
+	c.JSON(http.StatusOK, gin.H{"message": "Ping !! :p , lol"})
 }
