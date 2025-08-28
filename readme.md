@@ -51,4 +51,13 @@ Children learn to identify AI-generated text through interactive lessons, quizze
 3. **Promote online safety** through innovation, gamification, and trust.
 
 ---
+## Team Details
+
+| Name    | Expertise               | Responsibilities            |
+|---------|-------------------------|-----------------------------|
+| Jay     | Masters of IT           | Front End , Project Managment , Documentation   |
+| Alicia  | Masters of Data Science | Backend , Documentation , Visualization         |
+| Sejal   | Masters of Data Science | Backend , Documentation ,  Project Managment                |
+| Vaughan | Masters of IT           | Front End , Middle End , Testing and quality control |
+| Pranav  | Masters of CyberSecurity| Front End , Middle End , Backend , Security , Documentation |
 
