@@ -1,47 +1,30 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+// Import styles of packages that you've installed.
+// All packages except `@mantine/hooks` require styles imports
+import '@mantine/core/styles.css';
 
-import { Provider } from "@/components/ui/provider"
+import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from '@mantine/core';
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-export const metadata: Metadata = {
-  title: "Robo Detective",
-  description: "Detect the Fake, See Truth in Sight",
+export const metadata = {
+  title: 'My Mantine app',
+  description: 'I have followed setup instructions carefully',
 };
 
-// export default function RootLayout({
-//   children,
-// }: Readonly<{
-//   children: React.ReactNode;
-// }>) {
-//   return (
-//     <html lang="en">
-//       <body
-//         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-//       >
-//         {children}
-//       </body>
-//     </html>
-//   );
-// }
-
-export default function RootLayout(props: { children: React.ReactNode }) {
-  const { children } = props
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  
   return (
-    <html suppressHydrationWarning>
+    <html lang="en" {...mantineHtmlProps}>
+      <head>
+        <ColorSchemeScript/>
+      </head>
       <body>
-        <Provider>{children}</Provider>
+        <MantineProvider>
+                  <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+{children}</div></MantineProvider>
       </body>
     </html>
-  )
+  );
 }
