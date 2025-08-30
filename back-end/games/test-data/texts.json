@@ -1,0 +1,16 @@
+[
+  {
+    "AI": true,
+    "Difficulty": "hard",
+    "Points": 100,
+    "Tags": ["misinformation", "logic"],
+    "Text": "This is an AI generated text."
+  },
+  {
+    "AI": false,
+    "Difficulty": "medium",
+    "Points": 50,
+    "Tags": ["spelling error", "factual"],
+    "Text": "This is a naturally writen text"
+  }
+]
