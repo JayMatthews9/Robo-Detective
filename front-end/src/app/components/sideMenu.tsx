@@ -1,7 +1,6 @@
-"use client";
-
-import { useState, useEffect } from "react";
-import { useRouter, usePathname } from "next/navigation"; // Add usePathname
+"use client"
+import React, { useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import {
   IconCalendarStats,
   IconDeviceDesktopAnalytics,
@@ -14,8 +13,25 @@ import {
   IconUser,
   IconDeviceGamepad2,
   IconUserHeart,
+  IconPencil,
+  IconTrash,
 } from "@tabler/icons-react";
-import { Center, Stack, Tooltip, UnstyledButton } from "@mantine/core";
+import {
+  Center,
+  Stack,
+  Tooltip,
+  UnstyledButton,
+  Modal,
+  Avatar,
+  Button,
+  Text,
+  ActionIcon,
+  Anchor,
+  Badge,
+  Group,
+  Table,
+} from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
 import { MantineLogo } from "@mantinex/mantine-logo";
 import classes from "../css/NavbarMinimal.module.css";
 
@@ -51,13 +67,69 @@ const mockdata = [
   { icon: IconUser, label: "Account", path: "/account" },
 ];
 
+const data = [
+  {
+    avatar:
+      "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-1.png",
+    name: "Robert Wolfkisser",
+
+  },
+  {
+    avatar:
+      "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-7.png",
+    name: "Jill Jailbreaker",
+
+  },
+  {
+    avatar:
+      "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-2.png",
+    name: "Henry Silkeater",
+
+  },
+  {
+    avatar:
+      "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-3.png",
+    name: "Bill Horsefighter",
+
+  },
+  {
+    avatar:
+      "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-10.png",
+    name: "Jeremy Footviewer",
+
+  },
+];
+
+
+
+function UsersTable() {
+  return (
+    <Table withRowBorders={false} verticalSpacing="sm" highlightOnHover>
+      <Table.Tbody>
+        {data.map((item) => (
+          <Table.Tr key={item.name}>
+            <Table.Td>
+              <Group gap="sm" justify="center">
+                <Avatar size={30} src={item.avatar} radius={30} />
+                <Button  radius="md"  variant="transparent" color="gray">
+                  <Text fz="sm">
+                  {item.name}
+                </Text></Button>
+              </Group>
+            </Table.Td>
+          </Table.Tr>
+        ))}
+      </Table.Tbody>
+    </Table>
+  );
+}
+
+
 export function SideBar() {
   const router = useRouter();
   const pathname = usePathname();
 
-  // Find index matching current path or default to 0
   const currentIndex = mockdata.findIndex((link) => link.path === pathname);
-
   const [active, setActive] = useState(currentIndex === -1 ? 0 : currentIndex);
 
   const handleClick = (index: number, path: string) => {
@@ -74,6 +146,8 @@ export function SideBar() {
     />
   ));
 
+  const [opened, { open, close }] = useDisclosure(false);
+
   return (
     <nav className={classes.navbar} style={{ height: "100vh" }}>
       <Center>
@@ -86,11 +160,24 @@ export function SideBar() {
         </Stack>
       </div>
 
+      <Modal
+        opened={opened}
+        onClose={close}
+        title="Change Profile"
+        overlayProps={{ backgroundOpacity: 0.55, blur: 3 }}
+        centered
+        size="lg"
+      >
+        <Table.ScrollContainer minWidth={200}>
+          <UsersTable />
+        </Table.ScrollContainer>
+      </Modal>
+
       <Stack justify="center" gap={0}>
         <NavbarLink
           icon={IconSwitchHorizontal}
           label="Change Profiles"
-          onClick={() => alert("Change account clicked")}
+          onClick={open}
         />
         <NavbarLink
           icon={IconLogout}
