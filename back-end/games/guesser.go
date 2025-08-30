@@ -1,7 +1,7 @@
 package games
 
 type Guesser interface {
-	AddProgress(string, int, bool)
+	AddProgress(string, bool)
 	AddScore(int)
 	GetProgress() map[string]Progress
 	GetProgressByTag(string) (Progress, bool)
@@ -25,12 +25,12 @@ func NewGame() *Game {
 	}
 }
 
-func (g *Game) AddProgress(tag string, val int, success bool) {
+func (g *Game) AddProgress(tag string, success bool) {
 	prog := g.prog[tag]
 	if success {
-		prog.Successes += val
+		prog.Successes++
 	} else {
-		prog.Failures += val
+		prog.Failures++
 	}
 	g.prog[tag] = prog
 }

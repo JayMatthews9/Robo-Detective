@@ -23,7 +23,7 @@ func LoadTextEntries(filename string) ([]TextEntry, error) {
 	return entries, nil
 }
 
-func main() {
+func StartGame() {
 
 	entries, err := LoadTextEntries("./test-data/texts.json")
 
@@ -38,7 +38,7 @@ func main() {
 
 	for textGuess.current < len(textGuess.Texts) {
 		entry := textGuess.Texts[textGuess.current]
-		fmt.Println(entry)
+		fmt.Println(entry.Text)
 		fmt.Println("Is this AI? (y/n): ")
 
 		var input string

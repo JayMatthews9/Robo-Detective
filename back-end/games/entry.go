@@ -11,37 +11,37 @@ type Comparer interface {
 }
 
 type Entry struct {
-	ai         bool
-	difficulty string
-	points     int
-	tags       []string
+	AI         bool
+	Difficulty string
+	Points     int
+	Tags       []string
 }
 
 func (e *Entry) AddTag(tag string) {
-	e.tags = append(e.tags, tag)
+	e.Tags = append(e.Tags, tag)
 }
 
 func (e *Entry) GetDifficulty() (string, int) {
-	return e.difficulty, e.points
+	return e.Difficulty, e.Points
 }
 
 func (e *Entry) GetTags() []string {
-	return e.tags
+	return e.Tags
 }
 
 func (e *Entry) IsAI() bool {
-	return e.ai
+	return e.AI
 }
 
-func (e *Entry) Setai(ai bool) {
-	e.ai = ai
+func (e *Entry) Setai(AI bool) {
+	e.AI = AI
 }
 
-func (e *Entry) SetDifficulty(difficulty string, points int) {
-	e.difficulty = difficulty
-	e.points = points
+func (e *Entry) SetDifficulty(Difficulty string, Points int) {
+	e.Difficulty = Difficulty
+	e.Points = Points
 }
 
-func (e *Entry) SetTags(tags []string) {
-	e.tags = tags
+func (e *Entry) SetTags(Tags []string) {
+	e.Tags = Tags
 }
