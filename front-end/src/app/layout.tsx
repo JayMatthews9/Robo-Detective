@@ -18,10 +18,10 @@ export default function RootLayout({
   return (
     <html lang="en" {...mantineHtmlProps}>
       <head>
-        <ColorSchemeScript/>
+        <ColorSchemeScript defaultColorScheme="dark" />
       </head>
       <body>
-        <MantineProvider>
+        <MantineProvider defaultColorScheme="dark"> 
                   <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
 {children}</div></MantineProvider>
       </body>
