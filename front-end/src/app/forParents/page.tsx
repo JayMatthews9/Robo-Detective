@@ -14,13 +14,14 @@ import classes from "../css/HeroTitle.module.css";
 import { SideBar } from "../components/sideMenu";
 import { CardGradient } from "../components/cardGradient";
 import { IconNews, IconGavel, IconSchool } from "@tabler/icons-react";
-[
+
+const mockNews = [
   {
-    "title": "AI Images vs Real Photography: Can You Tell the Difference?",
+    "title": "The Death Of Chevron Hurts But Wont Necessarily Kill AI Regulation",
     "author": "Tech Insights Magazine",
     "date": "2025-07-15",
     "summary": "With tools like MidJourney and Stable Diffusion, AI-generated photos are nearly indistinguishable from real images. Experts share how subtle details reveal authenticity.",
-    "content_link": "https://example.com/articles/ai-vs-real-photos",
+    "content_link": "https://www.forbes.com/sites/johannacostigan/2024/07/22/the-death-of-chevron-hurts-but-wont-necessarily-kill-ai-regulation/",
     "content": "AI-powered tools like MidJourney and Stable Diffusion have revolutionized visual creativity. With a simple prompt, anyone can generate images that mimic the precision and beauty of professional photography. This democratization of image creation has sparked new artistic movements and provided advertisers and creators with cost-effective solutions.\n\nYet, the line between authentic and synthetic images is becoming increasingly difficult to draw. Experts often point to irregularities such as warped hands, unnatural shadows, or unrealistic reflections as indicators of AI manipulation. But as algorithms improve, even these cues are fading, leaving audiences questioning what can be trusted.\n\nThe debate goes beyond aesthetics—it touches on ethics and authenticity. If AI can generate flawless portraits or landscapes, what does this mean for professional photographers? And more importantly, how will society adapt to a world where seeing is no longer believing?"
   },
   {
@@ -55,49 +56,6 @@ import { IconNews, IconGavel, IconSchool } from "@tabler/icons-react";
     "content_link": "https://example.com/articles/ai-literacy-in-schools",
     "content": "Schools are starting to integrate AI literacy into their curricula, recognizing that future generations will grow up in a world full of synthetic media. Teachers are designing interactive lessons that expose students to AI-generated essays, altered photos, and even fabricated audio clips.\n\nThese lessons are not just about technical skills but also critical thinking. By comparing real and AI-generated content, students learn to question sources, evaluate credibility, and recognize common red flags. Discussions also cover the ethical side of AI, including plagiarism, consent, and the risks of spreading misinformation.\n\nThe goal is to empower students to become discerning digital citizens. Understanding how AI works, and its potential pitfalls, ensures that young people are not passive consumers but active participants in shaping a responsible digital future."
   }
-]
-
-const mockNews = [
-  {
-    title: "Government launches AI literacy initiative in schools",
-    url: "https://example.com/article-1",
-  },
-  {
-    title: "How to help kids detect fake news and deepfakes",
-    url: "https://example.com/article-2",
-  },
-  {
-    title: "UNESCO pushes digital literacy globally",
-    url: "https://example.com/article-3",
-  },
-  {
-    title: "Top 5 AI-generated content red flags",
-    url: "https://example.com/article-4",
-  },
-  {
-    title: "UK schools introduce AI awareness week",
-    url: "https://example.com/article-5",
-  },
-  {
-    title: "Government launches AI literacy initiative in schools",
-    url: "https://example.com/article-1",
-  },
-  {
-    title: "Government launches AI literacy initiative in schools",
-    url: "https://example.com/article-1",
-  },
-  {
-    title: "Government launches AI literacy initiative in schools",
-    url: "https://example.com/article-1",
-  },
-  {
-    title: "Government launches AI literacy initiative in schools",
-    url: "https://example.com/article-1",
-  },
-  {
-    title: "Government launches AI literacy initiative in schools",
-    url: "https://example.com/article-1",
-  },
 ];
 
 const governmentPolicies = [
@@ -125,8 +83,8 @@ const governmentPolicies = [
 
 const researchArticles = [
   {
-    title: "Study: Teens struggle to identify deepfakes",
-    url: "https://example.com/research-1",
+    title: "Professional Regulation and Change in Times of Crisis: Differing Opportunities Within and Across Ecologies",
+    url: "https://www.semanticscholar.org/paper/80d4660db0d1b8b5310c2a50b0b3935a16934719",
   },
   {
     title: "AI literacy improves critical thinking in students",
