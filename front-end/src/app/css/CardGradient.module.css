@@ -1,0 +1,26 @@
+/* css/CardGradient.module.css */
+.card {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform 150ms ease,
+    box-shadow 100ms ease;
+  padding: var(--mantine-spacing-xl);
+  padding-left: calc(var(--mantine-spacing-xl) * 1.5);
+
+  &:hover {
+    box-shadow: var(--mantine-shadow-sm);
+    transform: scale(1.01);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 6px;
+    background-image: var(--sidebar-gradient);
+  }
+}
