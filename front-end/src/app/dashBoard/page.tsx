@@ -1,60 +1,99 @@
-import { Button, Container, Group, Text } from '@mantine/core';
-import { GithubIcon } from '@mantinex/dev-icons';
-import classes from '../css/HeroTitle.module.css';
-import { SideBar } from '../components/sideMenu';
+"use client";
 
-export default function Home() {
+import classes from "../css/HeroTitle.module.css";
+import { SideBar } from "../components/sideMenu";
+import {
+  Stack,
+  Button,
+  Container,
+  Grid,
+  Group,
+  Text,
+  SimpleGrid,
+} from "@mantine/core";
+
+import { IconPhoto } from "@tabler/icons-react";
+import { StatsSegments } from "../components/statsSegments";
+
+import { Carousel } from "@mantine/carousel";
+import { StatsCarousel } from "../components/statsCarousel";
+import { LeaderBoard } from "../components/leaderBoard";
+
+export default function dashBoard() {
   return (
     <>
-        {/* Content area with sidebar and main side-by-side */}
-        <div style={{ display: 'flex', flex: 1 }}>
-          <SideBar />
-          <main style={{ flex: 1 }}>
-            <div className={classes.wrapper}>
-              <Container size={700} className={classes.inner}>
-                <h1 className={classes.title}>
-                  A{' '}
-                  <Text
-                    component="span"
-                    variant="gradient"
-                    gradient={{ from: 'blue', to: 'cyan' }}
-                    inherit
+      {/* Content area with sidebar and main side-by-side */}
+      <div style={{ display: "flex", flex: 1 }}>
+        <SideBar />
+        <main style={{ flex: 1 }}>
+          <div className={classes.wrapper}>
+            <Container size={1400} className={classes.inner}>
+              <h1 className={classes.title}>
+                Welcome to the{" "}
+                <Text
+                  component="span"
+                  variant="gradient"
+                  gradient={{ from: "green", to: "blue" }}
+                  inherit
+                >
+                  AI Literacy Arcade
+                </Text>{" "}
+                — where learning meets play! Challenge yourself with fun games
+                that teach you how to detect AI-generated content, fake news,
+                and digital manipulation.
+              </h1>
+            </Container>
+            <Container size={1400} my="md">
+              <Group className={classes.controls}>
+                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+                  <Stack
+                    bg="var(--mantine-color-body)"
+                    align="stretch"
+                    justify="center"
+                    gap="md"
                   >
-                    dashboard
-                  </Text>{' '}
-                  for interactive stats, insights, and control – built with reusable React components and hooks
-                </h1>
-
-                <Text className={classes.description} c="dimmed">
-                  Build fully functional accessible web applications with ease – Mantine includes more
-                  than 100 customizable components and hooks to cover you in any situation
-                </Text>
-
-                <Group className={classes.controls}>
-                  <Button
-                    size="xl"
-                    className={classes.control}
-                    variant="gradient"
-                    gradient={{ from: 'blue', to: 'cyan' }}
-                  >
-                    Get started
-                  </Button>
-
-                  <Button
-                    component="a"
-                    href="https://github.com/mantinedev/mantine"
-                    size="xl"
-                    variant="default"
-                    className={classes.control}
-                    leftSection={<GithubIcon size={20} />}
-                  >
-                    GitHub
-                  </Button>
-                </Group>
-              </Container>
-            </div>
-          </main>
-
+                    <Text>Latest Games</Text>
+                    <Button
+                      justify="center"
+                      fullWidth
+                      leftSection={<IconPhoto size={14} />}
+                      variant="default"
+                      mt="md"
+                    >
+                      Game 1
+                    </Button>
+                    <Button
+                      justify="center"
+                      fullWidth
+                      leftSection={<IconPhoto size={14} />}
+                      variant="default"
+                      mt="md"
+                    >
+                      Game 2
+                    </Button>
+                    <Button
+                      justify="center"
+                      fullWidth
+                      leftSection={<IconPhoto size={14} />}
+                      variant="default"
+                      mt="md"
+                    >
+                      Game 3
+                    </Button>
+                  </Stack>
+                  <Grid gutter="md">
+                    <Grid.Col>
+                      <LeaderBoard />
+                    </Grid.Col>
+                    <Grid.Col>
+                      <StatsCarousel />
+                    </Grid.Col>
+                  </Grid>
+                </SimpleGrid>
+              </Group>
+            </Container>
+          </div>
+        </main>
       </div>
     </>
   );

@@ -1,4 +1,3 @@
-/* css/CardGradient.module.css */
 .card {
   position: relative;
   cursor: pointer;
@@ -23,4 +22,15 @@
     width: 6px;
     background-image: var(--sidebar-gradient);
   }
+}
+
+.link {
+  text-decoration: none;
+  color: inherit;
+  transition: color 0.2s ease;
+}
+
+.link:hover {
+  text-decoration: none;
+  color: var(--hover-link-color, var(--mantine-color-gray-7));
 }
