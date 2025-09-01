@@ -15,14 +15,22 @@ func getPong(c *gin.Context) {
 }
 
 func getTextGame(c *gin.Context) {
-	textGame, err := games.StartGame()
+	gameID := c.Query("id")
 
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err})
-		return
+	game, ok := games.GetGame(gameID)
+	if !ok {
+		game = games.NewTextGame()
+		games.SaveGame(gameID, game)
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": textGame.Texts})
+	texts := make([]string, len(game.Texts))
+	for i, entry := range game.Texts {
+		texts[i] = entry.Text
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": texts,
+	})
 }
 
 func postGuess(c *gin.Context) {
@@ -34,4 +42,15 @@ func postGuess(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid payload"})
 		return
 	}
+
+	gameID := c.Query("id")
+
+	game, ok := games.GetGame(gameID)
+
+	if !ok {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "no saved game"})
+		return
+	}
+
+	game.Guess(payload.AI)
 }
