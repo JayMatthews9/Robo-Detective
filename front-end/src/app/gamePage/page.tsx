@@ -2,7 +2,6 @@ import { Button, Container, Group, Text } from '@mantine/core';
 import { GithubIcon } from '@mantinex/dev-icons';
 import classes from '../css/HeroTitle.module.css';
 import { SideBar } from '../components/sideMenu';
-import { TextGamePanel } from '../components/TextGame';
 
 export default function Home() {
   return (
@@ -53,10 +52,10 @@ export default function Home() {
                     GitHub
                   </Button>
                 </Group>
-                <TextGamePanel/>
               </Container>
             </div>
           </main>
+
       </div>
     </>
   );
