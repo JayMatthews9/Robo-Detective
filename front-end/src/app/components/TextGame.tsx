@@ -56,7 +56,7 @@ const data = [
 
 async function handleGuess(ai: boolean) {
   try {
-    const res = await fetch('/api/textgame/guess', {
+    const res = await fetch('http://localhost:8080/api/textgame/guess', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ai }),

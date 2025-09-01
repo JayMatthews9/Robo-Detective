@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"strings"
 )
 
 func LoadTextEntries(filename string) ([]TextEntry, error) {
@@ -23,20 +22,22 @@ func LoadTextEntries(filename string) ([]TextEntry, error) {
 	return entries, nil
 }
 
-func StartGame() {
+func StartGame() (TextGame, error) {
 
 	entries, err := LoadTextEntries("./test-data/texts.json")
 
 	if err != nil {
 		fmt.Println("Error loading text entries:", err)
-		return
+		return TextGame{}, err
 	}
 
 	textGuess := NewTextGame()
 
 	textGuess.Texts = entries
 
-	for textGuess.current < len(textGuess.Texts) {
+	return *textGuess, nil
+
+	/* for textGuess.current < len(textGuess.Texts) {
 		entry := textGuess.Texts[textGuess.current]
 		fmt.Println(entry.Text)
 		fmt.Println("Is this AI? (y/n): ")
@@ -49,5 +50,5 @@ func StartGame() {
 		textGuess.Guess(ai)
 	}
 	fmt.Println("Final score:", textGuess.GetScore())
-	fmt.Println("Progress:", textGuess.GetProgress())
+	fmt.Println("Progress:", textGuess.GetProgress()) */
 }
