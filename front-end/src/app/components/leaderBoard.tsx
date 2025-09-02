@@ -38,7 +38,7 @@ export function LeaderBoard() {
     const negativeReviews = (row.reviews.negative / totalReviews) * 100;
 
     return (
-      <Table.Tr key={row.Player}>
+      <Table.Tr key={row.Player} >
         <Table.Td>
           <Anchor component="button" fz="sm">
             {row.Player}

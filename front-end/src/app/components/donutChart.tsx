@@ -6,9 +6,8 @@ import { DonutData } from '../mockData/data'; // Replace with your actual data
 export function DonutGraph() {
   return (
     <Paper
-      withBorder
       p="md"
-      radius="md"
+      radius="xl"
       h={400}
       style={{
         display: 'flex',
@@ -35,7 +34,7 @@ export function DonutGraph() {
           size={220} // slightly larger for better visibility in card
           thickness={28}
           data={DonutData}
-          chartLabel="Users by country"
+          chartLabel="Activity Breakdown"
         />
       </div>
     </Paper>
