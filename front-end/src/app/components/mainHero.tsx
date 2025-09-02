@@ -10,14 +10,9 @@ import { Jua } from "next/font/google";
 
 const jua = Jua({ subsets: ["latin"], weight: "400" });
 
-// If your image is in /public, reference it as "/hero.jpg"
-// If it's in src/app/assets/, import it:
-// import hero from "../assets/hero.jpg";
-
 export default function Hero() {
   return (
     <section className={classes.hero}>
-      {/* Background image */}
       <Image
         src="/HeroImage.jpg"
         alt="Parent and Child interacting with a laptop"
@@ -26,10 +21,8 @@ export default function Hero() {
         style={{ objectFit: "cover"}}
       />
 
-      {/* Optional gradient/colour wash */}
       <Box className={classes.overlay} />
 
-      {/* Foreground content */}
       <Box className={`${jua.className} ${classes.content}`}>
         <Title order={1} className={`${jua.className} ${classes.title}`}>
           Your kid's online safety, <br/>made fun.
