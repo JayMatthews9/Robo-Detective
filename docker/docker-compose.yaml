@@ -14,6 +14,27 @@ services:
       custom_net:
         ipv4_address: 172.25.0.10
 
+  loader:
+    image: postgres:16
+    container_name: pg_loader_once
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      - db
+    entrypoint: [ "/bin/bash", "-lc" ]
+    command: >
+      "echo 'Waiting for Postgres...' &&
+       until pg_isready -h db -U ${POSTGRES_USER} -d ${POSTGRES_DB}; do sleep 2; done &&
+       echo 'Running load.sql' &&
+       psql -h db -U ${POSTGRES_USER} -d ${POSTGRES_DB} -f /load.sql &&
+       echo 'CSV load complete'"
+    volumes:
+      - ../back-end/Datasets:/data:ro
+      - ./load.sql:/load.sql:ro
+    networks:
+      - custom_net
+    restart: "no"
+
   pgadmin4:
     ports:
       - 5050:80

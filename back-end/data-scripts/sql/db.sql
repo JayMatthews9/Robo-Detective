@@ -8,12 +8,12 @@ DROP TABLE IF EXISTS "Category";
 DROP TABLE IF EXISTS "State";
 
 CREATE TABLE "State" (
-  "State_Id"   INTEGER PRIMARY KEY,
+  "State_id"   INTEGER PRIMARY KEY,
   "State_Name" VARCHAR(50) NOT NULL
 );
 
 CREATE TABLE "Category" (
-  "Category_Id"    INTEGER PRIMARY KEY,
+  "Category_id"    INTEGER PRIMARY KEY,
   "Category_Type"  VARCHAR(30) NOT NULL,
   "Category_Value" VARCHAR(50) NOT NULL
 );
@@ -23,28 +23,28 @@ CREATE TABLE "Internet_Access" (
   "State_id"                 INTEGER NOT NULL,
   "With_Internet"            INTEGER,
   "Total_Households"         INTEGER,
-  "With_Internet_Percentage" INTEGER CHECK ("With_Internet_Percentage" BETWEEN 0 AND 100),
+  "With_Internet_Percentage" DECIMAL(4,1) CHECK ("With_Internet_Percentage" BETWEEN 0 AND 100),
   PRIMARY KEY ("Year","State_id")
 );
 
 CREATE TABLE "Children_Cyberbullying" (
   "State_id"      INTEGER NOT NULL,
   "Cyberbullying" VARCHAR(20) NOT NULL,
-  "Percentage"    INTEGER CHECK ("Percentage" BETWEEN 0 AND 100),
+  "Percentage"    DECIMAL(4,1) CHECK ("Percentage" BETWEEN 0 AND 100),
   PRIMARY KEY ("State_id","Cyberbullying")
 );
 
 CREATE TABLE "Inappropriate_Material" (
   "State_id"        INTEGER NOT NULL,
   "Exposure_Status" VARCHAR(20) NOT NULL,
-  "Percentage"      INTEGER CHECK ("Percentage" BETWEEN 0 AND 100),
+  "Percentage"      DECIMAL(4,1) CHECK ("Percentage" BETWEEN 0 AND 100),
   PRIMARY KEY ("State_id","Exposure_Status")
 );
 
 CREATE TABLE "Children_Mobile_Access" (
   "Year"              INTEGER NOT NULL,
   "Category_id"       INTEGER NOT NULL,
-  "Access_Percentage" DECIMAL(5,4) CHECK ("Access_Percentage" BETWEEN 0 AND 100),
+  "Access_Percentage" DECIMAL(4,1) CHECK ("Access_Percentage" BETWEEN 0 AND 100),
   PRIMARY KEY ("Year","Category_id")
 );
 
@@ -52,7 +52,7 @@ CREATE TABLE "Children_Mobile_Usage" (
   "Year"             INTEGER NOT NULL,
   "Category_id"      INTEGER NOT NULL,
   "Activity"         VARCHAR(80) NOT NULL,
-  "Usage_Percentage" DECIMAL(5,4) CHECK ("Usage_Percentage" BETWEEN 0 AND 100),
+  "Usage_Percentage" DECIMAL(4,1) CHECK ("Usage_Percentage" BETWEEN 0 AND 100),
   PRIMARY KEY ("Year","Category_id","Activity")
 );
 
@@ -64,16 +64,16 @@ CREATE TABLE "Children_InternetUseHours" (
 );
 
 ALTER TABLE "Internet_Access"
-  ADD FOREIGN KEY ("State_id") REFERENCES "State" ("State_Id");
+  ADD FOREIGN KEY ("State_id") REFERENCES "State" ("State_id");
 
 ALTER TABLE "Children_Cyberbullying"
-  ADD FOREIGN KEY ("State_id") REFERENCES "State" ("State_Id");
+  ADD FOREIGN KEY ("State_id") REFERENCES "State" ("State_id");
 
 ALTER TABLE "Inappropriate_Material"
-  ADD FOREIGN KEY ("State_id") REFERENCES "State" ("State_Id");
+  ADD FOREIGN KEY ("State_id") REFERENCES "State" ("State_id");
 
 ALTER TABLE "Children_Mobile_Access"
-  ADD FOREIGN KEY ("Category_id") REFERENCES "Category" ("Category_Id");
+  ADD FOREIGN KEY ("Category_id") REFERENCES "Category" ("Category_id");
 
 ALTER TABLE "Children_Mobile_Usage"
-  ADD FOREIGN KEY ("Category_id") REFERENCES "Category" ("Category_Id");
+  ADD FOREIGN KEY ("Category_id") REFERENCES "Category" ("Category_id");

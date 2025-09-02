@@ -1,0 +1,661 @@
+Year,Category_id,Activity,Usage_Percentage
+2015,1,Access the internet,30.2
+2015,1,Call my friends,31.4
+2015,1,Call parents/family,51.7
+2015,1,Listen to music,43.0
+2015,1,Play games,57.9
+2015,1,Receive calls from parents/family,48.4
+2015,1,Send or receive picture messages,27.5
+2015,1,Send or receive texts,49.5
+2015,1,Take photos/videos,58.8
+2015,1,Use apps,49.8
+2015,2,Access the internet,49.5
+2015,2,Call my friends,49.3
+2015,2,Call parents/family,73.6
+2015,2,Listen to music,63.8
+2015,2,Play games,64.2
+2015,2,Receive calls from parents/family,70.7
+2015,2,Send or receive picture messages,47.4
+2015,2,Send or receive texts,76.4
+2015,2,Take photos/videos,68.0
+2015,2,Use apps,64.0
+2015,5,Access the internet,36.0
+2015,5,Call my friends,34.6
+2015,5,Call parents/family,56.7
+2015,5,Listen to music,50.4
+2015,5,Play games,62.2
+2015,5,Receive calls from parents/family,53.0
+2015,5,Send or receive picture messages,32.7
+2015,5,Send or receive texts,53.4
+2015,5,Take photos/videos,58.9
+2015,5,Use apps,53.3
+2015,6,Access the internet,34.5
+2015,6,Call my friends,28.7
+2015,6,Call parents/family,52.9
+2015,6,Listen to music,42.5
+2015,6,Play games,62.7
+2015,6,Receive calls from parents/family,52.0
+2015,6,Send or receive picture messages,24.3
+2015,6,Send or receive texts,46.4
+2015,6,Take photos/videos,49.9
+2015,6,Use apps,51.4
+2015,7,Access the internet,37.4
+2015,7,Call my friends,39.8
+2015,7,Call parents/family,60.1
+2015,7,Listen to music,57.5
+2015,7,Play games,61.7
+2015,7,Receive calls from parents/family,53.8
+2015,7,Send or receive picture messages,40.2
+2015,7,Send or receive texts,59.6
+2015,7,Take photos/videos,67.0
+2015,7,Use apps,55.1
+2015,8,Access the internet,35.4
+2015,8,Call my friends,33.3
+2015,8,Call parents/family,55.5
+2015,8,Listen to music,50.7
+2015,8,Play games,64.9
+2015,8,Receive calls from parents/family,51.8
+2015,8,Send or receive picture messages,36.3
+2015,8,Send or receive texts,52.5
+2015,8,Take photos/videos,58.7
+2015,8,Use apps,52.9
+2015,9,Access the internet,36.8
+2015,9,Call my friends,38.5
+2015,9,Call parents/family,57.7
+2015,9,Listen to music,54.4
+2015,9,Play games,60.1
+2015,9,Receive calls from parents/family,53.5
+2015,9,Send or receive picture messages,32.5
+2015,9,Send or receive texts,53.3
+2015,9,Take photos/videos,61.0
+2015,9,Use apps,51.1
+2015,10,Access the internet,32.8
+2015,10,Call my friends,29.4
+2015,10,Call parents/family,51.3
+2015,10,Listen to music,43.5
+2015,10,Play games,58.8
+2015,10,Receive calls from parents/family,47.3
+2015,10,Send or receive picture messages,22.2
+2015,10,Send or receive texts,41.3
+2015,10,Take photos/videos,56.0
+2015,10,Use apps,52.1
+2015,11,Access the internet,35.7
+2015,11,Call my friends,33.3
+2015,11,Call parents/family,57.9
+2015,11,Listen to music,48.5
+2015,11,Play games,59.8
+2015,11,Receive calls from parents/family,53.2
+2015,11,Send or receive picture messages,29.0
+2015,11,Send or receive texts,56.0
+2015,11,Take photos/videos,57.9
+2015,11,Use apps,56.5
+2015,12,Access the internet,39.3
+2015,12,Call my friends,39.9
+2015,12,Call parents/family,59.8
+2015,12,Listen to music,51.8
+2015,12,Play games,65.4
+2015,12,Receive calls from parents/family,59.1
+2015,12,Send or receive picture messages,39.3
+2015,12,Send or receive texts,58.3
+2015,12,Take photos/videos,58.5
+2015,12,Use apps,50.9
+2015,13,Access the internet,19.8
+2015,13,Call my friends,13.5
+2015,13,Call parents/family,34.1
+2015,13,Listen to music,35.8
+2015,13,Play games,63.3
+2015,13,Receive calls from parents/family,28.5
+2015,13,Send or receive picture messages,13.7
+2015,13,Send or receive texts,19.4
+2015,13,Take photos/videos,44.2
+2015,13,Use apps,39.2
+2016,1,Access the internet,39.9
+2016,1,Call my friends,30.4
+2016,1,Call parents/family,48.6
+2016,1,Listen to music,46.3
+2016,1,Play games,61.7
+2016,1,Receive calls from parents/family,42.9
+2016,1,Send or receive picture messages,34.1
+2016,1,Send or receive texts,47.0
+2016,1,Take photos/videos,61.7
+2016,1,Use apps,58.1
+2016,2,Access the internet,51.6
+2016,2,Call my friends,55.4
+2016,2,Call parents/family,75.3
+2016,2,Listen to music,66.0
+2016,2,Play games,61.9
+2016,2,Receive calls from parents/family,75.0
+2016,2,Send or receive picture messages,50.0
+2016,2,Send or receive texts,76.6
+2016,2,Take photos/videos,75.7
+2016,2,Use apps,66.7
+2016,5,Access the internet,39.1
+2016,5,Call my friends,38.6
+2016,5,Call parents/family,56.9
+2016,5,Listen to music,52.5
+2016,5,Play games,62.7
+2016,5,Receive calls from parents/family,54.2
+2016,5,Send or receive picture messages,37.1
+2016,5,Send or receive texts,54.6
+2016,5,Take photos/videos,65.5
+2016,5,Use apps,57.2
+2016,6,Access the internet,38.7
+2016,6,Call my friends,35.6
+2016,6,Call parents/family,55.0
+2016,6,Listen to music,47.9
+2016,6,Play games,64.2
+2016,6,Receive calls from parents/family,50.1
+2016,6,Send or receive picture messages,30.6
+2016,6,Send or receive texts,48.4
+2016,6,Take photos/videos,58.5
+2016,6,Use apps,54.8
+2016,7,Access the internet,39.4
+2016,7,Call my friends,41.1
+2016,7,Call parents/family,58.4
+2016,7,Listen to music,56.2
+2016,7,Play games,61.4
+2016,7,Receive calls from parents/family,57.6
+2016,7,Send or receive picture messages,42.3
+2016,7,Send or receive texts,59.7
+2016,7,Take photos/videos,71.3
+2016,7,Use apps,59.1
+2016,8,Access the internet,38.0
+2016,8,Call my friends,40.2
+2016,8,Call parents/family,60.7
+2016,8,Listen to music,54.2
+2016,8,Play games,65.6
+2016,8,Receive calls from parents/family,58.0
+2016,8,Send or receive picture messages,41.5
+2016,8,Send or receive texts,56.1
+2016,8,Take photos/videos,64.9
+2016,8,Use apps,58.8
+2016,9,Access the internet,37.3
+2016,9,Call my friends,38.1
+2016,9,Call parents/family,55.5
+2016,9,Listen to music,53.0
+2016,9,Play games,63.8
+2016,9,Receive calls from parents/family,51.0
+2016,9,Send or receive picture messages,33.2
+2016,9,Send or receive texts,51.1
+2016,9,Take photos/videos,65.0
+2016,9,Use apps,53.6
+2016,10,Access the internet,42.9
+2016,10,Call my friends,30.8
+2016,10,Call parents/family,56.4
+2016,10,Listen to music,49.9
+2016,10,Play games,63.2
+2016,10,Receive calls from parents/family,54.9
+2016,10,Send or receive picture messages,35.9
+2016,10,Send or receive texts,56.8
+2016,10,Take photos/videos,65.8
+2016,10,Use apps,55.8
+2016,11,Access the internet,43.6
+2016,11,Call my friends,36.0
+2016,11,Call parents/family,52.4
+2016,11,Listen to music,48.1
+2016,11,Play games,60.9
+2016,11,Receive calls from parents/family,50.3
+2016,11,Send or receive picture messages,34.6
+2016,11,Send or receive texts,55.0
+2016,11,Take photos/videos,64.5
+2016,11,Use apps,60.6
+2016,12,Access the internet,33.2
+2016,12,Call my friends,46.4
+2016,12,Call parents/family,56.5
+2016,12,Listen to music,56.4
+2016,12,Play games,53.3
+2016,12,Receive calls from parents/family,54.5
+2016,12,Send or receive picture messages,35.1
+2016,12,Send or receive texts,54.0
+2016,12,Take photos/videos,70.0
+2016,12,Use apps,52.6
+2016,13,Access the internet,18.1
+2016,13,Call my friends,18.6
+2016,13,Call parents/family,34.4
+2016,13,Listen to music,36.1
+2016,13,Play games,64.8
+2016,13,Receive calls from parents/family,30.5
+2016,13,Send or receive picture messages,18.5
+2016,13,Send or receive texts,25.5
+2016,13,Take photos/videos,52.4
+2016,13,Use apps,40.9
+2017,1,Access the internet,41.3
+2017,1,Call my friends,30.2
+2017,1,Call parents/family,52.1
+2017,1,Listen to music,50.1
+2017,1,Play games,65.7
+2017,1,Receive calls from parents/family,50.4
+2017,1,Send or receive picture messages,33.3
+2017,1,Send or receive texts,52.6
+2017,1,Take photos/videos,58.5
+2017,1,Use apps,53.6
+2017,2,Access the internet,56.4
+2017,2,Call my friends,53.5
+2017,2,Call parents/family,69.0
+2017,2,Listen to music,67.5
+2017,2,Play games,67.4
+2017,2,Receive calls from parents/family,71.5
+2017,2,Send or receive picture messages,53.8
+2017,2,Send or receive texts,75.7
+2017,2,Take photos/videos,72.3
+2017,2,Use apps,70.9
+2017,5,Access the internet,41.7
+2017,5,Call my friends,35.5
+2017,5,Call parents/family,54.6
+2017,5,Listen to music,54.8
+2017,5,Play games,66.3
+2017,5,Receive calls from parents/family,53.6
+2017,5,Send or receive picture messages,38.9
+2017,5,Send or receive texts,54.8
+2017,5,Take photos/videos,64.1
+2017,5,Use apps,59.5
+2017,6,Access the internet,39.2
+2017,6,Call my friends,29.3
+2017,6,Call parents/family,48.2
+2017,6,Listen to music,46.7
+2017,6,Play games,67.9
+2017,6,Receive calls from parents/family,49.9
+2017,6,Send or receive picture messages,30.3
+2017,6,Send or receive texts,48.8
+2017,6,Take photos/videos,54.6
+2017,6,Use apps,57.4
+2017,7,Access the internet,43.9
+2017,7,Call my friends,41.0
+2017,7,Call parents/family,60.2
+2017,7,Listen to music,62.0
+2017,7,Play games,65.0
+2017,7,Receive calls from parents/family,56.8
+2017,7,Send or receive picture messages,46.6
+2017,7,Send or receive texts,60.2
+2017,7,Take photos/videos,72.7
+2017,7,Use apps,61.4
+2017,8,Access the internet,43.1
+2017,8,Call my friends,33.2
+2017,8,Call parents/family,54.3
+2017,8,Listen to music,53.3
+2017,8,Play games,70.2
+2017,8,Receive calls from parents/family,53.9
+2017,8,Send or receive picture messages,41.1
+2017,8,Send or receive texts,56.3
+2017,8,Take photos/videos,62.8
+2017,8,Use apps,60.8
+2017,9,Access the internet,33.7
+2017,9,Call my friends,33.6
+2017,9,Call parents/family,51.1
+2017,9,Listen to music,57.8
+2017,9,Play games,65.1
+2017,9,Receive calls from parents/family,52.2
+2017,9,Send or receive picture messages,33.6
+2017,9,Send or receive texts,54.0
+2017,9,Take photos/videos,61.0
+2017,9,Use apps,53.5
+2017,10,Access the internet,36.2
+2017,10,Call my friends,31.7
+2017,10,Call parents/family,45.5
+2017,10,Listen to music,47.1
+2017,10,Play games,51.3
+2017,10,Receive calls from parents/family,44.2
+2017,10,Send or receive picture messages,32.7
+2017,10,Send or receive texts,44.7
+2017,10,Take photos/videos,52.8
+2017,10,Use apps,48.1
+2017,11,Access the internet,45.9
+2017,11,Call my friends,38.5
+2017,11,Call parents/family,57.5
+2017,11,Listen to music,54.7
+2017,11,Play games,66.7
+2017,11,Receive calls from parents/family,54.1
+2017,11,Send or receive picture messages,40.9
+2017,11,Send or receive texts,56.3
+2017,11,Take photos/videos,68.5
+2017,11,Use apps,64.8
+2017,12,Access the internet,46.7
+2017,12,Call my friends,43.2
+2017,12,Call parents/family,62.9
+2017,12,Listen to music,58.0
+2017,12,Play games,65.3
+2017,12,Receive calls from parents/family,61.3
+2017,12,Send or receive picture messages,42.7
+2017,12,Send or receive texts,54.9
+2017,12,Take photos/videos,72.4
+2017,12,Use apps,63.8
+2017,13,Access the internet,19.2
+2017,13,Call my friends,12.2
+2017,13,Call parents/family,34.4
+2017,13,Listen to music,39.3
+2017,13,Play games,65.2
+2017,13,Receive calls from parents/family,28.6
+2017,13,Send or receive picture messages,20.8
+2017,13,Send or receive texts,24.4
+2017,13,Take photos/videos,56.5
+2017,13,Use apps,47.0
+2018,1,Access the internet,41.4
+2018,1,Call my friends,32.7
+2018,1,Call parents/family,49.8
+2018,1,Listen to music,50.6
+2018,1,Play games,67.0
+2018,1,Receive calls from parents/family,50.0
+2018,1,Send or receive picture messages,35.1
+2018,1,Send or receive texts,51.6
+2018,1,Take photos/videos,58.0
+2018,1,Use apps,59.9
+2018,2,Access the internet,59.8
+2018,2,Call my friends,61.1
+2018,2,Call parents/family,73.2
+2018,2,Listen to music,74.6
+2018,2,Play games,71.0
+2018,2,Receive calls from parents/family,71.5
+2018,2,Send or receive picture messages,57.5
+2018,2,Send or receive texts,78.5
+2018,2,Take photos/videos,76.5
+2018,2,Use apps,77.9
+2018,5,Access the internet,43.8
+2018,5,Call my friends,39.2
+2018,5,Call parents/family,55.5
+2018,5,Listen to music,58.0
+2018,5,Play games,70.8
+2018,5,Receive calls from parents/family,53.2
+2018,5,Send or receive picture messages,39.7
+2018,5,Send or receive texts,54.9
+2018,5,Take photos/videos,65.8
+2018,5,Use apps,65.4
+2018,6,Access the internet,42.6
+2018,6,Call my friends,36.2
+2018,6,Call parents/family,52.4
+2018,6,Listen to music,51.4
+2018,6,Play games,73.7
+2018,6,Receive calls from parents/family,50.9
+2018,6,Send or receive picture messages,34.0
+2018,6,Send or receive texts,49.4
+2018,6,Take photos/videos,59.7
+2018,6,Use apps,62.7
+2018,7,Access the internet,44.9
+2018,7,Call my friends,41.9
+2018,7,Call parents/family,58.4
+2018,7,Listen to music,64.0
+2018,7,Play games,68.2
+2018,7,Receive calls from parents/family,55.3
+2018,7,Send or receive picture messages,45.0
+2018,7,Send or receive texts,60.0
+2018,7,Take photos/videos,71.4
+2018,7,Use apps,67.8
+2018,8,Access the internet,47.0
+2018,8,Call my friends,44.0
+2018,8,Call parents/family,58.0
+2018,8,Listen to music,61.3
+2018,8,Play games,74.4
+2018,8,Receive calls from parents/family,54.7
+2018,8,Send or receive picture messages,44.1
+2018,8,Send or receive texts,56.8
+2018,8,Take photos/videos,68.7
+2018,8,Use apps,70.6
+2018,9,Access the internet,42.0
+2018,9,Call my friends,35.7
+2018,9,Call parents/family,55.2
+2018,9,Listen to music,58.7
+2018,9,Play games,66.2
+2018,9,Receive calls from parents/family,52.8
+2018,9,Send or receive picture messages,37.6
+2018,9,Send or receive texts,54.1
+2018,9,Take photos/videos,65.9
+2018,9,Use apps,63.5
+2018,10,Access the internet,39.9
+2018,10,Call my friends,31.8
+2018,10,Call parents/family,47.2
+2018,10,Listen to music,55.7
+2018,10,Play games,67.1
+2018,10,Receive calls from parents/family,44.1
+2018,10,Send or receive picture messages,34.3
+2018,10,Send or receive texts,42.6
+2018,10,Take photos/videos,59.1
+2018,10,Use apps,54.2
+2018,11,Access the internet,43.5
+2018,11,Call my friends,38.8
+2018,11,Call parents/family,55.8
+2018,11,Listen to music,56.5
+2018,11,Play games,75.0
+2018,11,Receive calls from parents/family,53.6
+2018,11,Send or receive picture messages,37.6
+2018,11,Send or receive texts,56.0
+2018,11,Take photos/videos,67.4
+2018,11,Use apps,67.7
+2018,12,Access the internet,39.8
+2018,12,Call my friends,36.2
+2018,12,Call parents/family,53.9
+2018,12,Listen to music,52.1
+2018,12,Play games,60.2
+2018,12,Receive calls from parents/family,53.3
+2018,12,Send or receive picture messages,42.1
+2018,12,Send or receive texts,58.3
+2018,12,Take photos/videos,58.1
+2018,12,Use apps,55.8
+2018,13,Access the internet,22.8
+2018,13,Call my friends,13.1
+2018,13,Call parents/family,34.9
+2018,13,Listen to music,40.5
+2018,13,Play games,74.0
+2018,13,Receive calls from parents/family,29.6
+2018,13,Send or receive picture messages,18.2
+2018,13,Send or receive texts,23.7
+2018,13,Take photos/videos,57.4
+2018,13,Use apps,52.0
+2019,1,Access the internet,42.7
+2019,1,Call my friends,43.3
+2019,1,Call parents/family,57.1
+2019,1,Listen to music,52.5
+2019,1,Play games,67.0
+2019,1,Receive calls from parents/family,54.3
+2019,1,Send or receive picture messages,42.6
+2019,1,Send or receive texts,56.5
+2019,1,Take photos/videos,62.4
+2019,1,Use apps,58.2
+2019,2,Access the internet,63.6
+2019,2,Call my friends,65.1
+2019,2,Call parents/family,77.7
+2019,2,Listen to music,73.4
+2019,2,Play games,70.7
+2019,2,Receive calls from parents/family,75.6
+2019,2,Send or receive picture messages,65.1
+2019,2,Send or receive texts,82.6
+2019,2,Take photos/videos,77.1
+2019,2,Use apps,75.1
+2019,5,Access the internet,46.8
+2019,5,Call my friends,44.2
+2019,5,Call parents/family,61.0
+2019,5,Listen to music,58.3
+2019,5,Play games,69.7
+2019,5,Receive calls from parents/family,57.6
+2019,5,Send or receive picture messages,46.2
+2019,5,Send or receive texts,59.6
+2019,5,Take photos/videos,68.0
+2019,5,Use apps,63.3
+2019,6,Access the internet,41.0
+2019,6,Call my friends,40.8
+2019,6,Call parents/family,59.7
+2019,6,Listen to music,50.3
+2019,6,Play games,71.4
+2019,6,Receive calls from parents/family,55.9
+2019,6,Send or receive picture messages,38.9
+2019,6,Send or receive texts,54.3
+2019,6,Take photos/videos,58.9
+2019,6,Use apps,59.7
+2019,7,Access the internet,52.7
+2019,7,Call my friends,47.6
+2019,7,Call parents/family,62.4
+2019,7,Listen to music,66.5
+2019,7,Play games,68.0
+2019,7,Receive calls from parents/family,59.4
+2019,7,Send or receive picture messages,53.5
+2019,7,Send or receive texts,65.0
+2019,7,Take photos/videos,77.3
+2019,7,Use apps,67.1
+2019,8,Access the internet,48.2
+2019,8,Call my friends,46.8
+2019,8,Call parents/family,66.9
+2019,8,Listen to music,56.6
+2019,8,Play games,68.2
+2019,8,Receive calls from parents/family,60.1
+2019,8,Send or receive picture messages,47.1
+2019,8,Send or receive texts,61.1
+2019,8,Take photos/videos,64.9
+2019,8,Use apps,61.9
+2019,9,Access the internet,43.4
+2019,9,Call my friends,42.5
+2019,9,Call parents/family,60.0
+2019,9,Listen to music,60.6
+2019,9,Play games,73.7
+2019,9,Receive calls from parents/family,59.5
+2019,9,Send or receive picture messages,47.3
+2019,9,Send or receive texts,61.2
+2019,9,Take photos/videos,70.3
+2019,9,Use apps,63.6
+2019,10,Access the internet,45.6
+2019,10,Call my friends,45.8
+2019,10,Call parents/family,50.9
+2019,10,Listen to music,62.2
+2019,10,Play games,73.9
+2019,10,Receive calls from parents/family,53.9
+2019,10,Send or receive picture messages,41.4
+2019,10,Send or receive texts,62.4
+2019,10,Take photos/videos,69.1
+2019,10,Use apps,62.7
+2019,11,Access the internet,48.1
+2019,11,Call my friends,42.1
+2019,11,Call parents/family,57.4
+2019,11,Listen to music,57.6
+2019,11,Play games,69.5
+2019,11,Receive calls from parents/family,54.6
+2019,11,Send or receive picture messages,44.5
+2019,11,Send or receive texts,55.5
+2019,11,Take photos/videos,69.1
+2019,11,Use apps,65.9
+2019,12,Access the internet,45.5
+2019,12,Call my friends,42.6
+2019,12,Call parents/family,57.1
+2019,12,Listen to music,60.1
+2019,12,Play games,63.1
+2019,12,Receive calls from parents/family,55.4
+2019,12,Send or receive picture messages,48.4
+2019,12,Send or receive texts,60.0
+2019,12,Take photos/videos,72.5
+2019,12,Use apps,64.2
+2019,13,Access the internet,24.2
+2019,13,Call my friends,11.7
+2019,13,Call parents/family,38.4
+2019,13,Listen to music,40.2
+2019,13,Play games,70.8
+2019,13,Receive calls from parents/family,32.4
+2019,13,Send or receive picture messages,19.6
+2019,13,Send or receive texts,25.9
+2019,13,Take photos/videos,59.2
+2019,13,Use apps,49.6
+2020,1,Access the internet,45.8
+2020,1,Call my friends,42.5
+2020,1,Call parents/family,54.6
+2020,1,Listen to music,55.2
+2020,1,Play games,70.5
+2020,1,Receive calls from parents/family,52.2
+2020,1,Send or receive picture messages,46.4
+2020,1,Send or receive texts,63.8
+2020,1,Take photos/videos,66.9
+2020,1,Use apps,66.8
+2020,2,Access the internet,61.0
+2020,2,Call my friends,68.6
+2020,2,Call parents/family,77.3
+2020,2,Listen to music,72.5
+2020,2,Play games,74.5
+2020,2,Receive calls from parents/family,76.7
+2020,2,Send or receive picture messages,65.3
+2020,2,Send or receive texts,84.8
+2020,2,Take photos/videos,80.0
+2020,2,Use apps,77.5
+2020,5,Access the internet,46.5
+2020,5,Call my friends,45.5
+2020,5,Call parents/family,61.2
+2020,5,Listen to music,58.3
+2020,5,Play games,71.5
+2020,5,Receive calls from parents/family,58.1
+2020,5,Send or receive picture messages,47.2
+2020,5,Send or receive texts,62.2
+2020,5,Take photos/videos,69.8
+2020,5,Use apps,67.9
+2020,6,Access the internet,44.9
+2020,6,Call my friends,41.8
+2020,6,Call parents/family,58.8
+2020,6,Listen to music,52.9
+2020,6,Play games,72.7
+2020,6,Receive calls from parents/family,56.1
+2020,6,Send or receive picture messages,42.9
+2020,6,Send or receive texts,58.9
+2020,6,Take photos/videos,64.7
+2020,6,Use apps,66.8
+2020,7,Access the internet,48.0
+2020,7,Call my friends,49.2
+2020,7,Call parents/family,63.6
+2020,7,Listen to music,63.6
+2020,7,Play games,70.2
+2020,7,Receive calls from parents/family,60.0
+2020,7,Send or receive picture messages,51.5
+2020,7,Send or receive texts,65.4
+2020,7,Take photos/videos,74.9
+2020,7,Use apps,69.0
+2020,8,Access the internet,47.8
+2020,8,Call my friends,43.9
+2020,8,Call parents/family,59.6
+2020,8,Listen to music,57.0
+2020,8,Play games,72.9
+2020,8,Receive calls from parents/family,56.8
+2020,8,Send or receive picture messages,46.1
+2020,8,Send or receive texts,63.3
+2020,8,Take photos/videos,68.1
+2020,8,Use apps,65.6
+2020,9,Access the internet,40.7
+2020,9,Call my friends,41.5
+2020,9,Call parents/family,54.3
+2020,9,Listen to music,62.3
+2020,9,Play games,66.6
+2020,9,Receive calls from parents/family,53.6
+2020,9,Send or receive picture messages,43.1
+2020,9,Send or receive texts,61.0
+2020,9,Take photos/videos,71.3
+2020,9,Use apps,64.0
+2020,10,Access the internet,46.6
+2020,10,Call my friends,43.0
+2020,10,Call parents/family,59.1
+2020,10,Listen to music,56.4
+2020,10,Play games,70.1
+2020,10,Receive calls from parents/family,54.4
+2020,10,Send or receive picture messages,52.6
+2020,10,Send or receive texts,66.0
+2020,10,Take photos/videos,70.0
+2020,10,Use apps,69.8
+2020,11,Access the internet,47.9
+2020,11,Call my friends,49.1
+2020,11,Call parents/family,65.1
+2020,11,Listen to music,58.6
+2020,11,Play games,74.4
+2020,11,Receive calls from parents/family,61.4
+2020,11,Send or receive picture messages,45.9
+2020,11,Send or receive texts,60.2
+2020,11,Take photos/videos,69.9
+2020,11,Use apps,72.9
+2020,12,Access the internet,50.1
+2020,12,Call my friends,55.7
+2020,12,Call parents/family,72.8
+2020,12,Listen to music,55.8
+2020,12,Play games,70.0
+2020,12,Receive calls from parents/family,65.4
+2020,12,Send or receive picture messages,57.7
+2020,12,Send or receive texts,64.8
+2020,12,Take photos/videos,74.7
+2020,12,Use apps,71.2
+2020,13,Access the internet,24.8
+2020,13,Call my friends,12.7
+2020,13,Call parents/family,42.2
+2020,13,Listen to music,39.2
+2020,13,Play games,67.6
+2020,13,Receive calls from parents/family,34.6
+2020,13,Send or receive picture messages,20.2
+2020,13,Send or receive texts,26.2
+2020,13,Take photos/videos,56.8
+2020,13,Use apps,54.0
