@@ -34,7 +34,7 @@ export function HeaderMegaMenu() {
   ];
 
   return (
-    <Box pb={120}>
+    <Box>
       <header className={classes.header}>
         <Group justify="space-between" align="center" h="100%">
           <BrandButton />          
