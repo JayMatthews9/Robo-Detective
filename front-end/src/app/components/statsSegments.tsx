@@ -40,14 +40,13 @@ export function StatsSegments() {
 
   return (
     <Paper
-      withBorder
       p="md"
-      radius="md"
+      radius="xl"
       h={400} // 🔹 Match height to other charts (SpiderChart, DonutGraph, etc.)
       style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
       }}
     >
       {/* Header */}

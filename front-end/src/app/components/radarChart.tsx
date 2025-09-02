@@ -1,19 +1,15 @@
-import { RadarChart } from '@mantine/charts';
-import { Paper, Text, Group, Box } from '@mantine/core';
-import {
-  IconArrowUpRight,
-  IconChartRadar,
-} from '@tabler/icons-react';
-import { RadarData } from '../mockData/data'; // Use your real or mock data
+import { RadarChart } from "@mantine/charts";
+import { Paper, Text, Group, Box } from "@mantine/core";
+import { IconArrowUpRight, IconChartRadar } from "@tabler/icons-react";
+import { RadarData } from "../mockData/data";
 
 export function SpiderChart() {
   return (
     <Paper
-      withBorder
       p="md"
-      radius="md"
-      h={400} // Match height with StatsSegments
-      style={{ display: 'flex', flexDirection: 'column' }}
+      radius="xl"
+      h={400}
+      style={{ display: "flex", flexDirection: "column" }}
     >
       {/* Header Section */}
       <Group justify="space-between">
@@ -41,12 +37,12 @@ export function SpiderChart() {
       {/* Chart Container */}
       <Box mt="md" style={{ flexGrow: 1 }}>
         <RadarChart
-          h="100%" // Fills available vertical space
+          h="100%"
           data={RadarData}
-          dataKey="product"
+          dataKey="skill" // Axis names key
           series={[
-            { name: 'Sales January', color: 'lime.4', opacity: 0.1 },
-            { name: 'Sales February', color: 'cyan.4', opacity: 0.1 },
+            { name: "Initial Score", color: "blue.6", opacity: 0.4 },
+            { name: "Latest Score", color: "green.6", opacity: 0.2 },
           ]}
           withPolarGrid
           withPolarAngleAxis
