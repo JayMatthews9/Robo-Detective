@@ -1,0 +1,14 @@
+Category_id,Category_Type,Category_Value
+1,Age,10–11 y/o
+2,Age,12–13 y/o
+3,Age,6–7 y/o
+13,Age,6–9 y/o
+4,Age,8–9 y/o
+5,All,All
+6,Gender,Boys
+7,Gender,Girls
+8,State/Territory,NSW/ACT
+9,State/Territory,QLD
+10,State/Territory,SA/NT
+11,State/Territory,VIC/TAS
+12,State/Territory,WA
