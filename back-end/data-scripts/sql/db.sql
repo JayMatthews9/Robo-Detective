@@ -44,7 +44,7 @@ CREATE TABLE "Inappropriate_Material" (
 CREATE TABLE "Children_Mobile_Access" (
   "Year"              INTEGER NOT NULL,
   "Category_id"       INTEGER NOT NULL,
-  "Access_Percentage" INTEGER CHECK ("Access_Percentage" BETWEEN 0 AND 100),
+  "Access_Percentage" DECIMAL(5,4) CHECK ("Access_Percentage" BETWEEN 0 AND 100),
   PRIMARY KEY ("Year","Category_id")
 );
 
@@ -52,8 +52,15 @@ CREATE TABLE "Children_Mobile_Usage" (
   "Year"             INTEGER NOT NULL,
   "Category_id"      INTEGER NOT NULL,
   "Activity"         VARCHAR(80) NOT NULL,
-  "Usage_Percentage" INTEGER CHECK ("Usage_Percentage" BETWEEN 0 AND 100),
+  "Usage_Percentage" DECIMAL(5,4) CHECK ("Usage_Percentage" BETWEEN 0 AND 100),
   PRIMARY KEY ("Year","Category_id","Activity")
+);
+
+CREATE TABLE "Children_InternetUseHours" (
+  "Age_Group"        VARCHAR(20) NOT NULL,
+  "Hours_Per_Week"   VARCHAR(20) NOT NULL,
+  "Total"            INTEGER,
+  PRIMARY KEY ("Age_Group","Hours_Per_Week")
 );
 
 ALTER TABLE "Internet_Access"
