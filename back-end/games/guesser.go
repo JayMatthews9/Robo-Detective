@@ -7,6 +7,7 @@ type Guesser interface {
 	GetProgressByTag(string) (Progress, bool)
 	GetScore() int
 	Guess(bool) bool
+	IsFinished() bool
 }
 
 type Progress struct {
@@ -15,8 +16,9 @@ type Progress struct {
 }
 
 type Game struct {
-	prog  map[string]Progress
-	score int
+	prog    map[string]Progress
+	score   int
+	current int
 }
 
 func NewGame() *Game {
@@ -54,4 +56,8 @@ func (g *Game) GetScore() int {
 
 func (g *Game) Guess(ai bool) bool {
 	return false
+}
+
+func (g *Game) IsFinished() bool {
+	return true
 }

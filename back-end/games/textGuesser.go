@@ -4,8 +4,7 @@ import "fmt"
 
 type TextGame struct {
 	Game
-	Texts   []TextEntry
-	current int
+	Texts []TextEntry
 }
 
 func (t *TextGame) Guess(ai bool) bool {
@@ -23,7 +22,11 @@ func (t *TextGame) Guess(ai bool) bool {
 	}
 	t.current++
 
-	return t.current < len(t.Texts)
+	return t.IsFinished()
+}
+
+func (t *TextGame) IsFinished() bool {
+	return t.current >= len(t.Texts)
 }
 
 func NewTextGame() *TextGame {

@@ -19,3 +19,9 @@ func GetGame(id string) (*TextGame, bool) {
 	g, ok := gameStore[id]
 	return g, ok
 }
+
+func EndGame(id string) {
+	mu.Lock()
+	defer mu.Unlock()
+	delete(gameStore, id)
+}

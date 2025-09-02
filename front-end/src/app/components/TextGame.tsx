@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { Carousel } from '@mantine/carousel';
+import type { EmblaCarouselType } from "embla-carousel";
 import '@mantine/core/styles.css';
 import '@mantine/carousel/styles.css';
 
@@ -11,65 +12,25 @@ import { useMediaQuery } from '@mantine/hooks';
 import { TextGameCard } from './TextGameCard';
 import classes from '../css/CarouselCard.module.css';
 
-interface CardProps {
-  textEntry: string;
-}
-
-const data = [
-  {
-    image:
-      'https://images.unsplash.com/photo-1508193638397-1c4234db14d8?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80',
-    textEntry: 'Best forests to visit in North America',
-    tags: ['nature'],
-  },
-  {
-    image:
-      'https://images.unsplash.com/photo-1559494007-9f5847c49d94?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80',
-    textEntry: 'Hawaii beaches review: better than you think',
-    tags: ['beach'],
-  },
-  {
-    image:
-      'https://images.unsplash.com/photo-1608481337062-4093bf3ed404?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80',
-    textEntry: 'Mountains at night: 12 best locations to enjoy the view',
-    tags: ['nature'],
-  },
-  {
-    image:
-      'https://images.unsplash.com/photo-1507272931001-fc06c17e4f43?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80',
-    textEntry: 'Aurora in Norway: when to visit for best experience',
-    tags: ['nature'],
-  },
-  {
-    image:
-      'https://images.unsplash.com/photo-1510798831971-661eb04b3739?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80',
-    textEntry: 'Best places to visit this winter',
-    tags: ['tourism'],
-  },
-  {
-    image:
-      'https://images.unsplash.com/photo-1582721478779-0ae163c05a60?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80',
-    textEntry: 'Active volcanos reviews: travel at your own risk',
-    tags: ['nature'],
-  },
-];
-
 export function TextGamePanel() {
   const theme = useMantineTheme();
   const mobile = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
 
-  const [slidesData, setSlidesData] = useState<CardProps[]>([]);
+  const [slidesData, setSlidesData] = useState<string[]>([]);
   const [started, setStarted] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [score, setScore] = useState(0);
 
   const slides = slidesData.map((item) => (
-    <Carousel.Slide key={item.textEntry}>
-      <TextGameCard {...item} image =
+    <Carousel.Slide key={item}>
+      <TextGameCard text = {item} image =
       'https://images.unsplash.com/photo-1508193638397-1c4234db14d8?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80'
       tags = {[ 'none' ]} />
     </Carousel.Slide>
   ));
 
   async function handleGuess(ai: boolean) {
+    goNext();
     try {
       const res = await fetch('http://localhost:8080/api/textgame/guess', {
         method: 'POST',
@@ -79,10 +40,16 @@ export function TextGamePanel() {
 
       const result = await res.json();
       console.log('Guess result:', result);
+
+      setScore(result.score)
+      setFinished(result.finished)
     } catch (err) {
       console.error(err);
     }
   }
+
+  const [embla, setEmbla] = useState<EmblaCarouselType | null>(null);
+  const [currentSlide, setCurrentSlide] = useState(0);
 
   async function getTextGame(){
     try {
@@ -92,14 +59,40 @@ export function TextGamePanel() {
       });
 
       const result = await res.json();
+      console.log('Text:', result);
 
       setSlidesData(result.message);
+      setScore(result.score);
       setStarted(true);
+      setFinished(result.finished);
       
     } catch (err) {
       console.error(err);
     }
   }
+
+  async function returnToMenu(){
+    try {
+      const res = await fetch('http://localhost:8080/api/textgame/end', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      setStarted(false);
+      setFinished(false);
+      setCurrentSlide(0);
+      
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  const goNext = () => {
+    if (!embla || currentSlide >= slidesData.length - 1) return;
+    const nextIndex = currentSlide + 1;
+    embla.scrollTo(nextIndex);
+    setCurrentSlide(nextIndex);
+  };
 
   return (
     <Paper
@@ -108,6 +101,7 @@ export function TextGamePanel() {
       p="xl"
       withBorder
     >
+
       {!started ? (
         <Group justify="center">
           <Button onClick={getTextGame} radius="md" size="lg">
@@ -115,8 +109,15 @@ export function TextGamePanel() {
           </Button>
         </Group>
       ) : (
+        !finished ? (
         <>
+          <Group justify="center">
+            <h3>
+              Score: {score}
+            </h3>
+          </Group>
           <Carousel
+            getEmblaApi={setEmbla}
             slideSize="100%"
             slideGap="md"
             emblaOptions={{ align: "center", slidesToScroll: 1, loop: false }}
@@ -145,7 +146,26 @@ export function TextGamePanel() {
             </Button>
           </Group>
         </>
-      )}
+      ): (
+        <>
+          <Group justify="centre">
+            <h3>
+              Module Complete!
+            </h3>
+            <p>
+              Well Done you scored: {score} points!
+            </p>
+            <Button
+              className={classes.button}
+              onClick={() => returnToMenu()}
+              color="blue"
+              radius="md"
+              >
+                Return To Game Selection
+            </Button>
+          </Group>
+        </>
+      ))}
     </Paper>
   );
 }

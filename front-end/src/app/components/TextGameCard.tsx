@@ -16,11 +16,11 @@ import classes from '../css/ArticleCard.module.css';
 
 interface CardProps {
   image: string;
-  textEntry: string;
+  text: string;
   tags: string[];
 }
 
-export function TextGameCard({image, textEntry, tags}: CardProps) {
+export function TextGameCard({image, text, tags}: CardProps) {
   return (
     <Card withBorder radius="md" className={classes.card}>
       <Card.Section>
@@ -28,7 +28,7 @@ export function TextGameCard({image, textEntry, tags}: CardProps) {
       </Card.Section>
 
       <Text fz="lg" style={{ minHeight: 400 }} >
-        {textEntry}
+        {text}
       </Text>
     </Card>
   );

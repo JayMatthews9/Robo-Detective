@@ -14,6 +14,7 @@ func main() {
 
 	r.GET("/api/textgame", getTextGame)
 	r.POST("/api/textgame/guess", postGuess)
+	r.POST("/api/textgame/end", endGame)
 
 	r.Run(":8080")
 }

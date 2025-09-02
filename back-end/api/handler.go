@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -19,9 +20,18 @@ func getTextGame(c *gin.Context) {
 
 	game, ok := games.GetGame(gameID)
 	if !ok {
-		game = games.NewTextGame()
-		games.SaveGame(gameID, game)
+		newGame, err := games.StartGame()
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"message": err.Error(),
+			})
+			return
+		}
+		games.SaveGame(gameID, &newGame)
+		game = &newGame
 	}
+
+	fmt.Println("Texts: ", game.Texts)
 
 	texts := make([]string, len(game.Texts))
 	for i, entry := range game.Texts {
@@ -29,7 +39,9 @@ func getTextGame(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"message": texts,
+		"message":  texts,
+		"score":    game.GetScore(),
+		"finished": game.IsFinished(),
 	})
 }
 
@@ -52,5 +64,23 @@ func postGuess(c *gin.Context) {
 		return
 	}
 
-	game.Guess(payload.AI)
+	finished := game.Guess(payload.AI)
+
+	c.JSON(http.StatusOK, gin.H{
+		"score":    game.GetScore(),
+		"finished": finished,
+	})
+}
+
+func endGame(c *gin.Context) {
+	gameID := c.Query("id")
+
+	_, ok := games.GetGame(gameID)
+
+	if !ok {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "no saved game"})
+		return
+	}
+
+	games.EndGame(gameID)
 }
