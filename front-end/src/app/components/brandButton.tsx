@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Group, Text, Box } from "@mantine/core";
-import logo from "../assets/RoboDetectiveLogo.png";
 import { Jua } from "next/font/google";
 
 const jua = Jua({
@@ -35,7 +34,7 @@ export function BrandButton() {
           }}
         >
           <Image
-            src={logo}
+            src='/RoboDetectiveLogo.png'
             alt="Robo Detective Logo"
             width={56}
             height={56}
