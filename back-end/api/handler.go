@@ -1,15 +1,14 @@
 package main
 
 import (
+	"database/sql"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/Blazkowicz88/Robo-Detective/back-end/games"
+		"github.com/Blazkowicz88/Robo-Detective/back-end/games"
 
 	_ "github.com/lib/pq"
-)
-
 func getPong(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Ping !! :p , lol"})
@@ -82,4 +81,43 @@ func endGame(c *gin.Context) {
 	}
 
 	games.EndGame(gameID)
+}
+
+
+func GetAnalyticsByYearRange(db *sql.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+			var statParams SearchForStats
+			if err := c.ShouldBindQuery(&statParams); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Incorrect format"})
+			return
+		}
+
+		startYear := statParams.StartYear
+		endYear := statParams.EndYear
+
+		// Validate that startYear and endYear are within range
+		if startYear < 2009 || startYear > 2017 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "start_year must be between 2000 and 2021"})
+			return
+		}
+
+		if endYear < 2009|| endYear > 2017 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "end_year must be between 2000 and 2021"})
+			return
+		}
+
+		// Optionally, check startYear <= endYear
+		if startYear > endYear {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "start_year cannot be greater than end_year"})
+			return
+		}
+
+		results, err := FetchStats(db, statParams.StartYear, statParams.EndYear)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Opps some error on DB"})
+			return
+		}
+
+		c.JSON(http.StatusOK, "results")
+		}
 }
