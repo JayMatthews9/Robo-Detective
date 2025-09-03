@@ -6,12 +6,15 @@ import (
 
 func main() {
 
-
 	r := setupRouter()
 	// Listen and Server in 0.0.0.0:8080
 
 	// Ping test
 	r.GET("/ping", getPong)
+
+	r.GET("/api/textgame", getTextGame)
+	r.POST("/api/textgame/guess", postGuess)
+	r.POST("/api/textgame/end", endGame)
 
 	r.Run(":8080")
 }
