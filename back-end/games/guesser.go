@@ -3,6 +3,7 @@ package games
 type Guesser interface {
 	AddProgress(string, bool)
 	AddScore(int)
+	GetCurrent() int
 	GetProgress() map[string]Progress
 	GetProgressByTag(string) (Progress, bool)
 	GetScore() int
@@ -39,6 +40,10 @@ func (g *Game) AddProgress(tag string, success bool) {
 
 func (g *Game) AddScore(score int) {
 	g.score += score
+}
+
+func (g *Game) GetCurrent() int {
+	return g.current
 }
 
 func (g *Game) GetProgress() map[string]Progress {

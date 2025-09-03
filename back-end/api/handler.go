@@ -41,6 +41,7 @@ func getTextGame(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"message":  texts,
 		"score":    game.GetScore(),
+		"slide":    game.GetCurrent(),
 		"finished": game.IsFinished(),
 	})
 }

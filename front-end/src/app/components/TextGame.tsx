@@ -1,7 +1,7 @@
 "use client";
 
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Carousel } from '@mantine/carousel';
 import type { EmblaCarouselType } from "embla-carousel";
 import '@mantine/core/styles.css';
@@ -20,6 +20,8 @@ export function TextGamePanel() {
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(false);
   const [score, setScore] = useState(0);
+  const [embla, setEmbla] = useState<EmblaCarouselType | null>(null);
+  const [currentSlide, setCurrentSlide] = useState(0);
 
   const slides = slidesData.map((item) => (
     <Carousel.Slide key={item}>
@@ -48,9 +50,6 @@ export function TextGamePanel() {
     }
   }
 
-  const [embla, setEmbla] = useState<EmblaCarouselType | null>(null);
-  const [currentSlide, setCurrentSlide] = useState(0);
-
   async function getTextGame(){
     try {
       const res = await fetch('http://localhost:8080/api/textgame', {
@@ -65,6 +64,8 @@ export function TextGamePanel() {
       setScore(result.score);
       setStarted(true);
       setFinished(result.finished);
+      setCurrentSlide(result.slide);
+      
       
     } catch (err) {
       console.error(err);
@@ -88,11 +89,18 @@ export function TextGamePanel() {
   }
 
   const goNext = () => {
-    if (!embla || currentSlide >= slidesData.length - 1) return;
+    if (!embla || !embla.canScrollNext()) return;
     const nextIndex = currentSlide + 1;
     embla.scrollTo(nextIndex);
     setCurrentSlide(nextIndex);
   };
+
+  useEffect(() => {
+    if (embla) {
+      embla.scrollTo(currentSlide);
+    }
+  });
+
 
   return (
     <Paper
