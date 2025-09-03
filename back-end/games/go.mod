@@ -1,4 +1,4 @@
-module games
+module github.com/Blazkowicz88/Robo-Detective/back-end/games
 
 go 1.25.0
 
