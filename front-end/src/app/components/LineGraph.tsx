@@ -5,43 +5,55 @@ import "@mantine/charts/styles.css";
 import { AreaChart } from "@mantine/charts";
 import { Paper, Text } from "@mantine/core";
 import classes from "../css/HouseHouldInterntChart.module.css";
-import { HouseHoldMockData } from "../mockData/data";
 
 interface YearRange {
   from: number;
   to: number;
 }
 
+interface HouseholdEntry {
+  state: string;
+  With_Internet: number;
+  Total_Households: number;
+  With_Internet_Percentage: number;
+}
+
+interface YearData {
+  year: string;
+  data: HouseholdEntry[];
+}
+
 interface HouseHouldInterntChartProps {
-  states: string[] | "All";
+  states: string[]; // no "All" now, already handled in parent
   yearRange: YearRange;
+  backendData: YearData[]; // new prop for dynamic data
 }
 
 export function HouseHouldInterntChart({
   states,
   yearRange,
+  backendData,
 }: HouseHouldInterntChartProps) {
-  // Get all available states from data
+  // Extract all unique states from backendData
   const allStates = Array.from(
     new Set(
-      HouseHoldMockData.flatMap((yearEntry) =>
+      backendData.flatMap((yearEntry) =>
         yearEntry.data.map((stateEntry) => stateEntry.state)
       )
     )
   );
 
-  // Determine which states to show
-  const selectedStates =
-    states === "All"
-      ? allStates
-      : // filter out any unknown states just in case
-        states.filter((state) => allStates.includes(state));
+  // Filter states that are actually in the data, just in case
+  const selectedStates = states.filter((state) => allStates.includes(state));
 
-  // Filter data by year range and map to chart-friendly flat structure
-  const chartData = HouseHoldMockData.filter(({ year }) => {
+  // Filter data by year range
+  const filteredData = backendData.filter(({ year }) => {
     const yearNum = Number(year);
     return yearNum >= yearRange.from && yearNum <= yearRange.to;
-  }).map(({ year, data }) => {
+  });
+
+  // Map filtered data to chart format
+  const chartData = filteredData.map(({ year, data }) => {
     const entry: Record<string, any> = { year };
 
     selectedStates.forEach((state) => {
@@ -57,27 +69,28 @@ export function HouseHouldInterntChart({
     return entry;
   });
 
-  // Setup series for each selected state
+  // Colors for series
   const colors = [
-    "indigo.6", // balanced purple-blue
-    "blue.6", // medium blue
-    "teal.6", // teal-green
-    "orange.6", // warm orange
-    "pink.6", // vibrant pink
-    "red.6", // classic red
-    "green.6", // medium green
-    "cyan.6", // calm cyan
-    "violet.6", // subtle violet
-    "yellow.6", // golden yellow (not too bright)
+    "indigo.6",
+    "blue.6",
+    "teal.6",
+    "orange.6",
+    "pink.6",
+    "red.6",
+    "green.6",
+    "cyan.6",
+    "violet.6",
+    "yellow.6",
   ];
 
+  // Setup series for selected states
   const series = selectedStates.map((state, i) => ({
     name: `${state} Internet Access (%)`,
     dataKey: `${state} Internet Access (%)`,
     color: colors[i % colors.length],
   }));
 
-  // Tooltip component shows info for all selected states for that year
+  // Tooltip content for chart
   function ChartTooltip({
     label,
     payload,
@@ -94,7 +107,6 @@ export function HouseHouldInterntChart({
         <Text fw={600} mb={5} fz="xl">
           Year: {label}
         </Text>
-        <></>
         {selectedStates.map((state) => (
           <div key={state} style={{ marginBottom: 8 }}>
             <Text fw={700} fz="lg">
@@ -125,6 +137,7 @@ export function HouseHouldInterntChart({
     );
   }
 
+  // Render chart or no data message
   return chartData.length > 0 && series.length > 0 ? (
     <AreaChart
       h={400}
@@ -157,7 +170,6 @@ export function HouseHouldInterntChart({
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-
       }}
     >
       <Text c="red.4" size="lg" fw={500}>

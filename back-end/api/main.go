@@ -15,16 +15,16 @@ func main() {
 	// Ping test
 	r.GET("/ping", getPong)
 
-
 	// Game logic
-	// r.GET("/api/textgame", getTextGame)
-	// r.POST("/api/textgame/guess", postGuess)
-	// r.POST("/api/textgame/end", endGame)
-
+	r.GET("/api/textgame", getTextGame)
+	r.POST("/api/textgame/guess", postGuess)
+	r.POST("/api/textgame/end", endGame)
 
 	//Analytics Logic
 
-	r.GET("/api/analytics" , GetAnalyticsByYearRange(db))
+	r.GET("/api/analytics/house-hould-internet", GetAnalyticsByYearRange(db))
+	r.GET("/api/analytics/online-safety", GetAnalyticsByState(db))
+
 
 	r.Run(":8080")
 }
