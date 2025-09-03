@@ -44,6 +44,7 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD}
     depends_on:
       - db
+      - migrator
     entrypoint: [ "/bin/bash", "-lc" ]
     command: >
       "echo 'Waiting for Postgres...' &&
