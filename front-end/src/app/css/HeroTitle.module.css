@@ -15,6 +15,23 @@
   }
 }
 
+.comboboxButton {
+  height: 48px;
+  padding: 0 16px;
+  font-size: 16px;
+  min-width: 150px;
+}
+
+.pillsInputWrapper {
+  min-width: 400px; /* Big enough at start */
+  max-width: 100%; /* Don't overflow */
+  display: inline-flex;
+  flex-wrap: wrap; /* Wrap pills to new line if needed */
+  gap: 8px; /* spacing between pills */
+  transition: width 0.3s ease;
+}
+
+
 .title {
   font-family: Outfit, var(--mantine-font-family);
   font-size: 62px;
