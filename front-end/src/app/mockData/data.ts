@@ -172,24 +172,44 @@ export const HouseHoldMockData = [
 ];
 
 export const PieChartMockdata = {
-  California: [
-    { name: "Yes", value: 42.1, color: "green.6" },
-    { name: "No", value: 50.3, color: "red.6" },
-    { name: "Don't know", value: 7.6, color: "gray.6" },
+  "New South Wales": [
+    { name: "Yes", value: 45.2, color: "green.6" },
+    { name: "No", value: 48.1, color: "red.6" },
+    { name: "Don't know", value: 6.7, color: "gray.6" },
   ],
-  Texas: [
-    { name: "Yes", value: 38.5, color: "green.6" },
-    { name: "No", value: 55.0, color: "red.6" },
+  Victoria: [
+    { name: "Yes", value: 43.0, color: "green.6" },
+    { name: "No", value: 50.5, color: "red.6" },
     { name: "Don't know", value: 6.5, color: "gray.6" },
   ],
-  NewYork: [
-    { name: "Yes", value: 35.7, color: "green.6" },
-    { name: "No", value: 60.0, color: "red.6" },
-    { name: "Don't know", value: 4.3, color: "gray.6" },
+  Queensland: [
+    { name: "Yes", value: 40.8, color: "green.6" },
+    { name: "No", value: 52.3, color: "red.6" },
+    { name: "Don't know", value: 6.9, color: "gray.6" },
   ],
-  Florida: [
-    { name: "Yes", value: 40.3, color: "green.6" },
-    { name: "No", value: 52.0, color: "red.6" },
-    { name: "Don't know", value: 7.7, color: "gray.6" },
+  "South Australia": [
+    { name: "Yes", value: 42.7, color: "green.6" },
+    { name: "No", value: 49.8, color: "red.6" },
+    { name: "Don't know", value: 7.5, color: "gray.6" },
+  ],
+  "Western Australia": [
+    { name: "Yes", value: 44.1, color: "green.6" },
+    { name: "No", value: 47.9, color: "red.6" },
+    { name: "Don't know", value: 8.0, color: "gray.6" },
+  ],
+  Tasmania: [
+    { name: "Yes", value: 39.5, color: "green.6" },
+    { name: "No", value: 53.2, color: "red.6" },
+    { name: "Don't know", value: 7.3, color: "gray.6" },
+  ],
+  "Northern Territory": [
+    { name: "Yes", value: 37.0, color: "green.6" },
+    { name: "No", value: 56.1, color: "red.6" },
+    { name: "Don't know", value: 6.9, color: "gray.6" },
+  ],
+  "Australian Capital Territory": [
+    { name: "Yes", value: 46.5, color: "green.6" },
+    { name: "No", value: 47.0, color: "red.6" },
+    { name: "Don't know", value: 6.5, color: "gray.6" },
   ],
 };

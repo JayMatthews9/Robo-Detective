@@ -20,32 +20,50 @@ import {
 import classes from "../css/HeroTitle.module.css";
 import { SideBar } from "../components/sideMenu";
 import { HouseHouldInterntChart } from "../components/LineGraph";
-import { useState } from "react";
-import { HouseHoldMockData, PieChartMockdata } from "../mockData/data";
+import { useEffect, useState } from "react";
+import { PieChartMockdata } from "../mockData/data";
 import { PieChart } from "@mantine/charts";
 
-const years = Array.from({ length: 2017 - 2009 + 1 }, (_, i) =>
-  (2009 + i).toString()
+const years = Array.from(
+  { length: Math.floor((2017 - 2009) / 2) + 1 },
+  (_, i) => (2009 + i * 2).toString()
 );
 
 const ITEMS_LIMIT = 3;
 
-type PieChartEntry = {
+interface ChartSegment {
   name: string;
   value: number;
   color: string;
+}
+
+interface ChartData {
+  cyberBullying: Record<string, ChartSegment[]>;
+  inappropriateMaterial: Record<string, ChartSegment[]>;
+}
+
+type HouseholdEntry = {
+  state: string;
+  With_Internet: number;
+  Total_Households: number;
+  With_Internet_Percentage: number;
 };
 
-type PieChartData = Record<string, PieChartEntry[]>;
+type YearData = {
+  year: string;
+  data: HouseholdEntry[];
+};
 
 export default function analytics() {
   const pieChartCombobox = useCombobox({
     onDropdownClose: () => pieChartCombobox.resetSelectedOption(),
   });
 
-  const [pieChartStateValue, setpieChartStateValue] = useState<string>("Texas");
-  const chartData =
-    PieChartMockdata[pieChartStateValue as keyof typeof PieChartMockdata];
+  const [chartData, setChartData] = useState<ChartData>({
+    cyberBullying: {},
+    inappropriateMaterial: {},
+  });
+  const [selectedRegion, setSelectedRegion] = useState("New South Wales");
 
   const options = Object.keys(PieChartMockdata).map((state) => (
     <Combobox.Option value={state} key={state}>
@@ -53,16 +71,6 @@ export default function analytics() {
     </Combobox.Option>
   ));
 
-  const allStates = Array.from(
-    new Set(
-      HouseHoldMockData.flatMap((entry) => entry.data.map((d) => d.state))
-    )
-  );
-
-  // Add "All" option at the end
-  const statesOptions = [...allStates, "All"];
-
-  // Combobox hook for years selection (single select for start/end year)
   const StartYearDropDown = useCombobox({
     onDropdownClose: () => StartYearDropDown.resetSelectedOption(),
   });
@@ -70,50 +78,90 @@ export default function analytics() {
     onDropdownClose: () => EndYearDropDown.resetSelectedOption(),
   });
 
-  // State for years dropdown values
   const [StartYearDropDownValue, setStartYearDropDownValue] = useState<
     string | null
-  >("2007");
+  >("2009");
   const [EndYearDropDownValue, setEndYearDropDownValue] = useState<
     string | null
-  >("2011");
+  >("2015");
 
   const [appliedYearRange, setAppliedYearRange] = useState({
     from: 2020,
     to: 2022,
   });
 
-  // Combobox hook for multi-select states combobox
   const stateAreaCombobox = useCombobox({
     onDropdownClose: () => stateAreaCombobox.resetSelectedOption(),
     onDropdownOpen: () => stateAreaCombobox.updateSelectedOptionIndex("active"),
   });
 
-  const statePieCombobox = useCombobox({
-    onDropdownClose: () => statePieCombobox.resetSelectedOption(),
-    onDropdownOpen: () => statePieCombobox.updateSelectedOptionIndex("active"),
-  });
-
-  // Multi-select states with default ["All"]
   const [selectedAreaStates, setSelectedAreaStates] = useState<string[]>([
     "All",
   ]);
+  const [householdData, setHouseholdData] = useState<YearData[]>([]);
+  const [allStates, setAllStates] = useState<string[]>([]);
 
-  // Handle year submit with validation
-  const handleSubmit = () => {
+  useEffect(() => {
+    const fetchChartData = async () => {
+      try {
+        const response = await fetch(
+          "http://localhost:8080/api/analytics/online-safety"
+        );
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data: ChartData = await response.json();
+        setChartData(data);
+      } catch (error) {
+        console.error("Failed to fetch chart data:", error);
+      }
+    };
+
+    fetchChartData();
+  }, []);
+
+  const handleSubmit = async () => {
     if (StartYearDropDownValue && EndYearDropDownValue) {
-      const from = Number(StartYearDropDownValue);
-      const to = Number(EndYearDropDownValue);
+      let from = Number(StartYearDropDownValue);
+      let to = Number(EndYearDropDownValue);
 
-      if (from <= to) {
-        setAppliedYearRange({ from, to });
-      } else {
-        alert("Start year must be less than or equal to End year");
+      // Swap if from is greater than to
+      if (from > to) {
+        [from, to] = [to, from];
+      }
+
+      setAppliedYearRange({ from, to });
+
+      try {
+        const url = `http://localhost:8080/api/analytics/house-hould-internet?start_year=${from}&end_year=${to}`;
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          console.error("Fetch error, status:", response.status);
+          return;
+        }
+
+        const data: YearData[] = await response.json();
+
+        setHouseholdData(data);
+
+        const statesSet = new Set<string>();
+        data.forEach((yearEntry) => {
+          yearEntry.data.forEach((entry) => {
+            statesSet.add(entry.state);
+          });
+        });
+
+        const statesArray = Array.from(statesSet).sort();
+        setAllStates(statesArray);
+
+        setSelectedAreaStates(["All"]);
+      } catch (error) {
+        console.error("Error fetching analytics:", error);
       }
     }
   };
 
-  // Handle multi-select toggle logic with max limit & "All" special handling
   const handleValueAreaSelect = (val: string) => {
     if (val === "All") {
       setSelectedAreaStates(["All"]);
@@ -121,7 +169,6 @@ export default function analytics() {
     }
 
     let newSelected = [...selectedAreaStates];
-
     if (newSelected.includes("All")) {
       newSelected = [];
     }
@@ -141,14 +188,12 @@ export default function analytics() {
     setSelectedAreaStates(newSelected);
   };
 
-  // Remove pill handler
   const handleValueAreaRemove = (val: string) => {
     let newSelected = selectedAreaStates.filter((v) => v !== val);
     if (newSelected.length === 0) newSelected = ["All"];
     setSelectedAreaStates(newSelected);
   };
 
-  // Pills for selected states
   const areaPills = selectedAreaStates.map((item) => (
     <Pill
       key={item}
@@ -159,7 +204,6 @@ export default function analytics() {
     </Pill>
   ));
 
-  // Year options JSX
   const StartYearDropDownOptions = years.map((year, index) => (
     <Combobox.Option
       onMouseOver={() => StartYearDropDown.selectOption(index)}
@@ -179,7 +223,8 @@ export default function analytics() {
     </Combobox.Option>
   ));
 
-  // State options JSX with disabled logic for max limit
+  const statesOptions = [...allStates, "All"];
+
   const stateAreaOptions = statesOptions.map((state) => (
     <Combobox.Option
       value={state}
@@ -331,11 +376,11 @@ export default function analytics() {
                   <Flex justify="space-between" align="center" mb={20}>
                     <Text px={10}>Filter by state </Text>
 
-                    {/* Multi-select States Combobox */}
                     <Combobox
                       store={stateAreaCombobox}
                       onOptionSubmit={handleValueAreaSelect}
                       withinPortal={false}
+                      disabled={allStates.length === 0} // disable if no data yet
                     >
                       <Combobox.DropdownTarget>
                         <div className={classes.pillsInputWrapper}>
@@ -349,7 +394,9 @@ export default function analytics() {
                                 areaPills
                               ) : (
                                 <Input.Placeholder>
-                                  Pick one or more states
+                                  {allStates.length === 0
+                                    ? "Load data first by selecting years & submit"
+                                    : "Pick one or more states"}
                                 </Input.Placeholder>
                               )}
 
@@ -390,6 +437,7 @@ export default function analytics() {
                   </Flex>
                 </div>
 
+                {/* Pass backend fetched data and filters to your chart */}
                 <HouseHouldInterntChart
                   states={
                     selectedAreaStates.includes("All")
@@ -397,6 +445,7 @@ export default function analytics() {
                       : selectedAreaStates
                   }
                   yearRange={appliedYearRange}
+                  backendData={householdData}
                 />
               </Card>
             </Container>
@@ -421,7 +470,7 @@ export default function analytics() {
                       store={pieChartCombobox}
                       withinPortal={false}
                       onOptionSubmit={(val) => {
-                        setpieChartStateValue(val);
+                        setSelectedRegion(val);
                         pieChartCombobox.closeDropdown();
                       }}
                     >
@@ -435,7 +484,7 @@ export default function analytics() {
                           rightSectionPointerEvents="none"
                           style={{ width: 200 }}
                         >
-                          {pieChartStateValue || (
+                          {selectedRegion || (
                             <Input.Placeholder>Pick value</Input.Placeholder>
                           )}
                         </InputBase>
@@ -450,7 +499,7 @@ export default function analytics() {
 
                 {/* Two-column Grid layout */}
                 <Grid gutter="md" grow>
-                  {/* Left-hand side (LHS) */}
+                  {/* Left-hand side (Inappropriate content %) */}
                   <Grid.Col span={6}>
                     <Card shadow="sm" padding="lg" radius="md">
                       <Flex direction="column" align="center">
@@ -464,7 +513,10 @@ export default function analytics() {
                           Inappropriate content %
                         </Text>
 
-                        {chartData && chartData.length > 0 ? (
+                        {chartData.inappropriateMaterial &&
+                        chartData.inappropriateMaterial[selectedRegion] &&
+                        chartData.inappropriateMaterial[selectedRegion].length >
+                          0 ? (
                           <PieChart
                             size={300}
                             withTooltip
@@ -474,7 +526,9 @@ export default function analytics() {
                             labelsPosition="inside"
                             labelsType="percent"
                             withLabels
-                            data={chartData}
+                            data={
+                              chartData.inappropriateMaterial[selectedRegion]
+                            }
                           />
                         ) : (
                           <Paper
@@ -497,7 +551,7 @@ export default function analytics() {
                     </Card>
                   </Grid.Col>
 
-                  {/* Right-hand side (RHS) */}
+                  {/* Right-hand side (Cyber Bullying %) */}
                   <Grid.Col span={6}>
                     <Card shadow="sm" padding="lg" radius="md">
                       <Flex direction="column" align="center">
@@ -511,7 +565,9 @@ export default function analytics() {
                           Cyber Bullying %
                         </Text>
 
-                        {chartData && chartData.length > 0 ? (
+                        {chartData.cyberBullying &&
+                        chartData.cyberBullying[selectedRegion] &&
+                        chartData.cyberBullying[selectedRegion].length > 0 ? (
                           <PieChart
                             size={300}
                             withTooltip
@@ -521,7 +577,7 @@ export default function analytics() {
                             labelsPosition="inside"
                             labelsType="percent"
                             withLabels
-                            data={chartData}
+                            data={chartData.cyberBullying[selectedRegion]}
                           />
                         ) : (
                           <Paper

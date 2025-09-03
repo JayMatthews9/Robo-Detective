@@ -6,9 +6,11 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-		"github.com/Blazkowicz88/Robo-Detective/back-end/games"
+	"github.com/Blazkowicz88/Robo-Detective/back-end/games"
 
 	_ "github.com/lib/pq"
+)
+
 func getPong(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Ping !! :p , lol"})
@@ -83,11 +85,10 @@ func endGame(c *gin.Context) {
 	games.EndGame(gameID)
 }
 
-
 func GetAnalyticsByYearRange(db *sql.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
-			var statParams SearchForStats
-			if err := c.ShouldBindQuery(&statParams); err != nil {
+		var statParams SearchForStats
+		if err := c.ShouldBindQuery(&statParams); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Incorrect format"})
 			return
 		}
@@ -97,12 +98,12 @@ func GetAnalyticsByYearRange(db *sql.DB) gin.HandlerFunc {
 
 		// Validate that startYear and endYear are within range
 		if startYear < 2009 || startYear > 2017 {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "start_year must be between 2000 and 2021"})
+			c.JSON(http.StatusBadRequest, gin.H{"error": "start_year must be between 2009 and 2017"})
 			return
 		}
 
-		if endYear < 2009|| endYear > 2017 {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "end_year must be between 2000 and 2021"})
+		if endYear < 2009 || endYear > 2017 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "end_year must be between 2009 and 2017"})
 			return
 		}
 
@@ -112,12 +113,27 @@ func GetAnalyticsByYearRange(db *sql.DB) gin.HandlerFunc {
 			return
 		}
 
-		results, err := FetchStats(db, statParams.StartYear, statParams.EndYear)
+		results, err := FetchCombinedStats(db, statParams.StartYear, statParams.EndYear)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Opps some error on DB"})
 			return
 		}
 
-		c.JSON(http.StatusOK, "results")
-		}
+		c.JSON(http.StatusOK, results)
+	}
 }
+
+
+func GetAnalyticsByState(db *sql.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		
+		results, err := FetchOnlineSafetyStats(db)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Opps some error on DB"})
+			return
+		}
+
+		c.JSON(http.StatusOK, results)
+	}
+}
+
