@@ -125,7 +125,7 @@ export function HouseHouldInterntChart({
     );
   }
 
-  return (
+  return chartData.length > 0 && series.length > 0 ? (
     <AreaChart
       h={400}
       data={chartData}
@@ -147,5 +147,22 @@ export function HouseHouldInterntChart({
       legendProps={{ verticalAlign: "bottom" }}
       withGradient
     />
+  ) : (
+    <Paper
+      p="lg"
+      radius="xl"
+      shadow="sm"
+      style={{
+        height: 400,
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+
+      }}
+    >
+      <Text c="red.4" size="lg" fw={500}>
+        No data available for the selected state(s) and/or year range.
+      </Text>
+    </Paper>
   );
 }

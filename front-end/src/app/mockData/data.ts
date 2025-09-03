@@ -55,7 +55,7 @@ export const GameData = [
 
 export const HouseHoldMockData = [
   {
-    year: "2018",
+    year: "2015",
     data: [
       {
         state: "California",
@@ -78,7 +78,7 @@ export const HouseHoldMockData = [
     ],
   },
   {
-    year: "2019",
+    year: "2014",
     data: [
       {
         state: "California",
@@ -101,7 +101,7 @@ export const HouseHoldMockData = [
     ],
   },
   {
-    year: "2020",
+    year: "2013",
     data: [
       {
         state: "California",
@@ -124,7 +124,7 @@ export const HouseHoldMockData = [
     ],
   },
   {
-    year: "2021",
+    year: "2012",
     data: [
       {
         state: "California",
@@ -147,7 +147,7 @@ export const HouseHoldMockData = [
     ],
   },
   {
-    year: "2022",
+    year: "2011",
     data: [
       {
         state: "California",
@@ -171,3 +171,25 @@ export const HouseHoldMockData = [
   },
 ];
 
+export const PieChartMockdata = {
+  California: [
+    { name: "Yes", value: 42.1, color: "green.6" },
+    { name: "No", value: 50.3, color: "red.6" },
+    { name: "Don't know", value: 7.6, color: "gray.6" },
+  ],
+  Texas: [
+    { name: "Yes", value: 38.5, color: "green.6" },
+    { name: "No", value: 55.0, color: "red.6" },
+    { name: "Don't know", value: 6.5, color: "gray.6" },
+  ],
+  NewYork: [
+    { name: "Yes", value: 35.7, color: "green.6" },
+    { name: "No", value: 60.0, color: "red.6" },
+    { name: "Don't know", value: 4.3, color: "gray.6" },
+  ],
+  Florida: [
+    { name: "Yes", value: 40.3, color: "green.6" },
+    { name: "No", value: 52.0, color: "red.6" },
+    { name: "Don't know", value: 7.7, color: "gray.6" },
+  ],
+};

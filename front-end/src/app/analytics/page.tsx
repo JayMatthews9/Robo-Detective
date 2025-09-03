@@ -14,21 +14,45 @@ import {
   Group,
   CheckIcon,
   Input,
+  Grid,
+  Paper,
 } from "@mantine/core";
 import classes from "../css/HeroTitle.module.css";
 import { SideBar } from "../components/sideMenu";
 import { HouseHouldInterntChart } from "../components/LineGraph";
 import { useState } from "react";
-import { HouseHoldMockData } from "../mockData/data";
+import { HouseHoldMockData, PieChartMockdata } from "../mockData/data";
+import { PieChart } from "@mantine/charts";
 
-const years = Array.from({ length: 2025 - 2018 + 1 }, (_, i) =>
-  (2018 + i).toString()
+const years = Array.from({ length: 2017 - 2009 + 1 }, (_, i) =>
+  (2009 + i).toString()
 );
 
 const ITEMS_LIMIT = 3;
 
+type PieChartEntry = {
+  name: string;
+  value: number;
+  color: string;
+};
+
+type PieChartData = Record<string, PieChartEntry[]>;
+
 export default function analytics() {
-  // Extract unique states from HouseHoldMockData
+  const pieChartCombobox = useCombobox({
+    onDropdownClose: () => pieChartCombobox.resetSelectedOption(),
+  });
+
+  const [pieChartStateValue, setpieChartStateValue] = useState<string>("Texas");
+  const chartData =
+    PieChartMockdata[pieChartStateValue as keyof typeof PieChartMockdata];
+
+  const options = Object.keys(PieChartMockdata).map((state) => (
+    <Combobox.Option value={state} key={state}>
+      {state}
+    </Combobox.Option>
+  ));
+
   const allStates = Array.from(
     new Set(
       HouseHoldMockData.flatMap((entry) => entry.data.map((d) => d.state))
@@ -49,10 +73,10 @@ export default function analytics() {
   // State for years dropdown values
   const [StartYearDropDownValue, setStartYearDropDownValue] = useState<
     string | null
-  >("2018");
+  >("2007");
   const [EndYearDropDownValue, setEndYearDropDownValue] = useState<
     string | null
-  >("2025");
+  >("2011");
 
   const [appliedYearRange, setAppliedYearRange] = useState({
     from: 2020,
@@ -60,13 +84,20 @@ export default function analytics() {
   });
 
   // Combobox hook for multi-select states combobox
-  const statesCombobox = useCombobox({
-    onDropdownClose: () => statesCombobox.resetSelectedOption(),
-    onDropdownOpen: () => statesCombobox.updateSelectedOptionIndex("active"),
+  const stateAreaCombobox = useCombobox({
+    onDropdownClose: () => stateAreaCombobox.resetSelectedOption(),
+    onDropdownOpen: () => stateAreaCombobox.updateSelectedOptionIndex("active"),
+  });
+
+  const statePieCombobox = useCombobox({
+    onDropdownClose: () => statePieCombobox.resetSelectedOption(),
+    onDropdownOpen: () => statePieCombobox.updateSelectedOptionIndex("active"),
   });
 
   // Multi-select states with default ["All"]
-  const [selectedStates, setSelectedStates] = useState<string[]>(["All"]);
+  const [selectedAreaStates, setSelectedAreaStates] = useState<string[]>([
+    "All",
+  ]);
 
   // Handle year submit with validation
   const handleSubmit = () => {
@@ -83,13 +114,13 @@ export default function analytics() {
   };
 
   // Handle multi-select toggle logic with max limit & "All" special handling
-  const handleValueSelect = (val: string) => {
+  const handleValueAreaSelect = (val: string) => {
     if (val === "All") {
-      setSelectedStates(["All"]);
+      setSelectedAreaStates(["All"]);
       return;
     }
 
-    let newSelected = [...selectedStates];
+    let newSelected = [...selectedAreaStates];
 
     if (newSelected.includes("All")) {
       newSelected = [];
@@ -107,19 +138,23 @@ export default function analytics() {
       newSelected.push("All");
     }
 
-    setSelectedStates(newSelected);
+    setSelectedAreaStates(newSelected);
   };
 
   // Remove pill handler
-  const handleValueRemove = (val: string) => {
-    let newSelected = selectedStates.filter((v) => v !== val);
+  const handleValueAreaRemove = (val: string) => {
+    let newSelected = selectedAreaStates.filter((v) => v !== val);
     if (newSelected.length === 0) newSelected = ["All"];
-    setSelectedStates(newSelected);
+    setSelectedAreaStates(newSelected);
   };
 
   // Pills for selected states
-  const pills = selectedStates.map((item) => (
-    <Pill key={item} withRemoveButton onRemove={() => handleValueRemove(item)}>
+  const areaPills = selectedAreaStates.map((item) => (
+    <Pill
+      key={item}
+      withRemoveButton
+      onRemove={() => handleValueAreaRemove(item)}
+    >
       {item}
     </Pill>
   ));
@@ -145,19 +180,19 @@ export default function analytics() {
   ));
 
   // State options JSX with disabled logic for max limit
-  const stateOptions = statesOptions.map((state) => (
+  const stateAreaOptions = statesOptions.map((state) => (
     <Combobox.Option
       value={state}
       key={state}
-      active={selectedStates.includes(state)}
+      active={selectedAreaStates.includes(state)}
       disabled={
-        selectedStates.length >= ITEMS_LIMIT &&
-        !selectedStates.includes(state) &&
+        selectedAreaStates.length >= ITEMS_LIMIT &&
+        !selectedAreaStates.includes(state) &&
         state !== "All"
       }
     >
       <Group gap="sm">
-        {selectedStates.includes(state) ? <CheckIcon size={12} /> : null}
+        {selectedAreaStates.includes(state) ? <CheckIcon size={12} /> : null}
         <span>{state}</span>
       </Group>
     </Combobox.Option>
@@ -291,27 +326,27 @@ export default function analytics() {
                   }}
                 >
                   <Text size="xl" fw={700} mb="lg">
-                    Hold internet Activity
+                    House Hold internet Activity
                   </Text>
                   <Flex justify="space-between" align="center" mb={20}>
                     <Text px={10}>Filter by state </Text>
 
                     {/* Multi-select States Combobox */}
                     <Combobox
-                      store={statesCombobox}
-                      onOptionSubmit={handleValueSelect}
+                      store={stateAreaCombobox}
+                      onOptionSubmit={handleValueAreaSelect}
                       withinPortal={false}
                     >
                       <Combobox.DropdownTarget>
                         <div className={classes.pillsInputWrapper}>
                           <PillsInput
                             pointer
-                            onClick={() => statesCombobox.toggleDropdown()}
+                            onClick={() => stateAreaCombobox.toggleDropdown()}
                             style={{ width: "100%" }}
                           >
                             <Pill.Group>
-                              {pills.length > 0 ? (
-                                pills
+                              {areaPills.length > 0 ? (
+                                areaPills
                               ) : (
                                 <Input.Placeholder>
                                   Pick one or more states
@@ -321,16 +356,18 @@ export default function analytics() {
                               <Combobox.EventsTarget>
                                 <PillsInput.Field
                                   type="hidden"
-                                  onBlur={() => statesCombobox.closeDropdown()}
+                                  onBlur={() =>
+                                    stateAreaCombobox.closeDropdown()
+                                  }
                                   onKeyDown={(event) => {
                                     if (
                                       event.key === "Backspace" &&
-                                      selectedStates.length > 0
+                                      selectedAreaStates.length > 0
                                     ) {
                                       event.preventDefault();
-                                      handleValueRemove(
-                                        selectedStates[
-                                          selectedStates.length - 1
+                                      handleValueAreaRemove(
+                                        selectedAreaStates[
+                                          selectedAreaStates.length - 1
                                         ]
                                       );
                                     }
@@ -345,9 +382,9 @@ export default function analytics() {
                       <Combobox.Dropdown>
                         <Combobox.Header>
                           You can select up to {ITEMS_LIMIT} states, currently
-                          selected: {selectedStates.length}
+                          selected: {selectedAreaStates.length}
                         </Combobox.Header>
-                        <Combobox.Options>{stateOptions}</Combobox.Options>
+                        <Combobox.Options>{stateAreaOptions}</Combobox.Options>
                       </Combobox.Dropdown>
                     </Combobox>
                   </Flex>
@@ -355,10 +392,158 @@ export default function analytics() {
 
                 <HouseHouldInterntChart
                   states={
-                    selectedStates.includes("All") ? allStates : selectedStates
+                    selectedAreaStates.includes("All")
+                      ? allStates
+                      : selectedAreaStates
                   }
                   yearRange={appliedYearRange}
                 />
+              </Card>
+            </Container>
+
+            <Container size={1400}>
+              <Card shadow="sm" padding="lg" radius="md" withBorder>
+                {/* Header */}
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: 20,
+                  }}
+                >
+                  <Text size="xl" fw={700} mb="lg">
+                    Online Safety Concerns by Type
+                  </Text>
+                  <Flex justify="space-between" align="center" mb={20}>
+                    <Text px={10}>Filter by state </Text>
+                    <Combobox
+                      store={pieChartCombobox}
+                      withinPortal={false}
+                      onOptionSubmit={(val) => {
+                        setpieChartStateValue(val);
+                        pieChartCombobox.closeDropdown();
+                      }}
+                    >
+                      <Combobox.Target>
+                        <InputBase
+                          component="button"
+                          type="button"
+                          pointer
+                          rightSection={<Combobox.Chevron />}
+                          onClick={() => pieChartCombobox.toggleDropdown()}
+                          rightSectionPointerEvents="none"
+                          style={{ width: 200 }}
+                        >
+                          {pieChartStateValue || (
+                            <Input.Placeholder>Pick value</Input.Placeholder>
+                          )}
+                        </InputBase>
+                      </Combobox.Target>
+
+                      <Combobox.Dropdown>
+                        <Combobox.Options>{options}</Combobox.Options>
+                      </Combobox.Dropdown>
+                    </Combobox>
+                  </Flex>
+                </div>
+
+                {/* Two-column Grid layout */}
+                <Grid gutter="md" grow>
+                  {/* Left-hand side (LHS) */}
+                  <Grid.Col span={6}>
+                    <Card shadow="sm" padding="lg" radius="md">
+                      <Flex direction="column" align="center">
+                        <Text
+                          component="h3"
+                          size="lg"
+                          fw={700}
+                          mb="md"
+                          ta="center"
+                        >
+                          Inappropriate content %
+                        </Text>
+
+                        {chartData && chartData.length > 0 ? (
+                          <PieChart
+                            size={300}
+                            withTooltip
+                            tooltipDataSource="segment"
+                            mx="auto"
+                            withLabelsLine={false}
+                            labelsPosition="inside"
+                            labelsType="percent"
+                            withLabels
+                            data={chartData}
+                          />
+                        ) : (
+                          <Paper
+                            p="lg"
+                            radius="xl"
+                            shadow="sm"
+                            style={{
+                              height: 300,
+                              display: "flex",
+                              justifyContent: "center",
+                              alignItems: "center",
+                            }}
+                          >
+                            <Text c="red.4" size="lg" fw={500}>
+                              No data available for the selected option.
+                            </Text>
+                          </Paper>
+                        )}
+                      </Flex>
+                    </Card>
+                  </Grid.Col>
+
+                  {/* Right-hand side (RHS) */}
+                  <Grid.Col span={6}>
+                    <Card shadow="sm" padding="lg" radius="md">
+                      <Flex direction="column" align="center">
+                        <Text
+                          component="h3"
+                          size="lg"
+                          fw={700}
+                          mb="md"
+                          ta="center"
+                        >
+                          Cyber Bullying %
+                        </Text>
+
+                        {chartData && chartData.length > 0 ? (
+                          <PieChart
+                            size={300}
+                            withTooltip
+                            tooltipDataSource="segment"
+                            mx="auto"
+                            withLabelsLine={false}
+                            labelsPosition="inside"
+                            labelsType="percent"
+                            withLabels
+                            data={chartData}
+                          />
+                        ) : (
+                          <Paper
+                            p="lg"
+                            radius="xl"
+                            shadow="sm"
+                            style={{
+                              height: 300,
+                              display: "flex",
+                              justifyContent: "center",
+                              alignItems: "center",
+                            }}
+                          >
+                            <Text c="red.4" size="lg" fw={500}>
+                              No data available for the selected option.
+                            </Text>
+                          </Paper>
+                        )}
+                      </Flex>
+                    </Card>
+                  </Grid.Col>
+                </Grid>
               </Card>
             </Container>
           </div>
