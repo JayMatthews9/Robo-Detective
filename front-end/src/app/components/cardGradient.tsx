@@ -14,7 +14,7 @@ interface CardGradientProps {
   gradient?: { from: string; to: string };
   IconComponent?: TablerIcon;
   newsItems?: ArticleItem[];
-  limit?: number; // 👈 NEW: control how many items are shown
+  limit?: number;
 }
 
 export function CardGradient({
@@ -23,9 +23,10 @@ export function CardGradient({
   gradient = { from: "pink", to: "orange" },
   IconComponent,
   newsItems = [],
-  limit = 3, //  Default to 5 items
+  limit = 3,
 }: CardGradientProps) {
   const sidebarGradient = `linear-gradient(0deg, var(--mantine-color-${gradient.from}-6), var(--mantine-color-${gradient.to}-6))`;
+  const hoverColor = `var(--mantine-color-${gradient.to}-6)`;
 
   return (
     <Paper
@@ -34,6 +35,7 @@ export function CardGradient({
       className={classes.card}
       style={{
         "--sidebar-gradient": sidebarGradient,
+        "--hover-link-color": hoverColor,
       } as React.CSSProperties}
     >
       <ThemeIcon
@@ -64,6 +66,7 @@ export function CardGradient({
               target="_blank"
               rel="noopener noreferrer"
               size="sm"
+              className={classes.link}
             >
               • {item.title}
             </Anchor>

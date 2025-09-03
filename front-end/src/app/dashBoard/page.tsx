@@ -1,60 +1,78 @@
-import { Button, Container, Group, Text } from '@mantine/core';
-import { GithubIcon } from '@mantinex/dev-icons';
-import classes from '../css/HeroTitle.module.css';
-import { SideBar } from '../components/sideMenu';
+"use client";
 
-export default function Home() {
+import classes from "../css/HeroTitle.module.css";
+import { SideBar } from "../components/sideMenu";
+import { Stack, Container, Grid, Group, Text, SimpleGrid } from "@mantine/core";
+
+import { StatsCarousel } from "../components/statsCarousel";
+import { LeaderBoard } from "../components/leaderBoard";
+import ModuleCard from "../components/ModuleGameCard";
+import { GameData } from "../mockData/data";
+
+export default function DashBoard() {
   return (
     <>
-        {/* Content area with sidebar and main side-by-side */}
-        <div style={{ display: 'flex', flex: 1 }}>
-          <SideBar />
-          <main style={{ flex: 1 }}>
-            <div className={classes.wrapper}>
-              <Container size={700} className={classes.inner}>
-                <h1 className={classes.title}>
-                  A{' '}
-                  <Text
-                    component="span"
-                    variant="gradient"
-                    gradient={{ from: 'blue', to: 'cyan' }}
-                    inherit
-                  >
-                    dashboard
-                  </Text>{' '}
-                  for interactive stats, insights, and control – built with reusable React components and hooks
-                </h1>
-
-                <Text className={classes.description} c="dimmed">
-                  Build fully functional accessible web applications with ease – Mantine includes more
-                  than 100 customizable components and hooks to cover you in any situation
+      {/* Content area with sidebar and main side-by-side */}
+      <div style={{ display: "flex", flex: 1 }}>
+        <SideBar />
+        <main style={{ flex: 1 }}>
+          <div className={classes.wrapper}>
+            <Container size={1400} className={classes.inner}>
+              <h1 className={classes.title}>
+                Welcome to the{" "}
+                <Text
+                  component="span"
+                  variant="gradient"
+                  gradient={{ from: "green", to: "blue" }}
+                  inherit
+                >
+                  Dash Board
                 </Text>
-
-                <Group className={classes.controls}>
-                  <Button
-                    size="xl"
-                    className={classes.control}
-                    variant="gradient"
-                    gradient={{ from: 'blue', to: 'cyan' }}
-                  >
-                    Get started
-                  </Button>
-
-                  <Button
-                    component="a"
-                    href="https://github.com/mantinedev/mantine"
-                    size="xl"
-                    variant="default"
-                    className={classes.control}
-                    leftSection={<GithubIcon size={20} />}
-                  >
-                    GitHub
-                  </Button>
-                </Group>
-              </Container>
-            </div>
-          </main>
-
+              </h1>
+              <Text ta="justify" className={classes.description} c="dimmed">
+                Arcade dashboard , your central hub for exploring interactive
+                games designed to sharpen your skills in detecting AI-generated
+                content, misinformation, and digital manipulation. Here, you can
+                track your progress, access the latest games, and stay informed
+                about the latest trends in media literacy. Dive in to learn,
+                challenge yourself, and become more confident in navigating
+                today’s complex digital landscape.
+              </Text>
+            </Container>
+            <Container size={1300} my="md">
+              <Group className={classes.controls}>
+                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xl" style={{ gap: '4rem' }}>
+                  <Stack
+                    bg="var(--mantine-color-body)"
+                    align="stretch"
+                    gap="md"
+                  ><h1>Popular Games</h1>
+                    {GameData.map((mod, index) => (
+                      <ModuleCard
+                        key={index}
+                        title={mod.title}
+                        description={mod.description}
+                        badge={mod.badge}
+                        link={mod.link}
+                        Icon={mod.Icon} // Pass the icon component
+                      />
+                    ))}
+                  </Stack>
+                  <Grid gutter="md">
+                    <Grid.Col>
+                      <h1>Leader board</h1>
+                      <LeaderBoard />
+                    </Grid.Col>
+                    <Grid.Col>
+                      <h1>Stats</h1>
+                      <StatsCarousel />
+                    </Grid.Col>
+                  </Grid>
+                </SimpleGrid>
+              </Group>
+            </Container>
+          </div>
+        </main>
       </div>
     </>
   );
