@@ -48,3 +48,126 @@ export const GameData = [
     Icon: IconPuzzle,
   },
 ];
+
+
+
+
+
+export const HouseHoldMockData = [
+  {
+    year: "2018",
+    data: [
+      {
+        state: "California",
+        With_Internet: 12000000,
+        Total_Households: 13500000,
+        With_Internet_Percentage: 88.9,
+      },
+      {
+        state: "Texas",
+        With_Internet: 9500000,
+        Total_Households: 11200000,
+        With_Internet_Percentage: 84.8,
+      },
+      {
+        state: "NewYork",
+        With_Internet: 7200000,
+        Total_Households: 8000000,
+        With_Internet_Percentage: 90.0,
+      },
+    ],
+  },
+  {
+    year: "2019",
+    data: [
+      {
+        state: "California",
+        With_Internet: 12300000,
+        Total_Households: 13700000,
+        With_Internet_Percentage: 89.8,
+      },
+      {
+        state: "Texas",
+        With_Internet: 9800000,
+        Total_Households: 11350000,
+        With_Internet_Percentage: 86.3,
+      },
+      {
+        state: "NewYork",
+        With_Internet: 7400000,
+        Total_Households: 8100000,
+        With_Internet_Percentage: 91.4,
+      },
+    ],
+  },
+  {
+    year: "2020",
+    data: [
+      {
+        state: "California",
+        With_Internet: 12600000,
+        Total_Households: 13900000,
+        With_Internet_Percentage: 90.6,
+      },
+      {
+        state: "Texas",
+        With_Internet: 10000000,
+        Total_Households: 11500000,
+        With_Internet_Percentage: 87.0,
+      },
+      {
+        state: "NewYork",
+        With_Internet: 7600000,
+        Total_Households: 8200000,
+        With_Internet_Percentage: 92.7,
+      },
+    ],
+  },
+  {
+    year: "2021",
+    data: [
+      {
+        state: "California",
+        With_Internet: 12900000,
+        Total_Households: 14050000,
+        With_Internet_Percentage: 91.9,
+      },
+      {
+        state: "Texas",
+        With_Internet: 10300000,
+        Total_Households: 11600000,
+        With_Internet_Percentage: 88.8,
+      },
+      {
+        state: "NewYork",
+        With_Internet: 7800000,
+        Total_Households: 8300000,
+        With_Internet_Percentage: 93.9,
+      },
+    ],
+  },
+  {
+    year: "2022",
+    data: [
+      {
+        state: "California",
+        With_Internet: 13100000,
+        Total_Households: 14200000,
+        With_Internet_Percentage: 92.3,
+      },
+      {
+        state: "Texas",
+        With_Internet: 10500000,
+        Total_Households: 11700000,
+        With_Internet_Percentage: 89.7,
+      },
+      {
+        state: "NewYork",
+        With_Internet: 8000000,
+        Total_Households: 8400000,
+        With_Internet_Percentage: 95.2,
+      },
+    ],
+  },
+];
+
