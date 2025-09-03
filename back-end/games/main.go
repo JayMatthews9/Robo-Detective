@@ -36,19 +36,4 @@ func StartGame() (TextGame, error) {
 	textGuess.Texts = entries
 
 	return *textGuess, nil
-
-	/* for textGuess.current < len(textGuess.Texts) {
-		entry := textGuess.Texts[textGuess.current]
-		fmt.Println(entry.Text)
-		fmt.Println("Is this AI? (y/n): ")
-
-		var input string
-		fmt.Scan(&input)
-
-		ai := strings.TrimSpace(strings.ToLower(input)) == "y"
-
-		textGuess.Guess(ai)
-	}
-	fmt.Println("Final score:", textGuess.GetScore())
-	fmt.Println("Progress:", textGuess.GetProgress()) */
 }

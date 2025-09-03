@@ -1,7 +1,5 @@
 package games
 
-import "fmt"
-
 type TextGame struct {
 	Game
 	Texts []TextEntry
@@ -10,8 +8,6 @@ type TextGame struct {
 func (t *TextGame) Guess(ai bool) bool {
 	entry := t.Texts[t.current]
 	_, points := entry.GetDifficulty()
-
-	fmt.Println(entry.IsAI(), ai)
 
 	if entry.IsAI() == ai {
 		t.score += points

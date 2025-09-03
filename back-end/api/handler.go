@@ -1,12 +1,12 @@
 package main
 
 import (
-	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 
 	"github.com/Blazkowicz88/Robo-Detective/back-end/games"
+
 	_ "github.com/lib/pq"
 )
 
@@ -30,8 +30,6 @@ func getTextGame(c *gin.Context) {
 		games.SaveGame(gameID, &newGame)
 		game = &newGame
 	}
-
-	fmt.Println("Texts: ", game.Texts)
 
 	texts := make([]string, len(game.Texts))
 	for i, entry := range game.Texts {
