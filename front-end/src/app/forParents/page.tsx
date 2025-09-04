@@ -1,6 +1,6 @@
 "use client";
 
-import { Container, Grid, Group, Text, SimpleGrid } from "@mantine/core";
+import { Container, Grid, Group, Text, SimpleGrid, Divider } from "@mantine/core";
 
 import classes from "../css/HeroTitle.module.css";
 import { SideBar } from "../components/sideMenu";
@@ -115,7 +115,7 @@ export default function forParents() {
       {/* Content area with sidebar and main side-by-side */}
       <div style={{ display: "flex", flex: 1 }}>
         <SideBar />
-        <main style={{ flex: 1 }}>
+        <main style={{ flex: 1}}>
           <div className={classes.wrapper}>
             <Container size={1400} className={classes.inner}>
               <h1 className={classes.title}>
@@ -133,8 +133,9 @@ export default function forParents() {
                 information and deepfakes.
               </h1>
             </Container>
+            <Divider></Divider>
             <Container size={1400} my="md">
-              <Text ta="justify" className={classes.description} c="dimmed">
+              <Text ta="center" className={classes.description} c="dimmed">
                 Teaching children how to recognize real vs. AI-generated content
                 is becoming essential in today’s digital world. With AI
                 increasingly used to create text, images, and videos, it’s

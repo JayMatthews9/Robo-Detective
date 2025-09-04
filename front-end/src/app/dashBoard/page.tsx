@@ -2,7 +2,7 @@
 
 import classes from "../css/HeroTitle.module.css";
 import { SideBar } from "../components/sideMenu";
-import { Stack, Container, Grid, Group, Text, SimpleGrid } from "@mantine/core";
+import { Stack, Container, Grid, Group, Text, SimpleGrid, Divider } from "@mantine/core";
 
 import { StatsCarousel } from "../components/statsCarousel";
 import { LeaderBoard } from "../components/leaderBoard";
@@ -29,6 +29,7 @@ export default function DashBoard() {
                   Dash Board
                 </Text>
               </h1>
+              <Divider></Divider>
               <Text ta="justify" className={classes.description} c="dimmed">
                 Arcade dashboard , your central hub for exploring interactive
                 games designed to sharpen your skills in detecting AI-generated

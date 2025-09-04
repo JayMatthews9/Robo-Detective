@@ -249,16 +249,16 @@ export default function analytics() {
         <SideBar />
         <main style={{ flex: 1 }}>
           <div className={classes.wrapper}>
-            <Container size={1400}>
+            <Container size={1400} className={classes.inner}>
               <h1 className={classes.title}>
-                Welcome to the{" "}
+                Welcome to{" "}
                 <Text
                   component="span"
                   variant="gradient"
                   gradient={{ from: "red", to: "orange" }}
                   inherit
                 >
-                  Analytics Dashboard
+                  Analytics
                 </Text>{" "}
                 — your central hub to explore data insights, track trends, and
                 make informed decisions with real-time visualizations

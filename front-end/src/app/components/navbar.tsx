@@ -29,7 +29,7 @@ export function HeaderMegaMenu() {
 
   const links = [
     { href: "/forParents", label: "Parents" },
-    { href: "/learn", label: "Learn" },
+    { href: "/gamePage", label: "Learn" },
     { href: "/aboutUs", label: "About us" },
   ];
 
