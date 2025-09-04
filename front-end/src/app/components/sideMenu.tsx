@@ -47,13 +47,22 @@ interface NavbarLinkProps {
 function NavbarLink({ icon: Icon, label, active, onClick }: NavbarLinkProps) {
   return (
     <Tooltip label={label} position="right" transitionProps={{ duration: 0 }}>
-      <UnstyledButton
-        onClick={onClick}
-        className={classes.link}
-        data-active={active || undefined}
-      >
-        <Icon size={20} stroke={1.5} />
-      </UnstyledButton>
+      {active ? (
+        <UnstyledButton
+          onClick={onClick}
+          className={classes.linkActive}   // different class for active
+          aria-current="page"
+        >
+          <Icon size={20} stroke={1.5} color="#406ca3" />
+        </UnstyledButton>
+      ) : (
+        <UnstyledButton
+          onClick={onClick}
+          className={classes.link}
+        >
+          <Icon size={20} stroke={1.5} color="whitesmoke" />
+        </UnstyledButton>
+      )}
     </Tooltip>
   );
 }
