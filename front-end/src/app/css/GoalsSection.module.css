@@ -1,0 +1,43 @@
+.goalsSection {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(48px, 6vw, 96px) 0;
+}
+
+.goalsBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.goalsInner {
+  position: relative;
+  z-index: 1;
+}
+
+.goalsTitle {
+  font-size: clamp(24px, 5vw, 36px);
+  color:#406ca3;
+  text-align: center;
+  background-color: #ffffff;
+}
+
+.goalCard {
+  flex: 1 1 280px;
+  max-width: 340px;
+  background: linear-gradient(180deg, #ffffff 0%, rgba(255,255,255,0.95) 100%);
+  border: 1px solid rgba(84, 189, 255, 0.25);
+  text-align: center;
+}
+
+.goalCardTitle {
+  font-size: clamp(18px, 2.6vw, 22px);
+  color: rgba(94, 217, 205, 1);
+  font-weight: 700;
+}
+
+.goalCardDesc {
+  font-size: clamp(14px, 2.1vw, 16px);
+  color: rgba(11, 26, 43, 0.85);
+}

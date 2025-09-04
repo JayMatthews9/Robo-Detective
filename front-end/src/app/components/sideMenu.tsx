@@ -34,6 +34,8 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { MantineLogo } from "@mantinex/mantine-logo";
 import classes from "../css/NavbarMinimal.module.css";
+import Image from 'next/image';
+import { SideBarLogo } from "./sideBarLogo";
 
 interface NavbarLinkProps {
   icon: typeof IconHome2;
@@ -62,9 +64,9 @@ const mockdata = [
   { icon: IconGauge, label: "Dashboard", path: "/dashBoard" },
   { icon: IconDeviceDesktopAnalytics, label: "Analytics", path: "/analytics" },
   { icon: IconDeviceGamepad2, label: "Game", path: "/gamePage" },
-  { icon: IconFingerprint, label: "Security", path: "/security" },
-  { icon: IconSettings, label: "Settings", path: "/settings" },
-  { icon: IconUser, label: "Account", path: "/account" },
+  // { icon: IconFingerprint, label: "Security", path: "/security" },
+  // { icon: IconSettings, label: "Settings", path: "/settings" },
+  // { icon: IconUser, label: "Account", path: "/account" },
 ];
 
 const data = [
@@ -151,7 +153,7 @@ export function SideBar() {
   return (
     <nav className={classes.navbar} style={{ height: "100vh" }}>
       <Center>
-        <MantineLogo type="mark" size={30} />
+        <SideBarLogo />
       </Center>
 
       <div className={classes.navbarMain}>
@@ -160,7 +162,7 @@ export function SideBar() {
         </Stack>
       </div>
 
-      <Modal
+      {/* <Modal
         opened={opened}
         onClose={close}
         title="Change Profile"
@@ -171,9 +173,9 @@ export function SideBar() {
         <Table.ScrollContainer minWidth={200}>
           <UsersTable />
         </Table.ScrollContainer>
-      </Modal>
+      </Modal> */}
 
-      <Stack justify="center" gap={0}>
+      {/* <Stack justify="center" gap={0}>
         <NavbarLink
           icon={IconSwitchHorizontal}
           label="Change Profiles"
@@ -184,7 +186,7 @@ export function SideBar() {
           label="Logout"
           onClick={() => alert("Logout clicked")}
         />
-      </Stack>
+      </Stack> */}
     </nav>
   );
 }

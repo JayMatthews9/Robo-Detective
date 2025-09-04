@@ -1,5 +1,3 @@
-import { Button, Container, Group, Text } from '@mantine/core';
-import { GithubIcon } from '@mantinex/dev-icons';
 import classes from './css/HeroTitle.module.css';
 
 import { FooterCentered } from './components/footer';
