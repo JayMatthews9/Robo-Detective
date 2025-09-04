@@ -1,4 +1,4 @@
-import { IconBookmark, IconHeart, IconShare } from '@tabler/icons-react';
+import { IconBookmark, IconHeart, IconShare } from "@tabler/icons-react";
 import {
   ActionIcon,
   Avatar,
@@ -9,25 +9,23 @@ import {
   Image,
   Text,
   useMantineTheme,
-  Button
-} from '@mantine/core';
-import classes from '../css/ArticleCard.module.css';
-
+  Button,
+} from "@mantine/core";
+import classes from "../css/ArticleCard.module.css";
 
 interface CardProps {
   image: string;
   text: string;
-  tags: string[];
 }
 
-export function TextGameCard({image, text, tags}: CardProps) {
+export function TextGameCard({ image, text }: CardProps) {
   return (
-    <Card withBorder radius="md" className={classes.card}>
-      <Card.Section>
+    <Card radius="md" className={classes.card}>
+      {/* <Card.Section>
         <Image src={image} height={50} />
-      </Card.Section>
+      </Card.Section> */}
 
-      <Text fz="lg" style={{ minHeight: 400 }} >
+      <Text fz="lg" style={{ minHeight: 400 }}>
         {text}
       </Text>
     </Card>
