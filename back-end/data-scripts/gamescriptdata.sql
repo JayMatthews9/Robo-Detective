@@ -208,3 +208,164 @@ CREATE INDEX IF NOT EXISTS idx_cmp_challenge             ON child_module_progres
 CREATE INDEX IF NOT EXISTS idx_qr_child                  ON question_response(child_id);
 CREATE INDEX IF NOT EXISTS idx_qr_challenge              ON question_response(challenge_id);
 CREATE INDEX IF NOT EXISTS idx_qr_cq                     ON question_response(cq_id);
+
+
+-- db/seeds/mock_seed.sql
+-- Purpose: Minimal, idempotent seed to stand up modules/challenges with tiny mock datasets.
+-- Safe to run multiple times. No TRUNCATE. Dev/prod friendly.
+
+SET search_path = public;
+
+-- -----------------------------------------
+-- 1) Dataset registry (idempotent UPSERT)
+-- -----------------------------------------
+INSERT INTO dataset_source (slug, name, license, homepage_url)
+VALUES
+  ('gpt2-vs-human','Real vs GPT-2 sentences',NULL,'https://huggingface.co/datasets/agentlans/real-vs-gpt2-sentences'),
+  ('ai-vs-human','AI vs Human (ilyasoulk)',NULL,'https://huggingface.co/datasets/ilyasoulk/ai-vs-human'),
+  ('pwlds','Password Strength (PWLDS)',NULL,'https://huggingface.co/datasets/InfinitodeLTD/PWLDS')
+ON CONFLICT (slug) DO UPDATE
+SET name         = EXCLUDED.name,
+    license      = COALESCE(EXCLUDED.license, dataset_source.license),
+    homepage_url = COALESCE(EXCLUDED.homepage_url, dataset_source.homepage_url);
+
+-- -----------------------------------------
+-- 2) Mock items (idempotent)
+--    A) Text: agentlans/real-vs-gpt2-sentences (5 real + 5 gpt2)
+--       external_id made unique via [real]/[gpt2] suffixes
+-- -----------------------------------------
+INSERT INTO text_item (dataset_id, external_id, meta_json, label_real_ai, text_content)
+VALUES
+  ((SELECT dataset_id FROM dataset_source WHERE slug='gpt2-vs-human'), 'Application of RVA and Time-Lapse [real]', '{"source": "agentlans/real-vs-gpt2-sentences", "seed": "Application of RVA and Time-Lapse", "mock": true}', 'real', 'Application of RVA and Time-Lapse Photography to Explore Effects of Extent of Chlorination, Milling Extraction Rate, and Particle-Size Reduction of Flour on Cake-Baking Functionality.'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='gpt2-vs-human'), 'On the other hand, superlattice [real]', '{"source": "agentlans/real-vs-gpt2-sentences", "seed": "On the other hand, superlattice", "mock": true}', 'real', 'On the other hand, superlattice nanowires have even richer physical properties owing to further quantum confinement of electron motion along the wire direction.'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='gpt2-vs-human'), 'The first two channels of [real]', '{"source": "agentlans/real-vs-gpt2-sentences", "seed": "The first two channels of", "mock": true}', 'real', 'The first two channels of the preamp are set up for M-S decoding.'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='gpt2-vs-human'), 'Memoranda of Advice with detailed [real]', '{"source": "agentlans/real-vs-gpt2-sentences", "seed": "Memoranda of Advice with detailed", "mock": true}', 'real', 'Memoranda of Advice with detailed or abbreviated information regarding the new law - in plain English that is easy to comprehend.'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='gpt2-vs-human'), 'VATICAN CITY (CNS) — Popes [real]', '{"source": "agentlans/real-vs-gpt2-sentences", "seed": "VATICAN CITY (CNS) \u2014 Popes", "mock": true}', 'real', 'VATICAN CITY (CNS) — Popes are elected by members of the College of Cardinals, not by the general Catholic population and certainly not by the media.'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='gpt2-vs-human'), 'Application of RVA and Time-Lapse [gpt2]', '{"source": "agentlans/real-vs-gpt2-sentences", "seed": "Application of RVA and Time-Lapse", "mock": true}', 'ai', 'Application of RVA and Time-Lapse Photography'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='gpt2-vs-human'), 'On the other hand, superlattice [gpt2]', '{"source": "agentlans/real-vs-gpt2-sentences", "seed": "On the other hand, superlattice", "mock": true}', 'ai', 'On the other hand, superlattice-based formulas are not necessarily the same as simple, linear formulas, which are generally more complex and require more energy to work.'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='gpt2-vs-human'), 'The first two channels of [gpt2]', '{"source": "agentlans/real-vs-gpt2-sentences", "seed": "The first two channels of", "mock": true}', 'ai', 'The first two channels of the world will broadcast in the same hour, and the third will be broadcast on the same day.'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='gpt2-vs-human'), 'Memoranda of Advice with detailed [gpt2]', '{"source": "agentlans/real-vs-gpt2-sentences", "seed": "Memoranda of Advice with detailed", "mock": true}', 'ai', 'Memoranda of Advice with detailed description of the topic, including a brief discussion of how the subject of the book relates to the world of the author, and how to explain the book''s subject matter.'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='gpt2-vs-human'), 'VATICAN CITY (CNS) — Popes [gpt2]', '{"source": "agentlans/real-vs-gpt2-sentences", "seed": "VATICAN CITY (CNS) \u2014 Popes", "mock": true}', 'ai', 'VATICAN CITY (CNS) — Popes in Argentina will be allowed to wear the "No to abortion" placard as part of a series of events that will take place in September and October at the Vatican.')
+ON CONFLICT (dataset_id, external_id) DO NOTHING;
+
+
+-- -----------------------------------------
+--    B) Passwords: InfinitodeLTD/PWLDS (10)
+-- -----------------------------------------
+INSERT INTO password_item (dataset_id, external_id, meta_json, password_text, strength_label)
+VALUES
+  ((SELECT dataset_id FROM dataset_source WHERE slug='pwlds'), '0001', '{"source": "InfinitodeLTD/PWLDS", "orig_strength": "2", "mock": true}', '#aabaissed', 'strong'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='pwlds'), '0002', '{"source": "InfinitodeLTD/PWLDS", "orig_strength": "2", "mock": true}', 'absinthianR', 'strong'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='pwlds'), '0003', '{"source": "InfinitodeLTD/PWLDS", "orig_strength": "2", "mock": true}', ';abundanceh', 'strong'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='pwlds'), '0004', '{"source": "InfinitodeLTD/PWLDS", "orig_strength": "2", "mock": true}', 'AcinetaeU', 'strong'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='pwlds'), '0005', '{"source": "InfinitodeLTD/PWLDS", "orig_strength": "2", "mock": true}', 'accrescence.', 'strong'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='pwlds'), '0006', '{"source": "InfinitodeLTD/PWLDS", "orig_strength": "2", "mock": true}', 'xabounding', 'strong'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='pwlds'), '0007', '{"source": "InfinitodeLTD/PWLDS", "orig_strength": "2", "mock": true}', 'abjunctiveq&', 'strong'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='pwlds'), '0008', '{"source": "InfinitodeLTD/PWLDS", "orig_strength": "2", "mock": true}', 'acceptiveD-', 'strong'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='pwlds'), '0009', '{"source": "InfinitodeLTD/PWLDS", "orig_strength": "2", "mock": true}', 'Nacetylic^', 'strong'),
+  ((SELECT dataset_id FROM dataset_source WHERE slug='pwlds'), '0010', '{"source": "InfinitodeLTD/PWLDS", "orig_strength": "2", "mock": true}', '&Sabdicator', 'strong')
+ON CONFLICT (dataset_id, external_id) DO NOTHING;
+
+-- -----------------------------------------
+-- 3) Modules (idempotent)
+-- -----------------------------------------
+INSERT INTO module (code, name, description, is_default_unlocked, display_order)
+VALUES
+  ('M-TEXT','Text: Real vs AI','Classify short texts as Human or AI', TRUE, 1),
+  ('M-PASS','Password Strength','Judge password strength', TRUE, 2)
+ON CONFLICT (code) DO NOTHING;
+
+-- -----------------------------------------
+-- 4) Challenges (idempotent)
+-- -----------------------------------------
+-- Two text challenges under M-TEXT (easy/medium)
+INSERT INTO challenge (module_id, display_order, challenge_type, difficulty, points_max)
+SELECT m.module_id, 1, 'image_text_classify', 'easy', 100
+FROM module m WHERE m.code='M-TEXT'
+ON CONFLICT (module_id, display_order) DO NOTHING;
+
+INSERT INTO challenge (module_id, display_order, challenge_type, difficulty, points_max)
+SELECT m.module_id, 2, 'image_text_classify', 'medium', 150
+FROM module m WHERE m.code='M-TEXT'
+ON CONFLICT (module_id, display_order) DO NOTHING;
+
+-- One password challenge under M-PASS
+INSERT INTO challenge (module_id, display_order, challenge_type, difficulty, points_max)
+SELECT m.module_id, 1, 'password_strength', 'easy', 100
+FROM module m WHERE m.code='M-PASS'
+ON CONFLICT (module_id, display_order) DO NOTHING;
+
+-- -----------------------------------------
+-- 5) Challenge Questions (idempotent)
+-- -----------------------------------------
+-- Text Challenge #1 → first 5 from gpt2-vs-human
+INSERT INTO challenge_question (challenge_id, display_order, text_item_id)
+SELECT
+  (SELECT c.challenge_id FROM challenge c JOIN module m ON m.module_id=c.module_id
+   WHERE m.code='M-TEXT' AND c.display_order=1),
+  ROW_NUMBER() OVER (ORDER BY ti.text_item_id),
+  ti.text_item_id
+FROM text_item ti
+WHERE ti.dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='gpt2-vs-human')
+ORDER BY ti.text_item_id
+LIMIT 5
+ON CONFLICT (challenge_id, display_order) DO NOTHING;
+
+-- Text Challenge #2 → first 5 from ai-vs-human (inserts only if items exist)
+INSERT INTO challenge_question (challenge_id, display_order, text_item_id)
+SELECT
+  (SELECT c.challenge_id FROM challenge c JOIN module m ON m.module_id=c.module_id
+   WHERE m.code='M-TEXT' AND c.display_order=2),
+  ROW_NUMBER() OVER (ORDER BY ti.text_item_id),
+  ti.text_item_id
+FROM text_item ti
+WHERE ti.dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='ai-vs-human')
+ORDER BY ti.text_item_id
+LIMIT 5
+ON CONFLICT (challenge_id, display_order) DO NOTHING;
+
+-- Password Challenge → first 10 from pwlds
+INSERT INTO challenge_question (challenge_id, display_order, password_item_id)
+SELECT
+  (SELECT c.challenge_id FROM challenge c JOIN module m ON m.module_id=c.module_id
+   WHERE m.code='M-PASS' AND c.display_order=1),
+  ROW_NUMBER() OVER (ORDER BY pi.password_item_id),
+  pi.password_item_id
+FROM password_item pi
+WHERE pi.dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='pwlds')
+ORDER BY pi.password_item_id
+LIMIT 10
+ON CONFLICT (challenge_id, display_order) DO NOTHING;
+
+-- -----------------------------------------
+-- (Optional) Demo user/child for local smoke tests
+-- -----------------------------------------
+-- Uncomment if you want a shared demo account for QA/manual tests.
+-- INSERT INTO parent_user (username, password_hash)
+-- VALUES ('demo_parent','demo_hash')
+-- ON CONFLICT (username) DO NOTHING;
+--
+-- INSERT INTO child_profile (parent_id, display_name)
+-- SELECT p.parent_id, 'Ava'
+-- FROM parent_user p
+-- WHERE p.username='demo_parent'
+--   AND NOT EXISTS (
+--         SELECT 1 FROM child_profile c
+--         WHERE c.parent_id = p.parent_id AND c.display_name='Ava'
+--       );
+--
+-- INSERT INTO module_unlock (child_id, module_id, unlocked_by)
+-- SELECT c.child_id, m.module_id, 'default'
+-- FROM child_profile c
+-- JOIN parent_user p ON p.parent_id=c.parent_id
+-- JOIN module m ON m.is_default_unlocked
+-- WHERE p.username='demo_parent'
+-- ON CONFLICT DO NOTHING;
+--
+-- INSERT INTO child_module_progress (child_id, module_id, status)
+-- SELECT c.child_id, m.module_id, 'not_started'
+-- FROM child_profile c
+-- JOIN parent_user p ON p.parent_id=c.parent_id
+-- JOIN module m ON TRUE
+-- WHERE p.username='demo_parent'
+-- ON CONFLICT (child_id, module_id) DO NOTHING;
