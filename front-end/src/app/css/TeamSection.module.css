@@ -1,0 +1,85 @@
+.section {
+  padding: clamp(32px, 6vw, 72px) 0;
+  background: linear-gradient(180deg, rgba(84, 189, 255, 0.1), rgba(255,255,255,0.10));
+}
+
+.headerWrap {
+  text-align: center;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 24px);
+  max-width: 900px;
+}
+
+.title {
+  font-size: clamp(28px, 4.8vw, 44px);
+  color: #406ca3;;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  color: rgba(11,26,43,0.8);
+  font-size: clamp(14px, 2.2vw, 18px);
+}
+
+.grid {
+  margin-top: clamp(16px, 3vw, 28px);
+}
+
+/* Card */
+.card {
+  background: #ffffff;
+  border: 1px solid rgba(84,189,255,0.25);
+}
+
+/* Photo box styled to match your logo chip look */
+.photoBox {
+  background: #fff;
+  border: 1px solid rgba(84,189,255,0.25);
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.photo {
+  border-radius: 12px;
+}
+
+/* Content */
+.content {
+  min-width: 0; /* allows bio text to wrap nicely */
+}
+
+.name {
+  font-size: clamp(18px, 2.6vw, 22px);
+  color: rgba(94, 217, 205, 1);
+  line-height: 1.15;
+}
+
+.role {
+  border: 1px solid rgba(84,189,255,0.35);
+  background: rgba(94, 217, 205, 1);;
+  color: #0b1a2b;
+}
+
+.bio {
+  color: rgba(11,26,43,0.85);
+  font-size: clamp(14px, 2.1vw, 16px);
+}
+
+/* Small screens: stack image above text inside each card if space is tight */
+@media (max-width: 34em) { /* ~540px */
+  .card > div { /* the Group inside Paper */
+    flex-wrap: wrap;
+  }
+  .photoBox {
+    margin: 0 auto 8px auto;
+  }
+  .role {
+    display: none; /* optional: simplify on tiny screens */
+  }
+}
