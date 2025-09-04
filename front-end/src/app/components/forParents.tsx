@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Jua } from "next/font/google";
 import { Carousel } from "@mantine/carousel";

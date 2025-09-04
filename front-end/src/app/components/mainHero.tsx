@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Box, Button, Group, Text, Title } from "@mantine/core";
 import classes from "../css/MainHero.module.css";
-import HeroImage from '/HeroImage.jpg'
 
 import { Jua } from "next/font/google";
 
