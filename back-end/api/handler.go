@@ -218,3 +218,58 @@ func GetAnalyticsByState(db *sql.DB) gin.HandlerFunc {
 		c.JSON(http.StatusOK, results)
 	}
 }
+
+func GetChallenges(c *gin.Context) {
+    module := c.Param("module")
+
+	var ChallengesByModule = map[string][]Challenge{
+    "text": {
+        {
+            Title: "WALL·E’s Easy Words",
+            Image: "https://m.media-amazon.com/images/M/MV5BMjE4MTcwMTM1Nl5BMl5BanBnXkFtZTcwMTIwMzMzMw@@._V1_.jpg",
+            Desc:  "Help WALL·E find easy robot words!",
+            Href:  "/challenge/text/easy",
+        },
+        {
+            Title: "R2-D2’s Word Puzzle",
+            Image: "https://imgix.bustle.com/uploads/image/2022/7/15/b111c704-dfd2-460d-a482-8b772782e339-1487160686-r2-d2.jpeg?w=400&h=300&fit=crop&crop=focalpoint&dpr=2&fp-x=0.596&fp-y=0.1866",
+            Desc:  "Solve word puzzles with R2-D2!",
+            Href:  "/challenge/text/medium",
+        },
+        {
+            Title: "C-3PO’s Hard Challenge",
+            Image: "https://images3.alphacoders.com/641/641532.jpg",
+            Desc:  "Beat the hard robot word challenge with C-3PO!",
+            Href:  "/challenge/text/hard",
+        },
+    },
+    "image": {
+        {
+            Title: "WALL·E’s Easy Image Hunt",
+            Image: "https://m.media-amazon.com/images/M/MV5BMjE4MTcwMTM1Nl5BMl5BanBnXkFtZTcwMTIwMzMzMw@@._V1_.jpg",
+            Desc:  "Help WALL·E spot real vs AI pictures in an easy challenge!",
+            Href:  "/challenge/image/easy",
+        },
+        {
+            Title: "R2-D2’s Picture Puzzle",
+            Image: "https://imgix.bustle.com/uploads/image/2022/7/15/b111c704-dfd2-460d-a482-8b772782e339-1487160686-r2-d2.jpeg?w=400&h=300&fit=crop&crop=focalpoint&dpr=2&fp-x=0.596&fp-y=0.1866",
+            Desc:  "Solve fun image puzzles with R2-D2 and spot AI tricks!",
+            Href:  "/challenge/image/medium",
+        },
+        {
+            Title: "C-3PO’s Hard Picture Quest",
+            Image: "https://images3.alphacoders.com/641/641532.jpg",
+            Desc:  "Master the hardest image challenges with C-3PO!",
+            Href:  "/challenge/image/hard",
+        },
+    },
+    "passwords": {}, // Add password challenges later
+}
+    challenges, ok := ChallengesByModule[module]
+    if !ok {
+        c.JSON(http.StatusNotFound, gin.H{"error": "Module not found"})
+        return
+    }
+
+    c.JSON(http.StatusOK, challenges)
+}

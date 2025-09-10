@@ -105,7 +105,7 @@ export default function analytics() {
     const fetchChartData = async () => {
       try {
         const response = await fetch(
-          "http://localhost:8080/api/analytics/online-safety"
+          "https://api.robo-detective.me/api/analytics/online-safety"
         );
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
@@ -133,7 +133,7 @@ export default function analytics() {
       setAppliedYearRange({ from, to });
 
       try {
-        const url = `http://localhost:8080/api/analytics/house-hould-internet?start_year=${from}&end_year=${to}`;
+        const url = `https://api.robo-detective.me/api/analytics/house-hould-internet?start_year=${from}&end_year=${to}`;
         const response = await fetch(url);
 
         if (!response.ok) {
