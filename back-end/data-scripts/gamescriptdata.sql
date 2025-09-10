@@ -341,31 +341,31 @@ ON CONFLICT (challenge_id, display_order) DO NOTHING;
 -- (Optional) Demo user/child for local smoke tests
 -- -----------------------------------------
 -- Uncomment if you want a shared demo account for QA/manual tests.
--- INSERT INTO parent_user (username, password_hash)
--- VALUES ('demo_parent','demo_hash')
--- ON CONFLICT (username) DO NOTHING;
---
--- INSERT INTO child_profile (parent_id, display_name)
--- SELECT p.parent_id, 'Ava'
--- FROM parent_user p
--- WHERE p.username='demo_parent'
---   AND NOT EXISTS (
---         SELECT 1 FROM child_profile c
---         WHERE c.parent_id = p.parent_id AND c.display_name='Ava'
---       );
---
--- INSERT INTO module_unlock (child_id, module_id, unlocked_by)
--- SELECT c.child_id, m.module_id, 'default'
--- FROM child_profile c
--- JOIN parent_user p ON p.parent_id=c.parent_id
--- JOIN module m ON m.is_default_unlocked
--- WHERE p.username='demo_parent'
--- ON CONFLICT DO NOTHING;
---
--- INSERT INTO child_module_progress (child_id, module_id, status)
--- SELECT c.child_id, m.module_id, 'not_started'
--- FROM child_profile c
--- JOIN parent_user p ON p.parent_id=c.parent_id
--- JOIN module m ON TRUE
--- WHERE p.username='demo_parent'
--- ON CONFLICT (child_id, module_id) DO NOTHING;
+INSERT INTO parent_user (username, password_hash)
+VALUES ('demo_parent','demo_hash')
+ON CONFLICT (username) DO NOTHING;
+
+INSERT INTO child_profile (parent_id, display_name)
+SELECT p.parent_id, 'Ava'
+FROM parent_user p
+WHERE p.username='demo_parent'
+  AND NOT EXISTS (
+        SELECT 1 FROM child_profile c
+        WHERE c.parent_id = p.parent_id AND c.display_name='Ava'
+      );
+
+INSERT INTO module_unlock (child_id, module_id, unlocked_by)
+SELECT c.child_id, m.module_id, 'default'
+FROM child_profile c
+JOIN parent_user p ON p.parent_id=c.parent_id
+JOIN module m ON m.is_default_unlocked
+WHERE p.username='demo_parent'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO child_module_progress (child_id, module_id, status)
+SELECT c.child_id, m.module_id, 'not_started'
+FROM child_profile c
+JOIN parent_user p ON p.parent_id=c.parent_id
+JOIN module m ON TRUE
+WHERE p.username='demo_parent'
+ON CONFLICT (child_id, module_id) DO NOTHING;

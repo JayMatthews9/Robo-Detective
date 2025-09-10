@@ -18,6 +18,7 @@ const mockNews = [
       "https://www.forbes.com/sites/johannacostigan/2024/07/22/the-death-of-chevron-hurts-but-wont-necessarily-kill-ai-regulation/",
     content:
       "AI-powered tools like MidJourney and Stable Diffusion have revolutionized visual creativity. With a simple prompt, anyone can generate images that mimic the precision and beauty of professional photography. This democratization of image creation has sparked new artistic movements and provided advertisers and creators with cost-effective solutions.\n\nYet, the line between authentic and synthetic images is becoming increasingly difficult to draw. Experts often point to irregularities such as warped hands, unnatural shadows, or unrealistic reflections as indicators of AI manipulation. But as algorithms improve, even these cues are fading, leaving audiences questioning what can be trusted.\n\nThe debate goes beyond aesthetics—it touches on ethics and authenticity. If AI can generate flawless portraits or landscapes, what does this mean for professional photographers? And more importantly, how will society adapt to a world where seeing is no longer believing?",
+    url: "https://example.com/gov-policy-5",
   },
   {
     title: "The Rise of AI-Generated News: What It Means for Readers",
@@ -28,6 +29,7 @@ const mockNews = [
     content_link: "https://example.com/articles/ai-generated-news",
     content:
       "Many newsrooms are turning to artificial intelligence to handle the growing demand for content. AI can draft financial reports, summarize sports events, and even write short local news updates in seconds. For media organizations under pressure to cut costs, this promises efficiency and scale like never before.\n\nBut critics argue that speed often comes at the expense of accuracy. AI systems learn from existing data, which means they can amplify biases or replicate misinformation if not carefully monitored. Without strong editorial oversight, errors may slip through, and subtle nuances in storytelling may be lost.\n\nFor readers, this shift introduces new challenges. While AI may make information more accessible, it could also erode trust if audiences cannot distinguish between human judgment and machine output. The future of journalism may lie in a hybrid approach where AI handles routine stories, but humans remain guardians of depth and integrity.",
+    url: "https://example.com/gov-policy-5",
   },
   {
     title: "Deepfake Videos: Entertainment or Misinformation?",
@@ -39,6 +41,7 @@ const mockNews = [
       "https://example.com/articles/deepfake-entertainment-vs-misinformation",
     content:
       "Deepfake technology uses AI to superimpose faces and voices in a way that makes fabricated videos look convincingly real. In the entertainment industry, this has opened up creative opportunities such as realistic special effects and resurrecting historical figures on screen.\n\nHowever, the same technology has been weaponized to mislead audiences. Deepfakes have appeared in political campaigns, misinformation campaigns, and malicious hoaxes. The ability to manipulate reality so convincingly threatens public trust in video evidence, a medium once considered the gold standard of authenticity.\n\nResearchers and policymakers are racing to keep up. Some advocate for advanced detection tools, while others push for stricter regulations. In the meantime, consumers must learn to question even the most convincing footage, making digital literacy more important than ever.",
+    url: "https://example.com/gov-policy-5",
   },
   {
     title: "AI-Generated Text vs Human Writing: Spotting the Subtle Clues",
@@ -49,6 +52,7 @@ const mockNews = [
     content_link: "https://example.com/articles/ai-vs-human-writing",
     content:
       "Artificial intelligence has reached a point where it can produce essays, blog posts, and even creative stories that read like they were written by a person. For many, this blurring of authorship raises questions about originality, authenticity, and intellectual property.\n\nLinguists, however, point to subtle differences that reveal AI's hand. Machines often write with excessive fluency, avoid personal anecdotes, and display repetitive sentence structures. Emotional depth and contextual awareness—hallmarks of human writing—are harder for AI to replicate convincingly.\n\nAs these tools become more widespread, educators, businesses, and policymakers must adapt. The challenge is not only in spotting AI writing but also in deciding how society should embrace or regulate its use.",
+    url: "https://example.com/gov-policy-5",
   },
   {
     title: "How Schools Are Teaching Kids to Identify AI-Generated Content",
@@ -59,6 +63,7 @@ const mockNews = [
     content_link: "https://example.com/articles/ai-literacy-in-schools",
     content:
       "Schools are starting to integrate AI literacy into their curricula, recognizing that future generations will grow up in a world full of synthetic media. Teachers are designing interactive lessons that expose students to AI-generated essays, altered photos, and even fabricated audio clips.\n\nThese lessons are not just about technical skills but also critical thinking. By comparing real and AI-generated content, students learn to question sources, evaluate credibility, and recognize common red flags. Discussions also cover the ethical side of AI, including plagiarism, consent, and the risks of spreading misinformation.\n\nThe goal is to empower students to become discerning digital citizens. Understanding how AI works, and its potential pitfalls, ensures that young people are not passive consumers but active participants in shaping a responsible digital future.",
+    url: "https://example.com/gov-policy-5",
   },
 ];
 

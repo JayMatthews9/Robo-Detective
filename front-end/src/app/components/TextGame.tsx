@@ -48,7 +48,7 @@ export function TextGamePanel() {
   ) {
     try {
       const res = await fetch(
-        "http://localhost:8080/api/textgame/guess?game_id=1",
+        "https://api.robo-detective.me/api/textgame/guess?game_id=1",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -100,7 +100,7 @@ export function TextGamePanel() {
 
   async function getTextGame() {
     try {
-      const res = await fetch("http://localhost:8080/api/textgame?game_id=1", {
+      const res = await fetch("https://api.robo-detective.me/api/textgame?game_id=1", {
         method: "GET",
         headers: { "Content-Type": "application/json" },
       });
@@ -122,7 +122,7 @@ export function TextGamePanel() {
 
   async function returnToMenu() {
     try {
-      await fetch("http://localhost:8080/api/textgame/end", {
+      await fetch("https://api.robo-detective.me/api/textgame/end", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
       });
@@ -138,7 +138,7 @@ export function TextGamePanel() {
   }
 
   return (
-    <Paper shadow="md" radius="md" p="xl" >
+    <Paper shadow="md" radius="md" p="xl">
       {!started ? (
         <Group justify="center">
           <Button onClick={getTextGame} radius="md" size="lg">

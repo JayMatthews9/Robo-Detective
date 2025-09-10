@@ -60,3 +60,14 @@ type TextGameGuess struct {
 	QuestionNumber int  `json:"question_number"`
 	IsAI           bool `json:"ai"` // "ai" maps to IsAI field
 }
+
+
+
+// Challenge Information
+
+type Challenge struct {
+    Title string `json:"title"`
+    Image string `json:"image"`
+    Desc  string `json:"desc"`
+    Href  string `json:"href"`
+}
