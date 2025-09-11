@@ -9,13 +9,11 @@ import {
   useCombobox,
   Flex,
   Button,
-  Pill,
-  PillsInput,
-  Group,
-  CheckIcon,
   Input,
   Grid,
   Paper,
+  Radio,
+  Group,
 } from "@mantine/core";
 import classes from "../css/HeroTitle.module.css";
 import { SideBar } from "../components/sideMenu";
@@ -23,13 +21,30 @@ import { HouseHouldInterntChart } from "../components/LineGraph";
 import { useEffect, useState } from "react";
 import { PieChartMockdata } from "../mockData/data";
 import { PieChart } from "@mantine/charts";
+import { ChildInternetUsageBarChart } from "../components/Charts/ChildInternetUsageBarChart";
+import { ChildMobileUsageLineChart } from "../components/Charts/ChildMobileUsageLineChart";
+import { IconRestore } from "@tabler/icons-react";
+import { ChildMobileAccessRatesByCategoryStackChart } from "../components/Charts/ChildMobileAccessRatesByCategory";
 
 const years = Array.from(
-  { length: Math.floor((2017 - 2009) / 2) + 1 },
+  { length: Math.floor((2025 - 2009) / 2) + 1 },
   (_, i) => (2009 + i * 2).toString()
 );
 
-const ITEMS_LIMIT = 3;
+// types.ts
+export interface ChildrenMobileUsageEntry {
+  categoryType: string; // e.g., "Age", "Gender", "State"
+  categoryValue: string; // e.g., "10–11 y/o"
+  year: number;
+  activity: string;
+  usagePercent: number;
+}
+
+interface ChildrenScreenTimeEntry {
+  ageGroup: string;
+  screenTime: string;
+  count: number;
+}
 
 interface ChartSegment {
   name: string;
@@ -54,7 +69,20 @@ type YearData = {
   data: HouseholdEntry[];
 };
 
+interface ChildrenMobileAccessEntry {
+  year: number;
+  stateID: string;
+  stateName: string;
+  withInternet: number;
+  totalHouseholds: number;
+  withInternetPercentage: number;
+}
+
+type ChildrenInternetUsageData = Record<string, ChildrenScreenTimeEntry[]>;
+
 export default function analytics() {
+  const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
   const pieChartCombobox = useCombobox({
     onDropdownClose: () => pieChartCombobox.resetSelectedOption(),
   });
@@ -63,7 +91,7 @@ export default function analytics() {
     cyberBullying: {},
     inappropriateMaterial: {},
   });
-  const [selectedRegion, setSelectedRegion] = useState("New South Wales");
+  const [selectedRegion, setSelectedRegion] = useState("Victoria");
 
   const options = Object.keys(PieChartMockdata).map((state) => (
     <Combobox.Option value={state} key={state}>
@@ -83,11 +111,11 @@ export default function analytics() {
   >("2009");
   const [EndYearDropDownValue, setEndYearDropDownValue] = useState<
     string | null
-  >("2015");
+  >("2025");
 
   const [appliedYearRange, setAppliedYearRange] = useState({
-    from: 2020,
-    to: 2022,
+    from: 2009,
+    to: 2025,
   });
 
   const stateAreaCombobox = useCombobox({
@@ -95,18 +123,23 @@ export default function analytics() {
     onDropdownOpen: () => stateAreaCombobox.updateSelectedOptionIndex("active"),
   });
 
+  const childInternetCombobox = useCombobox({
+    onDropdownClose: () => stateAreaCombobox.resetSelectedOption(),
+    onDropdownOpen: () => stateAreaCombobox.updateSelectedOptionIndex("active"),
+  });
+
   const [selectedAreaStates, setSelectedAreaStates] = useState<string[]>([
-    "All",
+    "Victoria",
   ]);
+
   const [householdData, setHouseholdData] = useState<YearData[]>([]);
   const [allStates, setAllStates] = useState<string[]>([]);
 
   useEffect(() => {
     const fetchChartData = async () => {
       try {
-        const response = await fetch(
-          "http://localhost:8080/api/analytics/online-safety"
-        );
+        const response = await fetch(`${API_URL}/analytics/online-safety`);
+
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
@@ -133,7 +166,7 @@ export default function analytics() {
       setAppliedYearRange({ from, to });
 
       try {
-        const url = `http://localhost:8080/api/analytics/house-hould-internet?start_year=${from}&end_year=${to}`;
+        const url = `${API_URL}/analytics/house-hould-internet?start_year=${from}&end_year=${to}`;
         const response = await fetch(url);
 
         if (!response.ok) {
@@ -155,54 +188,15 @@ export default function analytics() {
         const statesArray = Array.from(statesSet).sort();
         setAllStates(statesArray);
 
-        setSelectedAreaStates(["All"]);
+        setSelectedAreaStates(["Victoria"]);
       } catch (error) {
         console.error("Error fetching analytics:", error);
       }
     }
   };
-
-  const handleValueAreaSelect = (val: string) => {
-    if (val === "All") {
-      setSelectedAreaStates(["All"]);
-      return;
-    }
-
-    let newSelected = [...selectedAreaStates];
-    if (newSelected.includes("All")) {
-      newSelected = [];
-    }
-
-    if (newSelected.includes(val)) {
-      newSelected = newSelected.filter((v) => v !== val);
-    } else {
-      if (newSelected.length < ITEMS_LIMIT) {
-        newSelected.push(val);
-      }
-    }
-
-    if (newSelected.length === 0) {
-      newSelected.push("All");
-    }
-
-    setSelectedAreaStates(newSelected);
-  };
-
-  const handleValueAreaRemove = (val: string) => {
-    let newSelected = selectedAreaStates.filter((v) => v !== val);
-    if (newSelected.length === 0) newSelected = ["All"];
-    setSelectedAreaStates(newSelected);
-  };
-
-  const areaPills = selectedAreaStates.map((item) => (
-    <Pill
-      key={item}
-      withRemoveButton
-      onRemove={() => handleValueAreaRemove(item)}
-    >
-      {item}
-    </Pill>
-  ));
+  useEffect(() => {
+    handleSubmit();
+  }, []);
 
   const StartYearDropDownOptions = years.map((year, index) => (
     <Combobox.Option
@@ -223,25 +217,154 @@ export default function analytics() {
     </Combobox.Option>
   ));
 
-  const statesOptions = [...allStates, "All"];
+  // Child Internet Usage
+  const AGE_GROUP_ORDER = ["All", "5–8", "9–11", "12–14"];
 
-  const stateAreaOptions = statesOptions.map((state) => (
-    <Combobox.Option
-      value={state}
-      key={state}
-      active={selectedAreaStates.includes(state)}
-      disabled={
-        selectedAreaStates.length >= ITEMS_LIMIT &&
-        !selectedAreaStates.includes(state) &&
-        state !== "All"
+  const [selectedAgeGroup, setSelectedAgeGroup] = useState<string>("All");
+  const [childrenInternetUsageData, setChildrenInternetUsageData] =
+    useState<ChildrenInternetUsageData | null>(null);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const response = await fetch(
+          `${API_URL}/analytics/children_internet_usage`
+        );
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data: ChildrenInternetUsageData = await response.json();
+        setChildrenInternetUsageData(data);
+      } catch (err) {
+        setError((err as Error).message);
+      } finally {
+        setLoading(false);
       }
-    >
-      <Group gap="sm">
-        {selectedAreaStates.includes(state) ? <CheckIcon size={12} /> : null}
-        <span>{state}</span>
-      </Group>
-    </Combobox.Option>
-  ));
+    }
+
+    fetchData();
+  }, []);
+
+  // Extract age groups dynamically from fetched data
+  const ageGroups = childrenInternetUsageData
+    ? Object.keys(childrenInternetUsageData)
+    : [];
+
+  function aggregateAllAgeGroups(
+    data: ChildrenInternetUsageData
+  ): ChildrenInternetUsageData {
+    // Collect all unique screenTime values
+    const allScreenTimes = Array.from(
+      new Set(
+        Object.values(data)
+          .flat()
+          .map((entry) => entry.screenTime)
+      )
+    );
+
+    // For each screenTime, sum counts from all age groups
+    const aggregatedEntries = allScreenTimes.map((screenTime) => {
+      const totalCount = Object.values(data)
+        .flat()
+        .filter((entry) => entry.screenTime === screenTime)
+        .reduce((sum, entry) => sum + entry.count, 0);
+
+      return {
+        ageGroup: "All",
+        screenTime,
+        count: totalCount,
+      };
+    });
+
+    return { All: aggregatedEntries };
+  }
+
+  // Child Mobile Usage
+
+  const [mobileUsageData, setMobileUsageData] = useState<
+    ChildrenMobileUsageEntry[]
+  >([]);
+  const [selectedGender, setSelectedGender] = useState<string | null>(null);
+  const [selectedMobileAgeGroup, setSelectedMobileAgeGroup] = useState<
+    string | null
+  >(null);
+  const [selectedMobileState, setSelectedMobileState] = useState<string | null>(
+    null
+  );
+
+  const genderCombobox = useCombobox({
+    onDropdownClose: () => genderCombobox.resetSelectedOption(),
+  });
+  const ageGroupCombobox = useCombobox({
+    onDropdownClose: () => ageGroupCombobox.resetSelectedOption(),
+  });
+  const stateCombobox = useCombobox({
+    onDropdownClose: () => stateCombobox.resetSelectedOption(),
+  });
+
+  useEffect(() => {
+    async function fetchMobileUsageData() {
+      try {
+        const res = await fetch(
+          `${API_URL}/analytics/children_mobile_usage_by_category`
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const rawData = await res.json();
+
+        // Normalize keys to match the expected type interface
+        const normalizedData: ChildrenMobileUsageEntry[] = rawData.map(
+          (entry: any) => ({
+            categoryType: entry.CategoryType,
+            categoryValue: entry.CategoryValue,
+            year: entry.Year,
+            activity: entry.Activity,
+            usagePercent: entry.UsagePercent,
+          })
+        );
+
+        setMobileUsageData(normalizedData);
+      } catch (error) {
+        console.error("Failed to fetch mobile usage data:", error);
+      }
+    }
+
+    fetchMobileUsageData();
+  }, []);
+
+  // Hardcoded options:
+  const genderOptions = ["Boys", "Girls"];
+  const ageGroupOptions = ["6–9 y/o", "10–11 y/o", "12–13 y/o"];
+  const stateOptions = ["ALL", "NSW/ACT", "QLD", "SA/NT", "VIC/TAS", "WA"];
+
+  // Children’s Mobile Access Rates by Category
+  const [radioValue, setRadioValue] = useState<string | null>(null);
+
+  const [mobileAccessData, setMobileAccessData] = useState<
+    ChildrenMobileAccessEntry[]
+  >([]);
+
+  useEffect(() => {
+    async function fetchMobileAccessData() {
+      try {
+        const res = await fetch(
+          `${API_URL}/analytics/children_mobile_access_rates_by_category`
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rawData = await res.json();
+        setMobileAccessData(rawData);
+      } catch (error) {
+        console.error("Failed to fetch mobile access data:", error);
+      }
+    }
+    fetchMobileAccessData();
+  }, []);
+
+  if (loading) return <div>Loading data...</div>;
+  if (error) return <div>Error loading data: {error}</div>;
 
   return (
     <>
@@ -360,6 +483,7 @@ export default function analytics() {
               </Button>
             </Flex>
 
+            {/* House Hold Internet Activity Line Chart */}
             <Container size={1400} className={classes.inner}>
               <Card shadow="sm" padding="lg" radius="md" withBorder>
                 <div
@@ -378,60 +502,41 @@ export default function analytics() {
 
                     <Combobox
                       store={stateAreaCombobox}
-                      onOptionSubmit={handleValueAreaSelect}
+                      onOptionSubmit={(val) => {
+                        setSelectedAreaStates([val]); // single select: just wrap val in array
+                        stateAreaCombobox.closeDropdown();
+                      }}
                       withinPortal={false}
-                      disabled={allStates.length === 0} // disable if no data yet
+                      disabled={allStates.length === 0}
                     >
-                      <Combobox.DropdownTarget>
-                        <div className={classes.pillsInputWrapper}>
-                          <PillsInput
-                            pointer
-                            onClick={() => stateAreaCombobox.toggleDropdown()}
-                            style={{ width: "100%" }}
-                          >
-                            <Pill.Group>
-                              {areaPills.length > 0 ? (
-                                areaPills
-                              ) : (
-                                <Input.Placeholder>
-                                  {allStates.length === 0
-                                    ? "Load data first by selecting years & submit"
-                                    : "Pick one or more states"}
-                                </Input.Placeholder>
-                              )}
-
-                              <Combobox.EventsTarget>
-                                <PillsInput.Field
-                                  type="hidden"
-                                  onBlur={() =>
-                                    stateAreaCombobox.closeDropdown()
-                                  }
-                                  onKeyDown={(event) => {
-                                    if (
-                                      event.key === "Backspace" &&
-                                      selectedAreaStates.length > 0
-                                    ) {
-                                      event.preventDefault();
-                                      handleValueAreaRemove(
-                                        selectedAreaStates[
-                                          selectedAreaStates.length - 1
-                                        ]
-                                      );
-                                    }
-                                  }}
-                                />
-                              </Combobox.EventsTarget>
-                            </Pill.Group>
-                          </PillsInput>
-                        </div>
-                      </Combobox.DropdownTarget>
+                      <Combobox.Target>
+                        <InputBase
+                          component="button"
+                          type="button"
+                          pointer
+                          rightSection={<Combobox.Chevron />}
+                          onClick={() => stateAreaCombobox.toggleDropdown()}
+                          rightSectionPointerEvents="none"
+                          style={{ width: 200 }}
+                        >
+                          {selectedAreaStates[0] || (
+                            <Input.Placeholder>
+                              {allStates.length === 0
+                                ? "Load data first by selecting years & submit"
+                                : "Pick a state"}
+                            </Input.Placeholder>
+                          )}
+                        </InputBase>
+                      </Combobox.Target>
 
                       <Combobox.Dropdown>
-                        <Combobox.Header>
-                          You can select up to {ITEMS_LIMIT} states, currently
-                          selected: {selectedAreaStates.length}
-                        </Combobox.Header>
-                        <Combobox.Options>{stateAreaOptions}</Combobox.Options>
+                        <Combobox.Options>
+                          {allStates.map((state) => (
+                            <Combobox.Option key={state} value={state}>
+                              {state}
+                            </Combobox.Option>
+                          ))}
+                        </Combobox.Options>
                       </Combobox.Dropdown>
                     </Combobox>
                   </Flex>
@@ -441,7 +546,7 @@ export default function analytics() {
                 <HouseHouldInterntChart
                   states={
                     selectedAreaStates.includes("All")
-                      ? allStates
+                      ? ["All"] // <-- only this line should be shown
                       : selectedAreaStates
                   }
                   yearRange={appliedYearRange}
@@ -450,7 +555,287 @@ export default function analytics() {
               </Card>
             </Container>
 
-            <Container size={1400}>
+            {/* Children’s Mobile Access Rates by Category */}
+            <Container size={1400} style={{ marginTop: 40 }}>
+              <Card shadow="sm" padding="lg" radius="md" withBorder>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: 20,
+                  }}
+                >
+                  <Text size="xl" fw={700} mb="lg">
+                    Children’s Mobile Access Rates by Category (WIP)
+                  </Text>
+
+                  <Flex justify="space-between" align="center" mb={20}>
+                    <Radio.Group
+                      name="categoryType"
+                      label="Category Type"
+                      withAsterisk
+                      value={radioValue}
+                      onChange={setRadioValue}
+                    >
+                      <Group mt="xs">
+                        <Radio value="age" label="Age" />
+                        <Radio value="all" label="All" />
+                        <Radio value="gender" label="Gender" />
+                        <Radio
+                          value="state/territory"
+                          label="State/Territory"
+                        />
+                      </Group>
+                    </Radio.Group>
+                  </Flex>
+                </div>
+
+                <ChildMobileAccessRatesByCategoryStackChart
+                  data={mobileAccessData}
+                  categoryType={radioValue}
+                />
+              </Card>
+            </Container>
+
+            {/* Children’s Mobile Usage Rates by Category MultiLine Chart */}
+            <Container size={1400} className={classes.inner}>
+              <Card shadow="sm" padding="lg" radius="md" withBorder>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: 20,
+                  }}
+                >
+                  <Text size="xl" fw={700} mb="lg">
+                    Children’s Mobile Usage Rates by Category (WIP)
+                  </Text>
+
+                  <Flex justify="space-between" align="center" mb={20}>
+                    <Text px={10}>Filter by:</Text>
+
+                    <Flex justify="space-between" align="center" gap={10}>
+                      {/* Gender Filter */}
+                      <Combobox
+                        store={genderCombobox}
+                        onOptionSubmit={(val) => {
+                          setSelectedGender(val);
+                          genderCombobox.closeDropdown();
+                        }}
+                        withinPortal={false}
+                        disabled={!genderOptions.length}
+                      >
+                        <Combobox.Target>
+                          <InputBase
+                            component="button"
+                            type="button"
+                            pointer
+                            rightSection={<Combobox.Chevron />}
+                            onClick={() => genderCombobox.toggleDropdown()}
+                            rightSectionPointerEvents="none"
+                            style={{ width: 180 }}
+                          >
+                            {selectedGender || (
+                              <Input.Placeholder>
+                                Select gender
+                              </Input.Placeholder>
+                            )}
+                          </InputBase>
+                        </Combobox.Target>
+
+                        <Combobox.Dropdown>
+                          <Combobox.Options>
+                            {genderOptions.map((gender) => (
+                              <Combobox.Option key={gender} value={gender}>
+                                {gender}
+                              </Combobox.Option>
+                            ))}
+                          </Combobox.Options>
+                        </Combobox.Dropdown>
+                      </Combobox>
+
+                      {/* Age Group Filter */}
+                      <Combobox
+                        store={ageGroupCombobox}
+                        onOptionSubmit={(val) => {
+                          setSelectedMobileAgeGroup(val);
+                          ageGroupCombobox.closeDropdown();
+                        }}
+                        withinPortal={false}
+                        disabled={!ageGroupOptions.length}
+                      >
+                        <Combobox.Target>
+                          <InputBase
+                            component="button"
+                            type="button"
+                            pointer
+                            rightSection={<Combobox.Chevron />}
+                            onClick={() => ageGroupCombobox.toggleDropdown()}
+                            rightSectionPointerEvents="none"
+                            style={{ width: 180 }}
+                          >
+                            {selectedMobileAgeGroup || (
+                              <Input.Placeholder>
+                                Select age group
+                              </Input.Placeholder>
+                            )}
+                          </InputBase>
+                        </Combobox.Target>
+
+                        <Combobox.Dropdown>
+                          <Combobox.Options>
+                            {ageGroupOptions.map((ageGroup) => (
+                              <Combobox.Option key={ageGroup} value={ageGroup}>
+                                {ageGroup}
+                              </Combobox.Option>
+                            ))}
+                          </Combobox.Options>
+                        </Combobox.Dropdown>
+                      </Combobox>
+
+                      {/* State Filter */}
+                      <Combobox
+                        store={stateCombobox}
+                        onOptionSubmit={(val) => {
+                          setSelectedMobileState(val);
+                          stateCombobox.closeDropdown();
+                        }}
+                        withinPortal={false}
+                        disabled={!stateOptions.length}
+                      >
+                        <Combobox.Target>
+                          <InputBase
+                            component="button"
+                            type="button"
+                            pointer
+                            rightSection={<Combobox.Chevron />}
+                            onClick={() => stateCombobox.toggleDropdown()}
+                            rightSectionPointerEvents="none"
+                            style={{ width: 180 }}
+                          >
+                            {selectedMobileState || (
+                              <Input.Placeholder>
+                                Select state
+                              </Input.Placeholder>
+                            )}
+                          </InputBase>
+                        </Combobox.Target>
+
+                        <Combobox.Dropdown>
+                          <Combobox.Options>
+                            {stateOptions.map((state) => (
+                              <Combobox.Option key={state} value={state}>
+                                {state}
+                              </Combobox.Option>
+                            ))}
+                          </Combobox.Options>
+                        </Combobox.Dropdown>
+                      </Combobox>
+
+                      {/* Reset Filters */}
+                      <Button
+                        justify="center"
+                        variant="default"
+                        size="xs"
+                        onClick={() => {
+                          setSelectedGender(null);
+                          setSelectedMobileAgeGroup(null);
+                          setSelectedMobileState(null);
+                        }}
+                        title="Reset filters"
+                      >
+                        <IconRestore size={14} />
+                      </Button>
+                    </Flex>
+                  </Flex>
+                </div>
+
+                {/* Pass selected filters as props here */}
+                <ChildMobileUsageLineChart
+                  data={mobileUsageData}
+                  selectedGender={selectedGender}
+                  selectedAgeGroup={selectedMobileAgeGroup}
+                  selectedState={selectedMobileState}
+                />
+              </Card>
+            </Container>
+
+            {/* Children’s Weekly Mobile Use by Hours Bar Chart */}
+            <Container size={1400} className={classes.inner}>
+              <Card shadow="sm" padding="lg" radius="md" withBorder>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: 20,
+                  }}
+                >
+                  <Text size="xl" fw={700} mb="lg">
+                    Children’s Weekly Mobile Use by Hours
+                  </Text>
+                  <Flex justify="space-between" align="center" mb={20}>
+                    <Text px={10}>Filter by age group </Text>
+
+                    <Combobox
+                      store={childInternetCombobox}
+                      onOptionSubmit={(val) => {
+                        setSelectedAgeGroup(val);
+                        childInternetCombobox.closeDropdown();
+                      }}
+                      withinPortal={false}
+                      disabled={!childrenInternetUsageData}
+                    >
+                      <Combobox.Target>
+                        <InputBase
+                          component="button"
+                          type="button"
+                          pointer
+                          rightSection={<Combobox.Chevron />}
+                          onClick={() => childInternetCombobox.toggleDropdown()}
+                          rightSectionPointerEvents="none"
+                          style={{ width: 200 }}
+                        >
+                          {selectedAgeGroup || (
+                            <Input.Placeholder>
+                              Pick an age group
+                            </Input.Placeholder>
+                          )}
+                        </InputBase>
+                      </Combobox.Target>
+
+                      <Combobox.Dropdown>
+                        <Combobox.Options>
+                          {AGE_GROUP_ORDER.map((ageGroup) => (
+                            <Combobox.Option key={ageGroup} value={ageGroup}>
+                              {ageGroup}
+                            </Combobox.Option>
+                          ))}
+                        </Combobox.Options>
+                      </Combobox.Dropdown>
+                    </Combobox>
+                  </Flex>
+                </div>
+
+                {childrenInternetUsageData && selectedAgeGroup && (
+                  <ChildInternetUsageBarChart
+                    data={
+                      selectedAgeGroup === "All"
+                        ? aggregateAllAgeGroups(childrenInternetUsageData)
+                        : {
+                            [selectedAgeGroup]:
+                              childrenInternetUsageData[selectedAgeGroup],
+                          }
+                    }
+                  />
+                )}
+              </Card>
+            </Container>
+
+            {/* Online Safety Concerns by Type Pie Chart */}
+            <Container size={1400} className={classes.inner}>
               <Card shadow="sm" padding="lg" radius="md" withBorder>
                 {/* Header */}
                 <div

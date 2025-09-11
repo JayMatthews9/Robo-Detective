@@ -47,7 +47,7 @@ export default function DashBoard() {
                     bg="var(--mantine-color-body)"
                     align="stretch"
                     gap="md"
-                  ><h1>Popular Games</h1>
+                  ><h1>Latest Lessons</h1>
                     {GameData.map((mod, index) => (
                       <ModuleCard
                         key={index}

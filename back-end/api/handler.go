@@ -180,12 +180,12 @@ func GetAnalyticsByYearRange(db *sql.DB) gin.HandlerFunc {
 		endYear := statParams.EndYear
 
 		// Validate that startYear and endYear are within range
-		if startYear < 2009 || startYear > 2017 {
+		if startYear < 2009 || startYear > 2025 {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "start_year must be between 2009 and 2017"})
 			return
 		}
 
-		if endYear < 2009 || endYear > 2017 {
+		if endYear < 2009 || endYear > 2025 {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "end_year must be between 2009 and 2017"})
 			return
 		}
@@ -217,4 +217,99 @@ func GetAnalyticsByState(db *sql.DB) gin.HandlerFunc {
 
 		c.JSON(http.StatusOK, results)
 	}
+}
+
+func GetChildrenInternetUsageData(db *sql.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+
+		results, err := FetchChildrenInternetUsageData(db)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Opps some error on DB"})
+			return
+		}
+
+		c.JSON(http.StatusOK, results)
+	}
+}
+
+func GetChildrenMobileUsageByCategory(db *sql.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+
+		results, err := FetchChildrenMobileUsageByCategory(db)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Opps some error on DB"})
+			return
+		}
+
+		c.JSON(http.StatusOK, results)
+	}
+}
+
+
+func GetChildrenMobileAcessByCategory(db *sql.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+
+		results, err := FetchChildrenMobileAccessByCategory(db)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Opps some error on DB"})
+			return
+		}
+
+		c.JSON(http.StatusOK, results)
+	}
+}
+
+func GetChallenges(c *gin.Context) {
+	module := c.Param("module")
+
+	var ChallengesByModule = map[string][]Challenge{
+		"text": {
+			{
+				Title: "WALL·E’s Easy Words",
+				Image: "https://m.media-amazon.com/images/M/MV5BMjE4MTcwMTM1Nl5BMl5BanBnXkFtZTcwMTIwMzMzMw@@._V1_.jpg",
+				Desc:  "Help WALL·E find easy robot words!",
+				Href:  "/challenges/text/easy",
+			},
+			{
+				Title: "R2-D2’s Word Puzzle",
+				Image: "https://imgix.bustle.com/uploads/image/2022/7/15/b111c704-dfd2-460d-a482-8b772782e339-1487160686-r2-d2.jpeg?w=400&h=300&fit=crop&crop=focalpoint&dpr=2&fp-x=0.596&fp-y=0.1866",
+				Desc:  "Solve word puzzles with R2-D2!",
+				Href:  "/challenges/text/medium",
+			},
+			{
+				Title: "C-3PO’s Hard Challenge",
+				Image: "https://images3.alphacoders.com/641/641532.jpg",
+				Desc:  "Beat the hard robot word challenge with C-3PO!",
+				Href:  "/challenges/text/hard",
+			},
+		},
+		"image": {
+			{
+				Title: "WALL·E’s Easy Image Hunt",
+				Image: "https://m.media-amazon.com/images/M/MV5BMjE4MTcwMTM1Nl5BMl5BanBnXkFtZTcwMTIwMzMzMw@@._V1_.jpg",
+				Desc:  "Help WALL·E spot real vs AI pictures in an easy challenge!",
+				Href:  "/challenges/image/easy",
+			},
+			{
+				Title: "R2-D2’s Picture Puzzle",
+				Image: "https://imgix.bustle.com/uploads/image/2022/7/15/b111c704-dfd2-460d-a482-8b772782e339-1487160686-r2-d2.jpeg?w=400&h=300&fit=crop&crop=focalpoint&dpr=2&fp-x=0.596&fp-y=0.1866",
+				Desc:  "Solve fun image puzzles with R2-D2 and spot AI tricks!",
+				Href:  "/challenges/image/medium",
+			},
+			{
+				Title: "C-3PO’s Hard Picture Quest",
+				Image: "https://images3.alphacoders.com/641/641532.jpg",
+				Desc:  "Master the hardest image challenges with C-3PO!",
+				Href:  "/challenges/image/hard",
+			},
+		},
+		"passwords": {}, // Add password challenges later
+	}
+	challenges, ok := ChallengesByModule[module]
+	if !ok {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Module not found"})
+		return
+	}
+
+	c.JSON(http.StatusOK, challenges)
 }

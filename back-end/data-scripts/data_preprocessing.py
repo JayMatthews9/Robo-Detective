@@ -424,7 +424,7 @@ unique_states = df_states["State_Name"].drop_duplicates().reset_index(drop=True)
 
 df_states_ref = pd.DataFrame({
     "State_id": range(1, len(unique_states) + 1),
-    "State_Name": unique_states
+    "State_Name": ["All" if s.strip().lower() == "total" else s for s in unique_states]
 })
 
 # Merge back into df_states to assign State_Id

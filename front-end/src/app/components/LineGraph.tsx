@@ -2,7 +2,7 @@
 
 import "@mantine/core/styles.css";
 import "@mantine/charts/styles.css";
-import { AreaChart } from "@mantine/charts";
+import { LineChart } from "@mantine/charts";
 import { Paper, Text } from "@mantine/core";
 import classes from "../css/HouseHouldInterntChart.module.css";
 
@@ -24,9 +24,9 @@ interface YearData {
 }
 
 interface HouseHouldInterntChartProps {
-  states: string[]; // no "All" now, already handled in parent
+  states: string[];
   yearRange: YearRange;
-  backendData: YearData[]; // new prop for dynamic data
+  backendData: YearData[];
 }
 
 export function HouseHouldInterntChart({
@@ -34,7 +34,6 @@ export function HouseHouldInterntChart({
   yearRange,
   backendData,
 }: HouseHouldInterntChartProps) {
-  // Extract all unique states from backendData
   const allStates = Array.from(
     new Set(
       backendData.flatMap((yearEntry) =>
@@ -43,54 +42,133 @@ export function HouseHouldInterntChart({
     )
   );
 
-  // Filter states that are actually in the data, just in case
   const selectedStates = states.filter((state) => allStates.includes(state));
+  const selectedState = selectedStates[0]; // first selected state
 
-  // Filter data by year range
   const filteredData = backendData.filter(({ year }) => {
-    const yearNum = Number(year);
-    return yearNum >= yearRange.from && yearNum <= yearRange.to;
+    const y = Number(year);
+    return y >= yearRange.from && y <= yearRange.to;
   });
 
-  // Map filtered data to chart format
-  const chartData = filteredData.map(({ year, data }) => {
+  // Split actual and predicted data (<=2017 actual, >=2017 predicted)
+  const actualData = filteredData.filter((entry) => Number(entry.year) <= 2017);
+  const predictedData = filteredData.filter(
+    (entry) => Number(entry.year) >= 2017
+  );
+
+  // Map actual data with extra raw fields
+  const actualChartData = actualData.map(({ year, data }) => {
     const entry: Record<string, any> = { year };
-
-    selectedStates.forEach((state) => {
-      const stateData = data.find((d) => d.state === state);
+    if (selectedState) {
+      const stateData = data.find((d) => d.state === selectedState);
       if (stateData) {
-        entry[`${state} Internet Access (%)`] =
+        entry[`${selectedState} Actual`] = stateData.With_Internet_Percentage;
+        entry[`${selectedState} Actual With_Internet`] =
+          stateData.With_Internet;
+        entry[`${selectedState} Actual Total_Households`] =
+          stateData.Total_Households;
+        entry[`${selectedState} Actual With_Internet_Percentage`] =
           stateData.With_Internet_Percentage;
-        entry[`${state} With_Internet`] = stateData.With_Internet;
-        entry[`${state} Total_Households`] = stateData.Total_Households;
       }
-    });
-
+    }
     return entry;
   });
 
-  // Colors for series
-  const colors = [
-    "indigo.6",
-    "blue.6",
-    "teal.6",
-    "orange.6",
-    "pink.6",
-    "red.6",
-    "green.6",
-    "cyan.6",
-    "violet.6",
-    "yellow.6",
-  ];
+  // Add bridging 2018 point with null Actual to connect line properly
+  actualChartData.push({ year: "2018", [`${selectedState} Actual`]: null });
+  actualChartData.sort((a, b) => Number(a.year) - Number(b.year));
 
-  // Setup series for selected states
-  const series = selectedStates.map((state, i) => ({
-    name: `${state} Internet Access (%)`,
-    dataKey: `${state} Internet Access (%)`,
-    color: colors[i % colors.length],
-  }));
+  // Map predicted data with extra raw fields
+  const predictedChartData = predictedData.map(({ year, data }) => {
+    const entry: Record<string, any> = { year };
+    if (selectedState) {
+      const stateData = data.find((d) => d.state === selectedState);
+      if (stateData) {
+        entry[`${selectedState} Predicted`] =
+          stateData.With_Internet_Percentage;
+        entry[`${selectedState} Predicted With_Internet`] =
+          stateData.With_Internet;
+        entry[`${selectedState} Predicted Total_Households`] =
+          stateData.Total_Households;
+        entry[`${selectedState} Predicted With_Internet_Percentage`] =
+          stateData.With_Internet_Percentage;
+      }
+    }
+    return entry;
+  });
 
-  // Tooltip content for chart
+  // Add bridging 2018 point with predicted value from 2019 (or first predicted)
+  const predicted2019 = predictedChartData.find((d) => d.year === "2019");
+  if (predicted2019) {
+    predictedChartData.push({
+      year: "2018",
+      [`${selectedState} Predicted`]:
+        predicted2019[`${selectedState} Predicted`],
+      [`${selectedState} Predicted With_Internet`]:
+        predicted2019[`${selectedState} Predicted With_Internet`],
+      [`${selectedState} Predicted Total_Households`]:
+        predicted2019[`${selectedState} Predicted Total_Households`],
+      [`${selectedState} Predicted With_Internet_Percentage`]:
+        predicted2019[`${selectedState} Predicted With_Internet_Percentage`],
+    });
+  }
+
+  predictedChartData.sort((a, b) => Number(a.year) - Number(b.year));
+
+  // Combine actual and predicted into one dataset by year, merging by year key
+  const yearSet = new Set([
+    ...actualChartData.map((d) => d.year),
+    ...predictedChartData.map((d) => d.year),
+  ]);
+
+  const combinedData = Array.from(yearSet)
+    .sort((a, b) => Number(a) - Number(b))
+    .map((year) => {
+      return {
+        year,
+        ...actualChartData.find((d) => d.year === year),
+        ...predictedChartData.find((d) => d.year === year),
+      };
+    });
+
+  // Colors map
+  const colorsMap: Record<string, string> = {
+    Victoria: "blue.6",
+    NSW: "green.6",
+    Queensland: "red.6",
+    SouthAustralia: "teal.6",
+    Tasmania: "pink.6",
+    WesternAustralia: "orange.6",
+    NorthernTerritory: "cyan.6",
+    ACT: "violet.6",
+  };
+
+  const defaultColor = "indigo.6";
+
+  function formatLargeNumber(num: number): string {
+    if (num >= 1_000_000_000) return (num / 1_000_000_000).toFixed(1) + " B";
+    if (num >= 1_000_000) return (num / 1_000_000).toFixed(1) + " M";
+    if (num >= 1_000) return (num / 1_000).toFixed(1) + " K";
+    return num.toString();
+  }
+
+  const series = selectedState
+    ? [
+        {
+          name: `${selectedState} Actual`,
+          dataKey: `${selectedState} Actual`,
+          color: colorsMap[selectedState] || defaultColor,
+          // solid line
+        },
+        {
+          name: `${selectedState} Predicted`,
+          dataKey: `${selectedState} Predicted`,
+          color: colorsMap[selectedState] || defaultColor,
+          strokeDasharray: "5 5", // dashed line for predicted
+        },
+      ]
+    : [];
+
   function ChartTooltip({
     label,
     payload,
@@ -98,50 +176,71 @@ export function HouseHouldInterntChart({
     label: React.ReactNode;
     payload: any[] | undefined;
   }) {
-    if (!payload || payload.length === 0) return null;
+    if (!payload || payload.length === 0 || !selectedState) return null;
 
     const data = payload[0].payload;
+
+    // Helper to render detail if exists
+    function renderDetail(prefix: string) {
+      const withInternet = data[`${selectedState} ${prefix} With_Internet`];
+      const totalHH = data[`${selectedState} ${prefix} Total_Households`];
+      const percentage =
+        data[`${selectedState} ${prefix} With_Internet_Percentage`];
+
+      if (
+        withInternet === undefined ||
+        totalHH === undefined ||
+        percentage === undefined
+      )
+        return null;
+
+      return (
+        <>
+          <Text fz="xs" c={prefix === "Actual" ? "blue" : "orange"}>
+            With Internet: {formatLargeNumber(withInternet)}
+          </Text>
+          <Text fz="xs" c={prefix === "Actual" ? "blue" : "orange"}>
+            Total Households: {formatLargeNumber(totalHH)}
+          </Text>
+          <Text fz="xs" c={prefix === "Actual" ? "blue" : "orange"}>
+            Percentage: {percentage}%
+          </Text>
+        </>
+      );
+    }
 
     return (
       <Paper p="xl" shadow="lg" radius="lg" style={{ minWidth: 280 }}>
         <Text fw={600} mb={5} fz="xl">
           Year: {label}
         </Text>
-        {selectedStates.map((state) => (
-          <div key={state} style={{ marginBottom: 8 }}>
-            <Text fw={700} fz="lg">
-              {state}
-            </Text>
-            <Text c="blue" fz="xs">
-              With Internet:{" "}
-              {Intl.NumberFormat("en", {
-                notation: "compact",
-                compactDisplay: "short",
-                maximumFractionDigits: 2,
-              }).format(data[`${state} With_Internet`] ?? 0)}
-            </Text>
-            <Text c="green" fz="xs">
-              Total Households:{" "}
-              {Intl.NumberFormat("en", {
-                notation: "compact",
-                compactDisplay: "short",
-                maximumFractionDigits: 2,
-              }).format(data[`${state} Total_Households`] ?? 0)}
-            </Text>
-            <Text c="indigo" fz="xs">
-              Percentage: {data[`${state} Internet Access (%)`] ?? "N/A"}%
-            </Text>
-          </div>
-        ))}
+        <Text fw={700} fz="lg" mb={4}>
+          {selectedState}
+        </Text>
+        {data[`${selectedState} Actual`] !== undefined &&
+          data[`${selectedState} Actual`] !== null && (
+            <>
+              {renderDetail("Actual")}
+            </>
+          )}
+
+        {/* Show Predicted only if year is NOT 2017 */}
+        {label !== "2017" &&
+          data[`${selectedState} Predicted`] !== undefined &&
+          data[`${selectedState} Predicted`] !== null && (
+            <>
+              {renderDetail("Predicted")}
+            </>
+          )}
       </Paper>
     );
   }
 
-  // Render chart or no data message
-  return chartData.length > 0 && series.length > 0 ? (
-    <AreaChart
+  return combinedData.length > 0 && series.length > 0 ? (
+    <LineChart
       h={400}
-      data={chartData}
+      data={combinedData}
+      withPointLabels
       dataKey="year"
       series={series}
       tooltipProps={{
@@ -158,7 +257,6 @@ export function HouseHouldInterntChart({
       unit="%"
       className={classes.root}
       legendProps={{ verticalAlign: "bottom" }}
-      withGradient
     />
   ) : (
     <Paper

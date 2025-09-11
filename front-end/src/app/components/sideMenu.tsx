@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import React, { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
@@ -34,7 +34,7 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { MantineLogo } from "@mantinex/mantine-logo";
 import classes from "../css/NavbarMinimal.module.css";
-import Image from 'next/image';
+import Image from "next/image";
 import { SideBarLogo } from "./sideBarLogo";
 
 interface NavbarLinkProps {
@@ -50,16 +50,13 @@ function NavbarLink({ icon: Icon, label, active, onClick }: NavbarLinkProps) {
       {active ? (
         <UnstyledButton
           onClick={onClick}
-          className={classes.linkActive}   // different class for active
+          className={classes.linkActive} // different class for active
           aria-current="page"
         >
           <Icon size={20} stroke={1.5} color="#406ca3" />
         </UnstyledButton>
       ) : (
-        <UnstyledButton
-          onClick={onClick}
-          className={classes.link}
-        >
+        <UnstyledButton onClick={onClick} className={classes.link}>
           <Icon size={20} stroke={1.5} color="whitesmoke" />
         </UnstyledButton>
       )}
@@ -72,7 +69,7 @@ const mockdata = [
   { icon: IconUserHeart, label: "Parents", path: "/forParents" },
   { icon: IconGauge, label: "Dashboard", path: "/dashBoard" },
   { icon: IconDeviceDesktopAnalytics, label: "Analytics", path: "/analytics" },
-  { icon: IconDeviceGamepad2, label: "Game", path: "/gamePage" },
+  { icon: IconDeviceGamepad2, label: "Modules", path: "/modulePage" },
   // { icon: IconFingerprint, label: "Security", path: "/security" },
   // { icon: IconSettings, label: "Settings", path: "/settings" },
   // { icon: IconUser, label: "Account", path: "/account" },
@@ -83,35 +80,28 @@ const data = [
     avatar:
       "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-1.png",
     name: "Robert Wolfkisser",
-
   },
   {
     avatar:
       "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-7.png",
     name: "Jill Jailbreaker",
-
   },
   {
     avatar:
       "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-2.png",
     name: "Henry Silkeater",
-
   },
   {
     avatar:
       "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-3.png",
     name: "Bill Horsefighter",
-
   },
   {
     avatar:
       "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-10.png",
     name: "Jeremy Footviewer",
-
   },
 ];
-
-
 
 function UsersTable() {
   return (
@@ -122,10 +112,9 @@ function UsersTable() {
             <Table.Td>
               <Group gap="sm" justify="center">
                 <Avatar size={30} src={item.avatar} radius={30} />
-                <Button  radius="md"  variant="transparent" color="gray">
-                  <Text fz="sm">
-                  {item.name}
-                </Text></Button>
+                <Button radius="md" variant="transparent" color="gray">
+                  <Text fz="sm">{item.name}</Text>
+                </Button>
               </Group>
             </Table.Td>
           </Table.Tr>
@@ -134,7 +123,6 @@ function UsersTable() {
     </Table>
   );
 }
-
 
 export function SideBar() {
   const router = useRouter();

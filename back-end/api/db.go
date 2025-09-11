@@ -120,15 +120,146 @@ func FetchCombinedStats(db *sql.DB, startYear, endYear int) ([]YearlyInternetSta
 func getColorForStatus(status string) string {
 	switch status {
 	case "Yes":
-		return "green.6"
+		return "green.7" // bright green, positive
 	case "No":
-		return "red.6"
+		return "blue.7" // warm orange instead of red
 	case "Don't know":
-		return "gray.6"
+		return "yellow.6" // bright yellow, friendly and visible
 	default:
-		return "blue.6" // fallback color
+		return "blue.7" // fallback blue
 	}
 }
+
+func FetchChildrenInternetUsageData(db *sql.DB) (map[string][]ChildrenScreenTimeEntry, error) {
+	query := `SELECT * FROM "Children_InternetUseHours"`
+
+	rows, err := db.Query(query)
+	if err != nil {
+		return nil, fmt.Errorf("query failed: %w", err)
+	}
+	defer rows.Close()
+
+	// Map to store results grouped by age group
+	results := make(map[string][]ChildrenScreenTimeEntry)
+
+	for rows.Next() {
+		var ageGroup, screenTime string
+		var count int
+
+		err := rows.Scan(&ageGroup, &screenTime, &count)
+		if err != nil {
+			return nil, fmt.Errorf("row scan failed: %w", err)
+		}
+
+		entry := ChildrenScreenTimeEntry{
+			AgeGroup:   ageGroup,
+			ScreenTime: screenTime,
+			Count:      count,
+		}
+
+		results[ageGroup] = append(results[ageGroup], entry)
+	}
+
+	if err = rows.Err(); err != nil {
+		return nil, fmt.Errorf("rows iteration error: %w", err)
+	}
+
+	return results, nil
+}
+
+func FetchChildrenMobileAccessByCategory(db *sql.DB) (map[int][]ChildrenMobileAccessEntry, error) {
+    query := `
+        SELECT 
+            ia."Year",
+            s."State_id",
+            s."State_Name",
+            ia."With_Internet",
+            ia."Total_Households",
+            ia."With_Internet_Percentage"
+        FROM "Internet_Access" ia
+        JOIN "State" s ON ia."State_id" = s."State_id"
+        ORDER BY ia."Year", s."State_Name";
+    `
+
+    rows, err := db.Query(query)
+    if err != nil {
+        return nil, fmt.Errorf("query failed: %w", err)
+    }
+    defer rows.Close()
+
+    // Change from [] to map[int][]ChildrenMobileAccessEntry
+    groupedResults := make(map[int][]ChildrenMobileAccessEntry)
+
+    for rows.Next() {
+        var entry ChildrenMobileAccessEntry
+        err := rows.Scan(
+            &entry.Year,
+            &entry.StateID,
+            &entry.StateName,
+            &entry.WithInternet,
+            &entry.TotalHouseholds,
+            &entry.WithInternetPercentage,
+        )
+        if err != nil {
+            return nil, fmt.Errorf("row scan failed: %w", err)
+        }
+
+        // Append entry into map under the correct year
+        groupedResults[entry.Year] = append(groupedResults[entry.Year], entry)
+    }
+
+    if err = rows.Err(); err != nil {
+        return nil, fmt.Errorf("rows iteration error: %w", err)
+    }
+
+    return groupedResults, nil
+}
+
+
+func FetchChildrenMobileUsageByCategory(db *sql.DB) ([]ChildrenMobileUsageEntry, error) {
+	query := `
+		SELECT
+			c."Category_Type",
+			c."Category_Value",
+			u."Year",
+			u."Activity",
+			u."Usage_Percentage"
+		FROM "Children_Mobile_Usage" AS u
+		INNER JOIN "Category" AS c ON c."Category_id" = u."Category_id"
+		ORDER BY u."Year", c."Category_Type", c."Category_Value", u."Activity";
+	`
+
+	rows, err := db.Query(query)
+	if err != nil {
+		return nil, fmt.Errorf("query failed: %w", err)
+	}
+	defer rows.Close()
+
+	var results []ChildrenMobileUsageEntry
+
+	for rows.Next() {
+		var entry ChildrenMobileUsageEntry
+		err := rows.Scan(
+			&entry.CategoryType,
+			&entry.CategoryValue,
+			&entry.Year,
+			&entry.Activity,
+			&entry.UsagePercent,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("row scan failed: %w", err)
+		}
+
+		results = append(results, entry)
+	}
+
+	if err = rows.Err(); err != nil {
+		return nil, fmt.Errorf("rows iteration error: %w", err)
+	}
+
+	return results, nil
+}
+
 
 func FetchOnlineSafetyStats(db *sql.DB) (*OnlineSafetyStats, error) {
 	// Query Cyberbullying data

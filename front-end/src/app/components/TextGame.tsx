@@ -1,6 +1,8 @@
+// src/app/components/TextGame.tsx
+
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Carousel } from "@mantine/carousel";
 import type { EmblaCarouselType } from "embla-carousel";
 import "@mantine/core/styles.css";
@@ -17,7 +19,12 @@ interface SlideData {
   ChallengeID: number;
 }
 
-export function TextGamePanel() {
+interface TextGamePanelProps {
+  module: string;
+  difficulty: string;
+}
+
+export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
   const theme = useMantineTheme();
   const mobile = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
 
@@ -29,7 +36,7 @@ export function TextGamePanel() {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   const slides = slidesData.map((item) => (
-    <Carousel.Slide key={`${item.QuestionOrder}`}>
+    <Carousel.Slide key={item.QuestionOrder}>
       <Paper shadow="sm" p="md" withBorder>
         <TextGameCard
           text={item.TextContent}
@@ -63,8 +70,6 @@ export function TextGamePanel() {
       );
 
       const result = await res.json();
-      console.log("Guess result:", result);
-
       setScore(result.totalPoints || result.score || 0);
 
       if (embla) {
@@ -72,7 +77,6 @@ export function TextGamePanel() {
         const hasNext = embla.canScrollNext();
 
         if (!result.finished) {
-          // Not finished, scroll to next slide if possible
           if (hasNext) {
             const nextIndex = currentSlide + 1;
             embla.scrollTo(nextIndex);
@@ -80,7 +84,6 @@ export function TextGamePanel() {
           }
           setFinished(false);
         } else {
-          // Finished = true from backend
           if (currentSlide === lastIndex) {
             setFinished(true);
           } else {
@@ -90,7 +93,6 @@ export function TextGamePanel() {
           }
         }
       } else {
-        // embla not ready - fallback
         setFinished(result.finished);
       }
     } catch (err) {
@@ -100,20 +102,21 @@ export function TextGamePanel() {
 
   async function getTextGame() {
     try {
-      const res = await fetch("http://localhost:8080/api/textgame?game_id=1", {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-      });
+      const res = await fetch(
+        // `http://localhost:3000/api/textgame?game_id=1&module=${module}&difficulty=${difficulty}`
+        "http://localhost:8080/api/textgame?game_id=1",
+        {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+        }
+      );
 
       const result = await res.json();
-      console.log("Text:", result);
 
       setSlidesData(result);
-
       setScore(result.score || 0);
       setFinished(result.finished || false);
       setCurrentSlide(result.slide || 0);
-
       setStarted(true);
     } catch (err) {
       console.error(err);
@@ -137,13 +140,16 @@ export function TextGamePanel() {
     }
   }
 
+  // 👇 Auto start the game on mount
+  useEffect(() => {
+    getTextGame();
+  }, []);
+
   return (
-    <Paper shadow="md" radius="md" p="xl" >
+    <Paper shadow="md" radius="md" p="xl">
       {!started ? (
         <Group justify="center">
-          <Button onClick={getTextGame} radius="md" size="lg">
-            Start Game
-          </Button>
+          <Text>Loading Game...</Text>
         </Group>
       ) : !finished ? (
         <>
@@ -207,10 +213,10 @@ export function TextGamePanel() {
       ) : (
         <Group justify="center">
           <h3>Module Complete!</h3>
-          <p>Well Done you scored: {score} points!</p>
+          <p>Well done! You scored: {score} points!</p>
           <Button
             className={classes.button}
-            onClick={() => returnToMenu()}
+            onClick={returnToMenu}
             color="blue"
             radius="md"
           >
