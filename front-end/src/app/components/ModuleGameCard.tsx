@@ -52,7 +52,7 @@ const ModuleCard: React.FC<ModuleCardProps> = ({
         href={link}
         target="_blank"
       >
-        Play game
+        Explore
       </Button>
     </Card>
   );

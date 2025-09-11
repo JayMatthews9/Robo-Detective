@@ -61,13 +61,40 @@ type TextGameGuess struct {
 	IsAI           bool `json:"ai"` // "ai" maps to IsAI field
 }
 
-
-
 // Challenge Information
 
 type Challenge struct {
-    Title string `json:"title"`
-    Image string `json:"image"`
-    Desc  string `json:"desc"`
-    Href  string `json:"href"`
+	Title string `json:"title"`
+	Image string `json:"image"`
+	Desc  string `json:"desc"`
+	Href  string `json:"href"`
 }
+
+// Children Internet Usage
+
+type ChildrenScreenTimeEntry struct {
+	AgeGroup   string `json:"ageGroup"`
+	ScreenTime string `json:"screenTime"`
+	Count      int    `json:"count"`
+}
+
+// Children Mobile Usage
+
+type ChildrenMobileUsageEntry struct {
+  CategoryType   string 
+  CategoryValue  string  
+  Year           int
+  Activity       string
+  UsagePercent   float64
+}
+
+// Children Mobile Access ByCategory
+type ChildrenMobileAccessEntry struct {
+    Year                   int
+    StateID                int
+    StateName              string
+    WithInternet           int
+    TotalHouseholds        int
+    WithInternetPercentage float64
+}
+

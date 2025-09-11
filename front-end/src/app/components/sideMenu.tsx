@@ -69,7 +69,7 @@ const mockdata = [
   { icon: IconUserHeart, label: "Parents", path: "/forParents" },
   { icon: IconGauge, label: "Dashboard", path: "/dashBoard" },
   { icon: IconDeviceDesktopAnalytics, label: "Analytics", path: "/analytics" },
-  { icon: IconDeviceGamepad2, label: "MOdules", path: "/modulePage" },
+  { icon: IconDeviceGamepad2, label: "Modules", path: "/modulePage" },
   // { icon: IconFingerprint, label: "Security", path: "/security" },
   // { icon: IconSettings, label: "Settings", path: "/settings" },
   // { icon: IconUser, label: "Account", path: "/account" },
