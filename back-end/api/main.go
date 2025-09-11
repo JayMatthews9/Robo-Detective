@@ -24,6 +24,9 @@ func main() {
 
 	r.GET("/api/analytics/house-hould-internet", GetAnalyticsByYearRange(db))
 	r.GET("/api/analytics/online-safety", GetAnalyticsByState(db))
+	r.GET("/api/analytics/children_internet_usage", GetChildrenInternetUsageData(db))
+	r.GET("/api/analytics/children_mobile_usage_by_category", GetChildrenMobileUsageByCategory(db))
+	r.GET("/api/analytics/children_mobile_access_rates_by_category" , GetChildrenMobileAcessByCategory(db))
 
 	// Challenge Logic
 	r.GET("/api/challenges/:module", GetChallenges)
