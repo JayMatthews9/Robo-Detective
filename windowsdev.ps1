@@ -11,6 +11,6 @@ Write-Host "Opening backend API in new window."
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PROJECT_ROOT/back-end/api'; go run ."
 
 Write-Host "Opening frontend in new window."
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PROJECT_ROOT/front-end'; npm run dev"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PROJECT_ROOT/front-end'; npm install; npm run dev"
 
 Write-Host "Dev environment is running (Docker + Backend + Frontend)."

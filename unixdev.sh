@@ -30,6 +30,6 @@ echo "Starting Backend API."
 open_terminal "Backend API" "cd back-end/api && go run ."
 
 echo "Starting Frontend."
-open_terminal "Frontend" "cd front-end && npm run dev"
+open_terminal "Frontend" "cd front-end && npm install && npm run dev"
 
 wait
