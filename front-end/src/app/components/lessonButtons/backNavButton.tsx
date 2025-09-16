@@ -1,4 +1,3 @@
-// components/BackNavButton.tsx
 /**
  * Back Button component with flexible sizes, colours, and labels.
  * @param {string} navigateTo - Navigation link as a string.
