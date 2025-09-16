@@ -2,6 +2,15 @@ set -e
 
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
 
+if command -v docker-compose &>/dev/null; then
+  DOCKER_COMPOSE="docker-compose"
+elif docker compose version &>/dev/null; then
+  DOCKER_COMPOSE="docker compose"
+else
+  echo "Neither docker-compose nor docker compose found in PATH"
+  exit 1
+fi
+
 open_terminal() {
   local title=$1
   local cmd=$2
@@ -21,9 +30,9 @@ open_terminal() {
 }
 
 echo "Starting Docker Compose."
-cd docker
-docker compose down
-docker compose up -d
+cd "$PROJECT_ROOT/docker"
+$DOCKER_COMPOSE down
+$DOCKER_COMPOSE up -d
 cd ../..
 
 echo "Starting Backend API."
