@@ -32,7 +32,7 @@ open_terminal() {
 echo "Starting Docker Compose."
 cd "$PROJECT_ROOT/docker"
 $DOCKER_COMPOSE down
-$DOCKER_COMPOSE up -d
+$DOCKER_COMPOSE -f docker-compose.yaml --env-file ../.env up -d
 cd ../..
 
 echo "Starting Backend API."

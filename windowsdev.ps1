@@ -14,7 +14,7 @@ if (Get-Command docker-compose -ErrorAction SilentlyContinue) {
 Write-Host "Starting Docker Compose."
 Set-Location "$PROJECT_ROOT/docker"
 & $DOCKER_COMPOSE down
-& $DOCKER_COMPOSE up -d
+& $DOCKER_COMPOSE -f docker-compose.yaml --env-file ../.env up -d
 
 Write-Host "Opening backend API in new window."
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PROJECT_ROOT/back-end/api'; go run ."
