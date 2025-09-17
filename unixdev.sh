@@ -24,7 +24,7 @@ open_terminal() {
   elif [[ "$OSTYPE" == "darwin"* ]]; then
     osascript -e "tell application \"Terminal\" to do script \"cd $PROJECT_ROOT; echo '$title'; $cmd\""
   else
-    echo "⚠️ No supported terminal emulator found, running in current shell"
+    echo "No supported terminal emulator found, running in current shell"
     eval "cd '$PROJECT_ROOT'; $cmd"
   fi
 }
