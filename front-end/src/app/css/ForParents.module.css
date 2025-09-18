@@ -123,3 +123,8 @@
 .panelInner li {
   margin: 0.25rem 0;
 }
+
+.button {
+  margin-top: 10px;
+  margin-left: 20px;
+}

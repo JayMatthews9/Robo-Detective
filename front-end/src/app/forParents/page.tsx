@@ -1,7 +1,8 @@
-import { Container, Box, Title, Text, List, ListItem, Divider } from "@mantine/core";
+import { Container, Box, Title, Text, List, ListItem, Divider, Button } from "@mantine/core";
 import { SideBar } from "../components/sideMenu";
 import { Jua } from "next/font/google";
 import classes from "../css/ForParents.module.css";
+import Link from "next/link";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
@@ -65,6 +66,18 @@ const SECTIONS = [
           <p>   – Department of Education. (Department of Education, 2023)</p>
         </h3>
         <p>Explore more statistics on kids and technology on the Analytics page.</p>
+        <div className={classes.button}>
+          <Button
+              size="lg"
+              component={Link}
+              href="/analytics"
+              radius="md"
+              variant="filled"
+              color="roboBlue.5"
+            >
+              To Analytics
+          </Button>
+        </div>
       </div>
     ),
   },
@@ -87,7 +100,17 @@ const SECTIONS = [
         <p>
           You can access the lessons from the Dashboard.
         </p>
-        <br/>
+        <Button
+              className={classes.button}
+              size="lg"
+              component={Link}
+              href="/dashBoard"
+              radius="md"
+              variant="filled"
+              color="roboBlue.5"
+            >
+              To Dashboard
+          </Button>
         <p>
           Some other resources that may be useful:
         </p>
@@ -166,7 +189,6 @@ export default function forParents() {
               <details
                 key={s.title}
                 className={classes.item}
-                {...(i === 0 ? { open: true } : {})}
               >
                 <summary className={`${jua.className} ${classes.summary}`}>
                   <span className={classes.summaryText}>{s.title}</span>
