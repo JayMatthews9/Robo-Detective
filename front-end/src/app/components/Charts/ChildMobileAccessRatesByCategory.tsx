@@ -12,7 +12,7 @@ interface Entry {
   Gender?: string;
 }
 
-type MobileAccessData = {
+export type MobileAccessData = {
   [year: string]: Entry[];
 };
 
@@ -21,7 +21,10 @@ interface ChartProps {
   categoryType: "all" | "state/territory" | "age" | "gender";
 }
 
-export function ChildMobileAccessRatesByCategoryStackChart({ data, categoryType }: ChartProps) {
+export function ChildMobileAccessRatesByCategoryStackChart({
+  data,
+  categoryType,
+}: ChartProps) {
   // Extract unique categories depending on categoryType
   const categories = useMemo<string[]>(() => {
     if (!data) return [];
@@ -98,11 +101,22 @@ export function ChildMobileAccessRatesByCategoryStackChart({ data, categoryType 
       dataKey="year"
       type="stacked"
       series={series}
-      yAxis={{ label: { value: "Access Percentage (%)", angle: -90, position: "insideLeft" } }}
-      xAxis={{ label: { value: "Year", position: "insideBottomRight", offset: -10 } }}
-      tooltip={{
-        formatter: (value: number | string, name: string) => [`${value}%`, name],
-      }}
+      // yAxis={{
+      //   label: {
+      //     value: "Access Percentage (%)",
+      //     angle: -90,
+      //     position: "insideLeft",
+      //   },
+      // }}
+      // xAxis={{
+      //   label: { value: "Year", position: "insideBottomRight", offset: -10 },
+      // }}
+      // tooltip={{
+      //   formatter: (value: number | string, name: string) => [
+      //     `${value}%`,
+      //     name,
+      //   ],
+      // }}
     />
   );
 }
