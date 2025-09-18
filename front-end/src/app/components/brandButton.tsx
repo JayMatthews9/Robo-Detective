@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Group, Text, Box } from "@mantine/core";
 import { Jua } from "next/font/google";
+import classes from "../css/BrandButton.module.css"
 
 const jua = Jua({
   subsets: ["latin"],
@@ -13,7 +14,7 @@ const jua = Jua({
 
 export function BrandButton() {
   return (
-    <Link href="/" style={{ textDecoration: "none" }}>
+    <Link href="/" className={classes.brandButton}>
       <Group
         gap="xs"
         align="center"
@@ -45,7 +46,7 @@ export function BrandButton() {
           span
           fz="40"
           className={jua.className}
-          c="black"
+          c="white"
           visibleFrom="sm"
         >
           Robo Detective

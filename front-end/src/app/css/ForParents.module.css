@@ -48,6 +48,14 @@
   flex-direction: column;
   justify-content: center;
   padding: clamp(16px, 3.2vw, 24px);
+  text-align: center;
+  height: 100%;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.card:hover {
+  transform: scale(1.01);
+  box-shadow: 0 4px 4px rgba(41, 185, 167, 0.35);
 }
 
 .iconWrap {
@@ -80,4 +88,9 @@
   color:white;
   border: 1px solid rgba(64, 108, 163, 0.5);
   background: #29B9A7;
+}
+
+.grid {
+  /* margin-top: 2rem; */
+  margin: 4rem;
 }

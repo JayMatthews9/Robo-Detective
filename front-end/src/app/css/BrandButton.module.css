@@ -1,0 +1,11 @@
+.brandButton {
+    text-decoration: none;
+    border-radius: 12px;
+    position: relative;
+}
+
+.brandButton:hover {
+    transition:ease-in 0.2s;
+    box-shadow: 2px 6px 10px rgba(255, 255, 255, 0.2);
+    background-color: rgb(240, 248, 255, 0.05);
+}

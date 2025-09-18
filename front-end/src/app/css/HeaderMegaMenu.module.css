@@ -1,4 +1,5 @@
 .header {
+  position: sticky;
   height: 100px;
   padding-left: var(--mantine-spacing-md);
   padding-right: var(--mantine-spacing-md);
@@ -13,19 +14,14 @@
   padding-left: var(--mantine-spacing-sm);
   padding-right: var(--mantine-spacing-sm);
   text-decoration: none;
-  color: var(--mantine-color-black);
+  color: var(--mantine-color-white);
   font-weight: 500;
   font-size: 1.5rem;
-  -webkit-text-stroke: .25px white;
+}
 
-  @media (max-width: $mantine-breakpoint-sm) {
-    height: 42px;
-    width: 100%;
-  }
-
-  @mixin hover {
-    background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
-  }
+.link:hover {
+  transform: scale(0.97);
+  text-decoration: underline;
 }
 
 .subLink {

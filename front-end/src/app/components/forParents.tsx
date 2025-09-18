@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { Jua } from "next/font/google";
-import { Carousel } from "@mantine/carousel";
 import {
   Box,
   Paper,
@@ -11,15 +10,15 @@ import {
   Group,
   Stack,
   Button,
-  useMantineTheme,
+  SimpleGrid,
 } from "@mantine/core";
 import classes from "../css/ForParents.module.css";
 
-import SvgIcon from '@mui/material/SvgIcon';
-import LaptopIcon from '@mui/icons-material/Laptop';
-import SpaceDashboardIcon from '@mui/icons-material/SpaceDashboard';
-import SmartToyIcon from '@mui/icons-material/SmartToy';
-import LockIcon from '@mui/icons-material/Lock';
+import SvgIcon from "@mui/material/SvgIcon";
+import LaptopIcon from "@mui/icons-material/Laptop";
+import SpaceDashboardIcon from "@mui/icons-material/SpaceDashboard";
+import SmartToyIcon from "@mui/icons-material/SmartToy";
+import LockIcon from "@mui/icons-material/Lock";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
@@ -27,7 +26,7 @@ const slides = [
   {
     title: "Build Critical IT Skills",
     desc: "Kids learn fake content identification, best practices, and critical thinking skills.",
-    icon: <SvgIcon component={LaptopIcon} sx={{ color: "#5ED9CD" }} />
+    icon: <SvgIcon component={LaptopIcon} sx={{ color: "#5ED9CD" }} />,
   },
   {
     title: "Parent Dashboard",
@@ -47,15 +46,11 @@ const slides = [
 ];
 
 export default function ForParents() {
-  const theme = useMantineTheme();
-
   return (
     <section className={classes.section} id="for-parents">
       {/* Header */}
       <Box className={classes.headerWrap}>
-        <Title 
-            order={2} 
-            className={`${jua.className} ${classes.title}`}>
+        <Title order={2} className={`${jua.className} ${classes.title}`}>
           For Parents
         </Title>
         <Text className={classes.subtitle}>
@@ -63,46 +58,31 @@ export default function ForParents() {
         </Text>
       </Box>
 
-      {/* Carousel */}
-      <Carousel
-        className={classes.carousel}
-        classNames={{ control: classes.carouselControl}}
-        slideSize={{ base: "90%", sm: "50%", md: "33.333%" }}
-        slideGap={{ base: "md", sm: "lg", md: "xl" }}
-        withIndicators
-        controlsOffset="xs"
-        nextControlProps={{ "aria-label": "Next" }}
-        previousControlProps={{ "aria-label": "Previous" }}
-        emblaOptions={{
-        loop: true,
-        dragFree: false,
-        align: 'center'}}
-        styles={{
-          indicator: { backgroundColor: "lightgrey" },}}
+      {/* Grid */}
+      <SimpleGrid
+        cols={{ base: 1, sm: 2, md: 2 }}
+        spacing="lg"
+        className={classes.grid}
+        mt="lg"
       >
-        {/* Mapping each slide template into a carousel slide element */}
         {slides.map((s) => (
-          <Carousel.Slide key={s.title}>
-            <Paper className={classes.card} radius="lg" p="lg">
-              <Group justify="center" mb="sm">
-                <Box className={classes.iconWrap}>
-                  {s.icon}
-                </Box>
-              </Group>
+          <Paper key={s.title} className={classes.card} radius="lg" p="lg">
+            <Group justify="center" mb="sm">
+              <Box className={classes.iconWrap}>{s.icon}</Box>
+            </Group>
 
-              <Stack gap={4} align="center">
-                <Text className={`${jua.className} ${classes.cardTitle}`}>
-                  {s.title}
-                </Text>
-                <Text className={classes.cardDesc}>{s.desc}</Text>
-              </Stack>
-            </Paper>
-          </Carousel.Slide>
+            <Stack gap={4} align="center">
+              <Text className={`${jua.className} ${classes.cardTitle}`}>
+                {s.title}
+              </Text>
+              <Text className={classes.cardDesc}>{s.desc}</Text>
+            </Stack>
+          </Paper>
         ))}
-      </Carousel>
+      </SimpleGrid>
 
-        {/* CTA Button */}
-      <Group justify="center" mt="lg">
+      {/* CTA Button */}
+      <Group justify="center" mt="xl">
         <Button
           size="md"
           component={Link}
