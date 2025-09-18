@@ -1,5 +1,7 @@
 package main
 
+import "time"
+
 // Analytics
 
 // Internet Access
@@ -35,8 +37,9 @@ type OnlineSafetyStats struct {
 
 // Text Game
 
-type TextGameQuery struct {
-	ID int `form:"game_id" binding:"required"`
+type GameQuery struct {
+	ID     int    `json:"game_id" binding:"required"`
+	Module string `json:"module" binding:"required"` 
 }
 
 type PublicQuestion struct {
@@ -45,18 +48,19 @@ type PublicQuestion struct {
 	ChallengeID   int
 }
 
-type TextGameQuestion struct {
+type GameQuestion struct {
 	QuestionOrder int    `json:"question_order"`
-	TextContent   string `json:"text_content"`
+	Content       string `json:"content"`      // text, password, or image URL
 	PointsMax     int    `json:"points_max"`
-	Answer        string `json:"answer"`
-	ChallengeID   int    `json:"challenge_id"`
+	Answer        string `json:"answer"`       // label (real/ai/weak/medium/strong)
+	ChallengeID   int  `json:"challenge_id"`
 }
+
 
 type TextGameGuess struct {
 	ChildID        int  `json:"child_id"`
 	ChallengeID    int  `json:"challenge_id"`
-	ModuleID       int  `json:"module_id"`
+	ModuleID       string  `json:"module_id"`
 	QuestionNumber int  `json:"question_number"`
 	IsAI           bool `json:"ai"` // "ai" maps to IsAI field
 }
@@ -98,3 +102,54 @@ type ChildrenMobileAccessEntry struct {
     WithInternetPercentage float64
 }
 
+
+// Modules
+
+type Module struct {
+    Title  string `json:"title"`
+    Desc   string `json:"desc"`
+    Image  string `json:"image"`
+    Href   string `json:"href"`
+    Status string `json:"status"` // optional if you want locked/unlocked info
+}
+
+type ModuleRequest struct {
+    ChildID int64 `json:"child_id"`
+}
+
+// Challeneges
+
+type ChallengeResponse struct {
+    ModuleID     int64  `json:"module_id"`
+    DisplayOrder int    `json:"display_order"`
+    ChallengeID  int64  `json:"challenge_id"`
+    Title        string `json:"title"`
+    Image        string `json:"image"`
+    Desc         string `json:"desc"`
+    Href         string `json:"href"`
+}
+
+
+// Latest Challeneges
+type LatestChallenge struct {
+    ChallengeID  int    `json:"challenge_id"`
+    ModuleCode   string `json:"module_code"`
+    Title        string `json:"title"`
+    Description  string `json:"description"`
+    Difficulty   string `json:"difficulty"`
+    DisplayOrder int    `json:"display_order"`
+}
+
+
+// Leaderboard
+
+type LeaderboardEntry struct {
+	ChildID          int64
+	TotalPoints      int
+	ChallengesPlayed int
+	LastActivityAt   time.Time
+	Rank             int
+	CorrectAnswers   int
+	TotalQuestions   int
+	Accuracy         float64 
+}

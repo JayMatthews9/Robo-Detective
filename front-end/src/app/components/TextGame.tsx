@@ -1,5 +1,3 @@
-// src/app/components/TextGame.tsx
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -12,6 +10,8 @@ import { Button, Paper, Text, useMantineTheme, Group } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { TextGameCard } from "./TextGameCard";
 import classes from "../css/CarouselCard.module.css";
+import { useParams, useRouter } from "next/navigation";
+import { useChild } from "../context/ChildContext";
 
 interface SlideData {
   QuestionOrder: number;
@@ -27,6 +27,9 @@ interface TextGamePanelProps {
 export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
   const theme = useMantineTheme();
   const mobile = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
+  const router = useRouter(); // <-- router for redirection
+
+  const { childId } = useChild();
 
   const [slidesData, setSlidesData] = useState<SlideData[]>([]);
   const [started, setStarted] = useState(false);
@@ -50,24 +53,21 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
     ai: boolean,
     child_id: number,
     challenge_id: number,
-    module_id: number,
+    module_id: string,
     question_number: number
   ) {
     try {
-      const res = await fetch(
-        "http://localhost:8080/api/textgame/guess?game_id=1",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            child_id,
-            challenge_id,
-            module_id,
-            question_number,
-            ai,
-          }),
-        }
-      );
+      const res = await fetch("http://localhost:8080/api/game/guess", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ai,
+          child_id,
+          challenge_id,
+          module_id,
+          question_number,
+        }),
+      });
 
       const result = await res.json();
       setScore(result.totalPoints || result.score || 0);
@@ -100,16 +100,33 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
     }
   }
 
+  const params = useParams();
+
+  // Normalize module
+  const game_module = Array.isArray(params.module)
+    ? params.module[0]
+    : params.module ?? "";
+
+  // Normalize difficulty param (optional, only for displayOrder/game_id)
+  const game_param = Array.isArray(params.difficulty)
+    ? params.difficulty[0]
+    : params.difficulty ?? "";
+  const gameID = game_param.split("-")[1]
+    ? Number(game_param.split("-")[1])
+    : 1; // fallback to 1
+
   async function getTextGame() {
     try {
-      const res = await fetch(
-        // `http://localhost:3000/api/textgame?game_id=1&module=${module}&difficulty=${difficulty}`
-        "http://localhost:8080/api/textgame?game_id=1",
-        {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-        }
-      );
+      const res = await fetch("http://localhost:8080/api/game", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          game_id: gameID,
+          module: game_module,
+        }),
+      });
+
+      if (!res.ok) throw new Error(`Failed to fetch game: ${res.statusText}`);
 
       const result = await res.json();
 
@@ -119,28 +136,25 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
       setCurrentSlide(result.slide || 0);
       setStarted(true);
     } catch (err) {
-      console.error(err);
+      console.error("Error fetching game:", err);
     }
   }
 
   async function returnToMenu() {
     try {
-      await fetch("http://localhost:8080/api/textgame/end", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-      });
+      // await fetch("http://localhost:8080/api/textgame/end", {
+      //   method: "POST",
+      //   headers: { "Content-Type": "application/json" },
+      // });
 
-      setStarted(false);
-      setFinished(false);
-      setCurrentSlide(0);
-      setSlidesData([]);
-      setScore(0);
+      // Redirect to challenges page for the current module
+      router.push(`/challenges/${game_module}`);
     } catch (err) {
       console.error(err);
     }
   }
 
-  // 👇 Auto start the game on mount
+  // Auto start the game on mount
   useEffect(() => {
     getTextGame();
   }, []);
@@ -174,18 +188,20 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
             <Button
               className={classes.button}
               onClick={() => {
-                const currentData = slidesData[currentSlide];
-                handleGuess(
-                  true,
-                  1,
-                  currentData.ChallengeID,
-                  1,
-                  currentData.QuestionOrder
-                );
+                if (childId != null) {
+                  const currentData = slidesData[currentSlide];
+                  handleGuess(
+                    true,
+                    childId,
+                    currentData.ChallengeID,
+                    game_module,
+                    currentData.QuestionOrder
+                  );
+                }
               }}
               color="red"
               radius="md"
-              disabled={finished}
+              disabled={finished || childId == null}
             >
               AI
             </Button>
@@ -193,27 +209,31 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
             <Button
               className={classes.button}
               onClick={() => {
-                const currentData = slidesData[currentSlide];
-                handleGuess(
-                  false,
-                  1,
-                  currentData.ChallengeID,
-                  1,
-                  currentData.QuestionOrder
-                );
+                if (childId != null) {
+                  const currentData = slidesData[currentSlide];
+                  handleGuess(
+                    false,
+                    childId,
+                    currentData.ChallengeID,
+                    game_module,
+                    currentData.QuestionOrder
+                  );
+                }
               }}
               color="green"
               radius="md"
-              disabled={finished}
+              disabled={finished || childId == null}
             >
               Not AI
             </Button>
           </Group>
         </>
       ) : (
-        <Group justify="center">
-          <h3>Module Complete!</h3>
-          <p>Well done! You scored: {score} points!</p>
+        <Group direction="column" align="center">
+          <Text size="xl" fw={700}>
+            Module Complete!
+          </Text>
+          <Text>Well done! You scored: {score} points!</Text>
           <Button
             className={classes.button}
             onClick={returnToMenu}

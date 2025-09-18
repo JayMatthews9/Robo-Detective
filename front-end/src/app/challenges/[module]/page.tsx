@@ -21,9 +21,9 @@ export default function ChallengePage() {
     module = module[0];
   }
 
-  const allowedModules = ["text", "image", "passwords"];
+  const allowedModules = ["M-TEXT", "M-IMAGE", "M-PASS"];
   if (!allowedModules.includes(module ?? "")) {
-    module = "text";
+    module = "M-TEXT";
   }
 
   const [data, setData] = useState<ChallengeItem[]>([]);
@@ -41,6 +41,7 @@ export default function ChallengePage() {
         );
 
         if (!res.ok) {
+          console.log(res.body);
           throw new Error(`Failed to fetch challenges: ${res.statusText}`);
         }
 
