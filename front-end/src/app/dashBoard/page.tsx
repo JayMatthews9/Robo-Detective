@@ -11,12 +11,17 @@ import {
   SimpleGrid,
   Divider,
   Button,
+  Title,
 } from "@mantine/core";
 import { StatsCarousel } from "../components/statsCarousel";
 import { LeaderBoard } from "../components/leaderBoard";
 import ModuleCard from "../components/ModuleGameCard";
 import { useEffect, useState } from "react";
 import { useChild } from "../context/ChildContext";
+
+// Jua Font
+import { Jua } from "next/font/google";
+const jua = Jua({ subsets: ["latin"], weight: "400" });
 
 type LatestChallenge = {
   challenge_id: number;
@@ -62,28 +67,11 @@ export default function DashBoard() {
       <SideBar />
       <main style={{ flex: 1 }}>
         <div className={classes.wrapper}>
-          <Container size={1400} className={classes.inner}>
-            <h1 className={classes.title}>
-              Welcome to the{" "}
-              <Text
-                component="span"
-                variant="gradient"
-                gradient={{ from: "green", to: "blue" }}
-                inherit
-              >
-                Dash Board
-              </Text>
-            </h1>
-            <Divider />
-            <Text ta="justify" className={classes.description} c="dimmed">
-              Arcade dashboard, your central hub for exploring interactive games
-              designed to sharpen your skills in detecting AI-generated content,
-              misinformation, and digital manipulation. Here, you can track your
-              progress, access the latest games, and stay informed about the
-              latest trends in media literacy. Dive in to learn, challenge
-              yourself, and become more confident in navigating today’s complex
-              digital landscape.
-            </Text>
+          <Container className={classes.inner}>
+              <Title className={`${jua.className} ${classes.title}`}>
+                Dashboard
+              </Title>
+            <Divider size="4px" color="roboTurquoise.5"/>
 
             {/* Display child session info and reset button */}
             {childId && (
@@ -106,7 +94,7 @@ export default function DashBoard() {
                 style={{ gap: "4rem" }}
               >
                 <Stack bg="var(--mantine-color-body)" align="stretch" gap="md">
-                  <h1>Latest Challenges</h1>
+                  <h1 className={jua.className}>Latest Challenges</h1>
                   {challenges.map((ch) => {
                     // Clean and format title
                     const cleanedTitle = ch.module_code
@@ -137,11 +125,11 @@ export default function DashBoard() {
 
                 <Grid gutter="md">
                   <Grid.Col>
-                    <h1>Leader board</h1>
+                    <h1 className={jua.className}>Leader board</h1>
                     <LeaderBoard />
                   </Grid.Col>
                   <Grid.Col>
-                    <h1>Stats (WIP)</h1>
+                    <h1 className={jua.className}>Stats (WIP)</h1>
                     <StatsCarousel />
                   </Grid.Col>
                 </Grid>

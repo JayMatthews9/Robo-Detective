@@ -70,3 +70,8 @@
   text-align: center;
   margin: 16px;
 }
+
+.divider {
+  size: 4px;
+  color: var(--mantine-color-roboTurquoise-5);
+}
