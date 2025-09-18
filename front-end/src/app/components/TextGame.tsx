@@ -41,10 +41,7 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
   const slides = slidesData.map((item) => (
     <Carousel.Slide key={item.QuestionOrder}>
       <Paper shadow="sm" p="md" withBorder>
-        <TextGameCard
-          text={item.TextContent}
-          image="https://images.unsplash.com/photo-1508193638397-1c4234db14d8?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&q=80"
-        />
+        <TextGameCard imageOrText={item.TextContent} />
       </Paper>
     </Carousel.Slide>
   ));
@@ -57,6 +54,8 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
     question_number: number
   ) {
     try {
+      console.log(ai, child_id, challenge_id, module_id, question_number);
+
       const res = await fetch("http://localhost:8080/api/game/guess", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -193,7 +192,7 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
                   handleGuess(
                     true,
                     childId,
-                    currentData.ChallengeID,
+                    gameID,
                     game_module,
                     currentData.QuestionOrder
                   );
@@ -214,7 +213,7 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
                   handleGuess(
                     false,
                     childId,
-                    currentData.ChallengeID,
+                    gameID,
                     game_module,
                     currentData.QuestionOrder
                   );
@@ -229,7 +228,8 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
           </Group>
         </>
       ) : (
-        <Group direction="column" align="center">
+        // direction="column"
+        <Group align="center">
           <Text size="xl" fw={700}>
             Module Complete!
           </Text>
