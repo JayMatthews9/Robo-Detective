@@ -24,7 +24,10 @@ import { PieChart } from "@mantine/charts";
 import { ChildInternetUsageBarChart } from "../components/Charts/ChildInternetUsageBarChart";
 import { ChildMobileUsageLineChart } from "../components/Charts/ChildMobileUsageLineChart";
 import { IconRestore } from "@tabler/icons-react";
-import { ChildMobileAccessRatesByCategoryStackChart } from "../components/Charts/ChildMobileAccessRatesByCategory";
+import {
+  ChildMobileAccessRatesByCategoryStackChart,
+  MobileAccessData,
+} from "../components/Charts/ChildMobileAccessRatesByCategory";
 import { useChild } from "../context/ChildContext";
 
 const years = Array.from(
@@ -346,9 +349,8 @@ export default function analytics() {
   // Children’s Mobile Access Rates by Category
   const [radioValue, setRadioValue] = useState<string | null>(null);
 
-  const [mobileAccessData, setMobileAccessData] = useState<
-    ChildrenMobileAccessEntry[]
-  >([]);
+  const [mobileAccessData, setMobileAccessData] =
+    useState<MobileAccessData | null>(null);
 
   useEffect(() => {
     async function fetchMobileAccessData() {
@@ -357,8 +359,8 @@ export default function analytics() {
           `${API_URL}/analytics/children_mobile_access_rates_by_category`
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rawData = await res.json();
-        setMobileAccessData(rawData);
+        const data: MobileAccessData = await res.json();
+        setMobileAccessData(data);
       } catch (error) {
         console.error("Failed to fetch mobile access data:", error);
       }
@@ -596,7 +598,9 @@ export default function analytics() {
 
                 <ChildMobileAccessRatesByCategoryStackChart
                   data={mobileAccessData}
-                  categoryType={radioValue}
+                  categoryType={
+                    radioValue as "all" | "state/territory" | "age" | "gender"
+                  }
                 />
               </Card>
             </Container>
