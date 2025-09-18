@@ -14,6 +14,8 @@ import {
   Paper,
   Radio,
   Group,
+  Title,
+  Divider,
 } from "@mantine/core";
 import classes from "../css/HeroTitle.module.css";
 import { SideBar } from "../components/sideMenu";
@@ -26,6 +28,11 @@ import { ChildMobileUsageLineChart } from "../components/Charts/ChildMobileUsage
 import { IconRestore } from "@tabler/icons-react";
 import { ChildMobileAccessRatesByCategoryStackChart } from "../components/Charts/ChildMobileAccessRatesByCategory";
 import { useChild } from "../context/ChildContext";
+
+// Jua Font
+import { Jua } from "next/font/google";
+import Link from "next/link";
+const jua = Jua({ subsets: ["latin"], weight: "400" });
 
 const years = Array.from(
   { length: Math.floor((2025 - 2009) / 2) + 1 },
@@ -376,30 +383,31 @@ export default function analytics() {
         <main style={{ flex: 1 }}>
           <div className={classes.wrapper}>
             <Container size={1400} className={classes.inner}>
-              <h1 className={classes.title}>
-                Welcome to{" "}
-                <Text
-                  component="span"
-                  variant="gradient"
-                  gradient={{ from: "red", to: "orange" }}
-                  inherit
-                >
-                  Analytics
-                </Text>{" "}
-                — your central hub to explore data insights, track trends, and
-                make informed decisions with real-time visualizations
-              </h1>
-
-              <Text
-                style={{ marginTop: 50, marginBottom: -50 }}
-                className={classes.description}
-                c="dimmed"
-              >
-                Dive deep into comprehensive analytics featuring interactive
-                charts, customizable filters, and actionable metrics designed to
-                empower your data-driven journey.
-              </Text>
+              <Title className={`${classes.title} ${jua.className}`}>
+                Analytics
+              </Title>
             </Container>
+            <Divider size="4px" color="roboTurquoise.5"/>
+            
+            <div className={classes.subtitle}>
+              <p>
+                How does your family fit into broader trends in Australia for technology usage? 
+                It’s a question that everyone can relate to as we increasingly rely on technology. 
+                On this page, you can see how your kids compare to the national average and get 
+                an idea for why addressing online safety concerns is important.
+              </p>
+            </div>
+            <br/>
+            <div className={classes.paragraph}>
+              <p>
+                Bearing in mind that the internet is still a recent invention in the grand scheme 
+                of things, its usage has exploded in the 21st century. Between 2009 and 2017, 
+                the number of households with internet increased from around 72% to 87% - a 15% 
+                increase in only 8 years. Based on this data, it’s predicted that now the number 
+                is edging closer to 89% in 2025. It is almost guaranteed that when raising a child 
+                in the modern world, they will have access to the internet.
+              </p>
+            </div>
 
             <Flex
               gap="xl"
@@ -558,6 +566,21 @@ export default function analytics() {
               </Card>
             </Container>
 
+            <div className={classes.paragraph}>
+              <p>
+                When I, the author of this page, used the internet as a child, 
+                it was on the family desktop computer, which was the single point 
+                \of access to that transient world. Phones were the LAN lines that 
+                sat idly on the wall.
+              </p>
+              <p>
+                Of course, accessing the internet is easier than ever now, and many 
+                children in primary school already have access to a mobile device – 
+                whether they own it or use their parents’. This is a trend that has 
+                grown across the country, and as such it’s obvious that internet usage 
+                in children is here to stay.
+              </p>
+            </div>
             {/* Children’s Mobile Access Rates by Category */}
             <Container size={1400} style={{ marginTop: 40 }}>
               <Card shadow="sm" padding="lg" radius="md" withBorder>
@@ -601,6 +624,30 @@ export default function analytics() {
               </Card>
             </Container>
 
+            <div className={classes.paragraph}>
+              <p>
+                That said, it doesn’t mean it’s a bad thing. In 2020, 
+                of children aged 6-9 years old, these are the most popular 
+                categories children used phones for: 
+              </p>
+              <ul>
+                <li>67% to play games, </li>
+                <li>57% to take videos or photos,</li>
+                <li>42% to call friends and family.</li>
+              </ul>
+              <p>
+                Gaming is one of the riskier activities for these children to 
+                undertake on their phones, but otherwise, there is little 
+                inherit risk to the other popular categories.
+              </p>
+              <p>
+                However, for 12-13 year olds, the usage of apps and the sending and 
+                receiving of texts are some of the top categories. It is these 
+                activities in particular where online safety comes to play and 
+                education is pivotal. For actors with malicious intent, such as 
+                scammers, these are where they target vulnerable people for personal gain. 
+              </p>
+            </div>
             {/* Children’s Mobile Usage Rates by Category MultiLine Chart */}
             <Container size={1400} className={classes.inner}>
               <Card shadow="sm" padding="lg" radius="md" withBorder>
@@ -765,6 +812,19 @@ export default function analytics() {
               </Card>
             </Container>
 
+            <div className={classes.paragraph}>
+              <p>
+                So, how does your child compare? Where do they spend most of their time?
+              </p>
+              <p>
+                You can use the filter dropdown below to filter for the age group of your 
+                child, and see where they fit in. If they spend considerable time on devices 
+                – that’s okay. Regulating this digital time is now a part of growing up – 
+                and this is where helping them understand that each hour spent online is 
+                another where safety concerns come into consideration.
+              </p>
+            </div>
+
             {/* Children’s Weekly Mobile Use by Hours Bar Chart */}
             <Container size={1400} className={classes.inner}>
               <Card shadow="sm" padding="lg" radius="md" withBorder>
@@ -837,6 +897,18 @@ export default function analytics() {
               </Card>
             </Container>
 
+            <div className={classes.paragraph}>
+              <p>
+                Primarily, some of the biggest threats children are exposed to are 
+                inappropriate content and cyberbullying. AI only accentuates this by 
+                aiding the production of this content to some bad actor’s end. The 
+                issue is that without education on online safety of all kinds, these 
+                issues become more of a concern. That said, as you can see with the 
+                pie graph below, most children don’t report any serious instances for 
+                these kinds of concerns. Yet, the chance is there, and children need 
+                to be aware.
+              </p>
+            </div>
             {/* Online Safety Concerns by Type Pie Chart */}
             <Container size={1400} className={classes.inner}>
               <Card shadow="sm" padding="lg" radius="md" withBorder>
@@ -989,6 +1061,27 @@ export default function analytics() {
                   </Grid.Col>
                 </Grid>
               </Card>
+              <div className={classes.paragraph}>
+                <p>
+                  For parents, their awareness helps protect children and raise awareness. 
+                  Good habits can be practiced, and we encourage trying Robo Detective’s 
+                  lessons yourself before seeing how your children fare with the modules. 
+                  General tips accompany questions so that you learn as you go, and slowly 
+                  you can build up your awareness and skill at identifying these risks.
+                </p>
+              </div>
+              <div className={classes.dashboardButton}>
+                <Button
+                  size="lg"
+                  component={Link}
+                  href="/dashBoard"
+                  radius="md"
+                  variant="filled"
+                  color="roboBlue.5"
+                >
+                  To Dashboard
+              </Button>
+              </div>
             </Container>
           </div>
         </main>

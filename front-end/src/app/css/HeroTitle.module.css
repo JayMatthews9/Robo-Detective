@@ -37,18 +37,8 @@
 
 
 .title {
-  font-family: Outfit, var(--mantine-font-family);
-  font-size: 30px;
-  font-weight: 500;
-  line-height: 1.1;
+  color: var(--mantine-color-roboTurquoise-6);
   text-align: center;
-  padding-inline: 100px;
-  color: light-dark(var(--mantine-color-black), var(--mantine-color-white));
-
-  @media (max-width: $mantine-breakpoint-sm) {
-    font-size: 42px;
-    line-height: 1.2;
-  }
 }
 
 .description {
@@ -79,4 +69,25 @@
     padding-right: 18px;
     flex: 1;
   }
+}
+
+.subtitle {
+  margin: 1rem;
+  font-size: large;
+  color: lightslategrey;
+  text-align: center;
+  border-style:solid;
+  border-color: var(--mantine-color-roboBlue-1);
+  box-shadow: 0px 3px 3px var(--mantine-color-roboBlue-2);
+}
+
+.paragraph {
+  max-width: 120ch;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 5vw, 3rem);
+  font-size: large;
+}
+
+.dashboardButton {
+  text-align: center;
 }
