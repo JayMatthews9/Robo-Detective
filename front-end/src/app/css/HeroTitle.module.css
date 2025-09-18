@@ -2,21 +2,13 @@
   position: relative;
   box-sizing: border-box;
   background-color: light-dark(var(--mantine-color-white), var(--mantine-color-dark));
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: clamp(16px, 4vw, 58px);
-  padding-right: clamp(16px, 4vw, 58px);
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 58px);
+  width: 100%;
 }
 
 .inner {
   position: relative;
-  padding-top: 48px;
-  padding-bottom: 30px;
-
-  @media (max-width: $mantine-breakpoint-sm) {
-    padding-bottom: 80px;
-    padding-top: 80px;
-  }
 }
 
 .comboboxButton {
@@ -39,36 +31,22 @@
 .title {
   color: var(--mantine-color-roboTurquoise-6);
   text-align: center;
+  font-size: clamp(1.75rem, 3.5vw, 3rem);
 }
 
 .description {
   margin-top: var(--mantine-spacing-xl);
   font-size: 16px;
-
-  @media (max-width: $mantine-breakpoint-sm) {
-    font-size: 18px;
-  }
 }
 
 .controls {
   margin-top: calc(var(--mantine-spacing-xl) * 2);
-
-  @media (max-width: $mantine-breakpoint-sm) {
-    margin-top: var(--mantine-spacing-xl);
-  }
 }
 
 .control {
   height: 54px;
   padding-left: 38px;
   padding-right: 38px;
-
-  @media (max-width: $mantine-breakpoint-sm) {
-    height: 54px;
-    padding-left: 18px;
-    padding-right: 18px;
-    flex: 1;
-  }
 }
 
 .subtitle {
@@ -90,4 +68,5 @@
 
 .dashboardButton {
   text-align: center;
+  margin: 16px;
 }

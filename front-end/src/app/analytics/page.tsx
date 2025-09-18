@@ -380,11 +380,11 @@ export default function analytics() {
 
   return (
     <>
-      <div style={{ display: "flex", flex: 1 }}>
+      <div style={{ display: "flex" }}>
         <SideBar />
-        <main style={{ flex: 1 }}>
+        <main style={{ flex: 1, minWidth: 0 }}>
           <div className={classes.wrapper}>
-            <Container size={1400} className={classes.inner}>
+            <Container className={classes.inner}>
               <Title className={`${classes.title} ${jua.className}`}>
                 Analytics
               </Title>
@@ -412,24 +412,23 @@ export default function analytics() {
             </div>
 
             <Flex
-              gap="xl"
+              gap={{ base: "md", sm: "xl" }}
               justify="center"
               align="center"
-              direction="row"
+              direction={{ base: "column", sm: "row" }}
               wrap="wrap"
-              style={{ marginTop: 50, marginBottom: -50, marginLeft: -85 }}
             >
               <h3>Filter by Year</h3>
             </Flex>
 
             <Flex
-              gap="xl"
+              gap={{ base: "md", sm: "xl" }}
               justify="center"
               align="center"
-              direction="row"
+              direction={{ base: "column", sm: "row" }}
               wrap="wrap"
               className={classes.inner}
-              style={{ marginBottom: -50, marginLeft: 20 }}
+              w="100%" // let it fill the row
             >
               <Combobox
                 store={StartYearDropDown}
@@ -497,7 +496,7 @@ export default function analytics() {
             </Flex>
 
             {/* House Hold Internet Activity Line Chart */}
-            <Container size={1400} className={classes.inner}>
+            <Container fluid maw={1200} mx="auto" className={classes.inner}>
               <Card shadow="sm" padding="lg" radius="md" withBorder>
                 <div
                   style={{
