@@ -338,20 +338,25 @@ func FetchOnlineSafetyStats(db *sql.DB) (*OnlineSafetyStats, error) {
 func FetchChallengeQuestions(db *sql.DB, challengeID int , module string) ([]GameQuestion, error) {
 	 query := `
     SELECT
-        cq.display_order AS question_order,
-        COALESCE(ti.text_content, pi.password_text, ii.content_url) AS content,
-        c.points_max,
-        COALESCE(ti.label_real_ai::text, pi.strength_label::text) AS answer,
-        cq.challenge_id
-    FROM challenge_question cq
-    JOIN challenge c ON cq.challenge_id = c.challenge_id
-    JOIN module m ON c.module_id = m.module_id
-    LEFT JOIN text_item ti ON cq.text_item_id = ti.text_item_id
-    LEFT JOIN password_item pi ON cq.password_item_id = pi.password_item_id
-    LEFT JOIN image_item ii ON cq.image_item_id = ii.image_item_id
-    WHERE m.code = $1
-      AND c.display_order = $2
-    ORDER BY cq.display_order;
+    cq.display_order AS question_order,
+    COALESCE(ti.text_content, pi.password_text, ii.content_url) AS content,
+    c.points_max,
+    COALESCE(
+        ti.label_real_ai::text,     -- text items
+        pi.strength_label::text,    -- password items
+        ii.label_real_ai::text      -- image items
+    ) AS answer,
+    cq.challenge_id
+FROM challenge_question cq
+JOIN challenge c ON cq.challenge_id = c.challenge_id
+JOIN module m ON c.module_id = m.module_id
+LEFT JOIN text_item ti ON cq.text_item_id = ti.text_item_id
+LEFT JOIN password_item pi ON cq.password_item_id = pi.password_item_id
+LEFT JOIN image_item ii ON cq.image_item_id = ii.image_item_id
+WHERE m.code = $1
+  AND c.display_order = $2
+ORDER BY cq.display_order;
+
     `
 
 	rows, err := db.Query(query, module, challengeID)
@@ -492,15 +497,15 @@ func FetchModules(db *sql.DB, childID int64) ([]Module, error) {
     moduleMeta := map[string]map[string]string{
         "M-PASS": {
             "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNYCa7NFdnN3h1t9otxc2jU9fhUfQP4Iwpug&s",
-            "href":  "/challenges/M-PASS",
+            "href":  "/modulePage",
         },
         "M-TEXT": {
             "image": "https://helios-i.mashable.com/imagery/articles/05ysPoZ4XsaTphnWgwY0g4v/hero-image.fill.size_1248x702.v1729539125.jpg",
             "href":  "/challenges/M-TEXT",
         },
-        "M-IMAGE": {
+        "M-IMAGES": {
             "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXZUplQ3k-cxMQa6qpTNDG9u-UiS5OQt7oTg&s",
-            "href":  "/challenges/M-IMAGE",
+            "href":  "/challenges/M-IMAGES",
         },
     }
 
@@ -565,7 +570,7 @@ func FetchChallenges(db *sql.DB, moduleCode string) ([]ChallengeResponse, error)
             "https://images.unsplash.com/photo-1504384308090-c894fdcc538d",
             "https://images.unsplash.com/photo-1517694712202-14dd9538aa97",
         },
-        "M-IMAGE": {
+        "M-IMAGES": {
             "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXZUplQ3k-cxMQa6qpTNDG9u-UiS5OQt7oTg&s",
             "https://images.unsplash.com/photo-1503023345310-bd7c1de61c7d",
             "https://images.unsplash.com/photo-1499084732479-de2c02d45fc4",
