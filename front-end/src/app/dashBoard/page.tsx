@@ -100,18 +100,39 @@ export default function DashBoard() {
 
           <Container size={1300} my="md">
             <Group className={classes.controls}>
-              <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xl" style={{ gap: "4rem" }}>
+              <SimpleGrid
+                cols={{ base: 1, sm: 2 }}
+                spacing="xl"
+                style={{ gap: "4rem" }}
+              >
                 <Stack bg="var(--mantine-color-body)" align="stretch" gap="md">
                   <h1>Latest Challenges</h1>
-                  {challenges.map((ch) => (
-                    <ModuleCard
-                      key={ch.challenge_id}
-                      title={ch.title}
-                      description={ch.description}
-                      badge={ch.difficulty}
-                      link={`/challenge/${ch.challenge_id}`}
-                    />
-                  ))}
+                  {challenges.map((ch) => {
+                    // Clean and format title
+                    const cleanedTitle = ch.module_code
+                      .replace(/^M-/, "") // Remove "M-" prefix
+                      .replace(/[_-]/g, " ") // Replace _ or - with space
+                      .replace(/\b\w/g, (c) => c.toUpperCase()); // Capitalize each word
+
+                    // Clean and format description
+                    const cleanedDescription = ch.description
+                      .replace(/^M-/, "") // Remove "M-" prefix if it appears in description
+                      .replace(/[_-]/g, " ") // Replace _ or - with space
+                      .replace(/\b\w/g, (c) => c.toUpperCase()); // Capitalize each word
+
+                    return (
+                      <ModuleCard
+                        key={ch.challenge_id}
+                        title={cleanedTitle}
+                        description={cleanedDescription}
+                        badge={
+                          ch.difficulty.charAt(0).toUpperCase() +
+                          ch.difficulty.slice(1)
+                        } // Capitalize difficulty
+                        link={`/challenges/${ch.module_code}`}
+                      />
+                    );
+                  })}
                 </Stack>
 
                 <Grid gutter="md">
