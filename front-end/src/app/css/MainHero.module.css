@@ -25,13 +25,15 @@
   font-size: clamp(2rem, 3.8vw, 3.5rem);
   line-height: 1.05;
   letter-spacing: -0.5px;
+  text-align: center;
 }
 
 .sub {
-  margin-top: 0.75rem;
   font-size: clamp(1rem, 1.2vw, 1.125rem);
   color: var(--mantine-color-dimmed);
   max-width: 48ch;
+  text-align: center;
+  margin: 0.75rem auto 0;
 }
 
 .right {
