@@ -369,3 +369,120 @@ JOIN parent_user p ON p.parent_id=c.parent_id
 JOIN module m ON TRUE
 WHERE p.username='demo_parent'
 ON CONFLICT (child_id, module_id) DO NOTHING;
+
+
+-- Add columns (idempotent)
+ALTER TABLE image_item    ADD COLUMN IF NOT EXISTS tips TEXT;
+ALTER TABLE text_item     ADD COLUMN IF NOT EXISTS tips TEXT;
+ALTER TABLE password_item ADD COLUMN IF NOT EXISTS tips TEXT;
+
+--per-item difficulty 
+ALTER TABLE image_item    ADD COLUMN IF NOT EXISTS item_difficulty difficulty_level;
+ALTER TABLE text_item     ADD COLUMN IF NOT EXISTS item_difficulty difficulty_level;
+ALTER TABLE password_item ADD COLUMN IF NOT EXISTS item_difficulty difficulty_level;
+
+--Datasets 
+INSERT INTO dataset_source (slug, name, license, homepage_url)
+VALUES
+  ('pwlds','Password Strength (PWLDS)', NULL, 'https://huggingface.co/datasets/InfinitodeLTD/PWLDS'),
+  ('kaggle_ai_vs_real_images','Kaggle: AI-Generated vs Real Images', NULL, 'https://www.kaggle.com/datasets/cashbowman/ai-generated-images-vs-real-images')
+ON CONFLICT (slug) DO NOTHING;
+
+-- sanity check
+SELECT dataset_id, slug, name FROM dataset_source ORDER BY dataset_id;
+
+
+-- Staging table (drop/recreate)
+DROP TABLE IF EXISTS staging_images;
+CREATE TABLE staging_images (
+  image_id        BIGINT,     
+  filename        TEXT,       
+  url             TEXT,       
+  label           TEXT,       
+  dataset_source  TEXT,       
+  difficulty      TEXT,       
+  tips            TEXT
+);
+------------
+ALTER TABLE image_item ALTER COLUMN content_url DROP NOT NULL;
+--------------
+INSERT INTO image_item (
+  dataset_id,
+  meta_json,
+  label_real_ai,
+  content_url,
+  external_id,
+  tips,
+  item_difficulty
+)
+SELECT
+  ds.dataset_id,
+  jsonb_build_object('import_source','csv','filename', s.filename)::jsonb,
+  LOWER(s.label)::real_ai,
+  NULL,  -- keep empty for now
+  s.filename,  -- external_id = filename
+  s.tips,
+  CASE WHEN s.difficulty IS NULL OR s.difficulty = '' THEN NULL
+       ELSE LOWER(s.difficulty)::difficulty_level
+  END
+FROM staging_images s
+JOIN dataset_source ds
+  ON ds.slug = 'kaggle_ai_vs_real_images'
+ON CONFLICT (dataset_id, external_id) DO UPDATE
+SET tips = EXCLUDED.tips,
+    content_url = COALESCE(EXCLUDED.content_url, image_item.content_url),
+    item_difficulty = COALESCE(EXCLUDED.item_difficulty, image_item.item_difficulty);
+
+
+SELECT dataset_id, COUNT(*) AS total_images
+FROM image_item
+WHERE dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='kaggle_ai_vs_real_images')
+GROUP BY dataset_id;
+
+
+
+SELECT external_id, label_real_ai, item_difficulty, tips, meta_json
+FROM image_item
+WHERE dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='kaggle_ai_vs_real_images')
+  AND label_real_ai = 'real'
+LIMIT 5;
+
+
+SELECT external_id, label_real_ai, item_difficulty, tips, meta_json
+FROM image_item
+WHERE dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='kaggle_ai_vs_real_images')
+  AND label_real_ai = 'ai'
+LIMIT 5;
+
+
+SELECT label_real_ai, COUNT(*) 
+FROM image_item
+WHERE dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='kaggle_ai_vs_real_images')
+GROUP BY label_real_ai;
+
+
+-- 1) Module for image identification
+INSERT INTO module (code, name, description, is_default_unlocked, display_order)
+VALUES ('M-IMAGES','Image: Real vs AI','Learn to spot AI vs Real in pictures', TRUE, 3)
+ON CONFLICT (code) DO NOTHING;
+
+-- 2) A single container row under that module
+-- Use existing enum value 'image_text_classify' from your schema
+INSERT INTO challenge (module_id, display_order, challenge_type, difficulty, points_max)
+SELECT m.module_id, 1, 'image_text_classify', 'easy', 100
+FROM module m WHERE m.code='M-IMAGES'
+ON CONFLICT (module_id, display_order) DO NOTHING;
+
+-- 3) Attach ALL Kaggle images as ordered questions
+INSERT INTO challenge_question (challenge_id, display_order, image_item_id)
+SELECT
+  (SELECT c.challenge_id
+     FROM challenge c JOIN module m ON m.module_id=c.module_id
+    WHERE m.code='M-IMAGES' AND c.display_order=1),
+  ROW_NUMBER() OVER (ORDER BY ii.image_item_id),
+  ii.image_item_id
+FROM image_item ii
+WHERE ii.dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='kaggle_ai_vs_real_images')
+ON CONFLICT (challenge_id, display_order) DO NOTHING;
+
+
