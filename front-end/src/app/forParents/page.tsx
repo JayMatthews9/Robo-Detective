@@ -1,193 +1,187 @@
-"use client";
-
-import { Container, Grid, Group, Text, SimpleGrid, Divider } from "@mantine/core";
-
-import classes from "../css/HeroTitle.module.css";
+import { Container, Box, Title, Text, List, ListItem, Divider } from "@mantine/core";
 import { SideBar } from "../components/sideMenu";
-import { CardGradient } from "../components/cardGradient";
-import { IconNews, IconGavel, IconSchool } from "@tabler/icons-react";
+import { Jua } from "next/font/google";
+import classes from "../css/ForParents.module.css";
 
-const mockNews = [
-  {
-    title: "The Death Of Chevron Hurts But Wont Necessarily Kill AI Regulation",
-    author: "Tech Insights Magazine",
-    date: "2025-07-15",
-    summary:
-      "With tools like MidJourney and Stable Diffusion, AI-generated photos are nearly indistinguishable from real images. Experts share how subtle details reveal authenticity.",
-    content_link:
-      "https://www.forbes.com/sites/johannacostigan/2024/07/22/the-death-of-chevron-hurts-but-wont-necessarily-kill-ai-regulation/",
-    content:
-      "AI-powered tools like MidJourney and Stable Diffusion have revolutionized visual creativity. With a simple prompt, anyone can generate images that mimic the precision and beauty of professional photography. This democratization of image creation has sparked new artistic movements and provided advertisers and creators with cost-effective solutions.\n\nYet, the line between authentic and synthetic images is becoming increasingly difficult to draw. Experts often point to irregularities such as warped hands, unnatural shadows, or unrealistic reflections as indicators of AI manipulation. But as algorithms improve, even these cues are fading, leaving audiences questioning what can be trusted.\n\nThe debate goes beyond aesthetics—it touches on ethics and authenticity. If AI can generate flawless portraits or landscapes, what does this mean for professional photographers? And more importantly, how will society adapt to a world where seeing is no longer believing?",
-    url: "https://example.com/gov-policy-5",
-  },
-  {
-    title: "The Rise of AI-Generated News: What It Means for Readers",
-    author: "Digital Ethics Today",
-    date: "2025-08-02",
-    summary:
-      "News agencies are experimenting with AI-written reports. While efficient, this raises questions about bias, fact-checking, and the erosion of human journalism.",
-    content_link: "https://example.com/articles/ai-generated-news",
-    content:
-      "Many newsrooms are turning to artificial intelligence to handle the growing demand for content. AI can draft financial reports, summarize sports events, and even write short local news updates in seconds. For media organizations under pressure to cut costs, this promises efficiency and scale like never before.\n\nBut critics argue that speed often comes at the expense of accuracy. AI systems learn from existing data, which means they can amplify biases or replicate misinformation if not carefully monitored. Without strong editorial oversight, errors may slip through, and subtle nuances in storytelling may be lost.\n\nFor readers, this shift introduces new challenges. While AI may make information more accessible, it could also erode trust if audiences cannot distinguish between human judgment and machine output. The future of journalism may lie in a hybrid approach where AI handles routine stories, but humans remain guardians of depth and integrity.",
-    url: "https://example.com/gov-policy-5",
-  },
-  {
-    title: "Deepfake Videos: Entertainment or Misinformation?",
-    author: "Future Media Review",
-    date: "2025-06-29",
-    summary:
-      "Deepfake technology blurs the line between authentic and synthetic video content. Researchers warn of risks in politics and online trust.",
-    content_link:
-      "https://example.com/articles/deepfake-entertainment-vs-misinformation",
-    content:
-      "Deepfake technology uses AI to superimpose faces and voices in a way that makes fabricated videos look convincingly real. In the entertainment industry, this has opened up creative opportunities such as realistic special effects and resurrecting historical figures on screen.\n\nHowever, the same technology has been weaponized to mislead audiences. Deepfakes have appeared in political campaigns, misinformation campaigns, and malicious hoaxes. The ability to manipulate reality so convincingly threatens public trust in video evidence, a medium once considered the gold standard of authenticity.\n\nResearchers and policymakers are racing to keep up. Some advocate for advanced detection tools, while others push for stricter regulations. In the meantime, consumers must learn to question even the most convincing footage, making digital literacy more important than ever.",
-    url: "https://example.com/gov-policy-5",
-  },
-  {
-    title: "AI-Generated Text vs Human Writing: Spotting the Subtle Clues",
-    author: "AI Literacy Hub",
-    date: "2025-05-20",
-    summary:
-      "From essays to social posts, AI text is harder to identify. Linguists explain recurring patterns in word choice, tone, and coherence that differentiate AI writing.",
-    content_link: "https://example.com/articles/ai-vs-human-writing",
-    content:
-      "Artificial intelligence has reached a point where it can produce essays, blog posts, and even creative stories that read like they were written by a person. For many, this blurring of authorship raises questions about originality, authenticity, and intellectual property.\n\nLinguists, however, point to subtle differences that reveal AI's hand. Machines often write with excessive fluency, avoid personal anecdotes, and display repetitive sentence structures. Emotional depth and contextual awareness—hallmarks of human writing—are harder for AI to replicate convincingly.\n\nAs these tools become more widespread, educators, businesses, and policymakers must adapt. The challenge is not only in spotting AI writing but also in deciding how society should embrace or regulate its use.",
-    url: "https://example.com/gov-policy-5",
-  },
-  {
-    title: "How Schools Are Teaching Kids to Identify AI-Generated Content",
-    author: "EdTech Journal",
-    date: "2025-07-05",
-    summary:
-      "Classrooms worldwide are introducing lessons on AI literacy. Students practice spotting AI-generated images, essays, and even music tracks.",
-    content_link: "https://example.com/articles/ai-literacy-in-schools",
-    content:
-      "Schools are starting to integrate AI literacy into their curricula, recognizing that future generations will grow up in a world full of synthetic media. Teachers are designing interactive lessons that expose students to AI-generated essays, altered photos, and even fabricated audio clips.\n\nThese lessons are not just about technical skills but also critical thinking. By comparing real and AI-generated content, students learn to question sources, evaluate credibility, and recognize common red flags. Discussions also cover the ethical side of AI, including plagiarism, consent, and the risks of spreading misinformation.\n\nThe goal is to empower students to become discerning digital citizens. Understanding how AI works, and its potential pitfalls, ensures that young people are not passive consumers but active participants in shaping a responsible digital future.",
-    url: "https://example.com/gov-policy-5",
-  },
-];
+const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
-const governmentPolicies = [
+// You can also swap `content` to JSX if you want rich HTML here
+const SECTIONS = [
   {
-    title: "EU mandates AI content disclosure in education",
-    url: "https://example.com/gov-policy-1",
+    title: "Everything About AI",
+    content: (
+      <div>
+        <p>You've most likely heard of ChatGPT and Copilot: examples of what is 
+          known as Generative AI. They are applications that predict the next word 
+          to display, which on the surface makes it a fun and intelligent chatbot. 
+          It is trained by feeding it content from all kinds of media: online 
+          conversations, essays, books, images, videos… you name it. Algorithms 
+          allow it to adjust to positive and negative feedback given to its output 
+          to optimise the program. This training means it can be applied to just 
+          about any task you can think of.
+        </p>
+        <p>Unfortunately, this means it can be used as both a positive and negative 
+          force. A study by KPMG and The University of Melbourne in 2025 found 
+          that of the 50% of Australians that use AI regularly, 78% are concerned 
+          about its negative impacts (KPMG, 2025a). If you're in this group of 
+          distrustful people, you're not alone.
+        </p>
+        <p>In sum, if you're not familiar, AI can produce:</p>
+        <ol>
+          <li>Convincing conversations</li>
+          <li>Natural language messages</li>
+          <li>Contrived images</li>
+          <li>Fake videos</li>
+          <li>'Deepfake' videos designed to replicate someone's likeness</li>
+          <li>Scripts for online spam</li>
+          <li>Advice for everyday requests.</li>
+        </ol>
+      </div>
+    ),
   },
   {
-    title: "US launches National AI Literacy program",
-    url: "https://example.com/gov-policy-2",
+    title: "Online Safety and Your Kids",
+    content: (
+      <div>
+        <p>In 2020, 46% of children aged 6 to 13 had used a mobile phone, 
+          with 33% of children having owned one (ACMA, 2020). Meanwhile, 
+          Esafety Australia conducted a survey with 3,4454 Australian children 
+          between 10-15 and found about 3 in 4 kids had seen harmful content 
+          online (eSafety Commissioner, 2025).</p>
+        <p>That’s a lot of numbers – but the main takeaway is that children 
+          are more exposed to every kind of threat on the internet the moment 
+          they start exploring. One of the primary forms of this is 
+          misinformation, often spread by AIs.</p>
+        <p>That said, schools are trying to educate students on AI. The Australian 
+          Department of Education has published a framework aiming to manage privacy, 
+          security, and ethical problems that come with AI. Robo Detective hopes to 
+          aid initiatives such as this by providing kids tools to spot AI generated 
+          content online.</p>
+        <h3>
+          <i>
+            “responding to the risks… arising from generative AI technologies is a 
+            national education priority.” 
+          </i>
+          <p>   – Department of Education. (Department of Education, 2023)</p>
+        </h3>
+        <p>Explore more statistics on kids and technology on the Analytics page.</p>
+      </div>
+    ),
   },
   {
-    title: "Digital Safety Act for Schools now active",
-    url: "https://example.com/gov-policy-3",
+    title: "What Parents can Do",
+    content: (
+      <div>
+        <p>
+          AI is a powerful tool, but the good news is that with basic 
+          literacy and awareness, kids can learn to safeguard themselves 
+          from being fooled by misleading content online.
+        </p>
+        <p>
+          Robo Detective’s lessons are designed to give children tips as 
+          they guess whether text or image content is AI generated or not. 
+          Improving their score takes practice and is difficult, but the 
+          strongest takeaway is for them to apply a level of caution with 
+          anything they interact with.
+        </p>
+        <p>
+          You can access the lessons from the Dashboard.
+        </p>
+        <br/>
+        <p>
+          Some other resources that may be useful:
+        </p>
+        <p>ChildSafe.org: <a href="https://www.childsafe.org.au/help-for-families/e-safety-online/">
+        https://www.childsafe.org.au/help-for-families/e-safety-online/</a></p>
+        <ul>
+          <li>Report online harm</li>
+          <li>Training resources</li>
+          <li>Specialised support for families</li>
+        </ul>
+        <p>eSafety Comissioner: <a href="https://www.esafety.gov.au/ ">
+        https://www.esafety.gov.au/ </a></p>
+        <ul>
+          <li>Official Australian government information</li>
+          <li>Find the latest apps kids are using</li>
+        </ul>
+      </div>
+    ),
   },
   {
-    title: "India integrates AI ethics into school curriculum",
-    url: "https://example.com/gov-policy-4",
-  },
-  {
-    title: "AI Transparency Bill passed in Australia",
-    url: "https://example.com/gov-policy-5",
-  },
-];
-
-const researchArticles = [
-  {
-    title:
-      "Professional Regulation and Change in Times of Crisis: Differing Opportunities Within and Across Ecologies",
-    url: "https://www.semanticscholar.org/paper/80d4660db0d1b8b5310c2a50b0b3935a16934719",
-  },
-  {
-    title: "AI literacy improves critical thinking in students",
-    url: "https://example.com/research-2",
-  },
-  {
-    title: "Oxford paper: AI in education – risks and rewards",
-    url: "https://example.com/research-3",
-  },
-  {
-    title: "Harvard study: Misinformation detection training effective",
-    url: "https://example.com/research-4",
-  },
-  {
-    title: "Report: Kids trust AI voices more than humans",
-    url: "https://example.com/research-5",
+    title: "References",
+    content: (
+      <div>
+        <p>ACMA. (2020). Kids and mobiles: how Australian children 
+          are using mobile phones. ACMA.gov.au. 
+          <a href="https://www.acma.gov.au/publications/2020-12/report/
+          kids-and-mobiles-how-australian-children-are-using-mobile-phones">
+            https://www.acma.gov.au/publications/2020-12/report/kids-and-mobiles-
+            how-australian-children-are-using-mobile-phones</a>.</p>
+        <p>Department of Education. (2023). Australian Framework for Generative 
+          Artificial Intelligence in Schools. Department of Education. 
+          <a href="https://www.education.gov.au/schooling/resources/australian-framework
+          -generative-artificial-intelligence-ai-schools">https://www.education.gov.au/
+          schooling/resources/australian-framework-generative-artificial-intelligence-
+          ai-schools.</a></p>
+        <p>eSafety Commissioner. (2025). The online experiences of children in Australia. 
+          eSafety.gov.au. <a href="https://www.esafety.gov.au/research/the-online-
+          experiences-of-children-in-australia">https://www.esafety.gov.au/research/the-online
+          -experiences-of-children-in-australia</a>.</p>
+        <p>KPMG. (2025a, April 29). Global study reveals Australia lags in trust of AI 
+          despite growing use. KPMG.com. <a href="https://kpmg.com/au/en/media/media-releases
+          /2025/04/global-study-reveals-australia-lags-in-trust-of-ai-despite-growing
+          -use.html">https://kpmg.com/au/en/media/media-releases/2025/04/global-study-
+          reveals-australia-lags-in-trust-of-ai-despite-growing-use.html</a>.</p>
+      </div>
+    ),
   },
 ];
 
 export default function forParents() {
   return (
-    <>
-      {/* Content area with sidebar and main side-by-side */}
       <div style={{ display: "flex", flex: 1 }}>
         <SideBar />
-        <main style={{ flex: 1}}>
-          <div className={classes.wrapper}>
-            <Container size={1400} className={classes.inner}>
-              <h1 className={classes.title}>
-                Welcome to the{" "}
-                <Text
-                  component="span"
-                  variant="gradient"
-                  gradient={{ from: "orange", to: "red" }}
-                  inherit
-                >
-                  AI Awareness Zone
-                </Text>{" "}
-                — where young minds explore how to think critically, spot
-                AI-generated content, and stay safe in a world of digital
-                information and deepfakes.
-              </h1>
-            </Container>
-            <Divider></Divider>
-            <Container size={1400} my="md">
-              <Text ta="center" className={classes.description} c="dimmed">
-                Teaching children how to recognize real vs. AI-generated content
-                is becoming essential in today’s digital world. With AI
-                increasingly used to create text, images, and videos, it’s
-                important for young people to develop critical thinking and
-                media literacy skills. Governments and educators are emphasizing
-                this need, with policies and curriculum updates focused on
-                digital literacy. Research shows that early education on
-                misinformation and AI awareness can protect children from online
-                manipulation, improve their decision-making, and prepare them
-                for a future where synthetic media is common.
-              </Text>
-              <Group className={classes.controls}>
-                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-                  <CardGradient
-                    title="Latest News Articles"
-                    description="Stay updated with the latest educational and AI news"
-                    gradient={{ from: "pink", to: "orange" }}
-                    IconComponent={IconNews}
-                    newsItems={mockNews}
-                    limit={10}
-                  />
-                  <Grid gutter="md">
-                    <Grid.Col>
-                      <CardGradient
-                        title="Latest Government Policies"
-                        description="Stay informed about how governments are shaping AI education"
-                        gradient={{ from: "indigo", to: "violet" }}
-                        IconComponent={IconGavel}
-                        newsItems={governmentPolicies}
-                      />
-                    </Grid.Col>
-                    <Grid.Col>
-                      <CardGradient
-                        title="Latest Research Articles"
-                        description="Recent research on how children interact with AI and media"
-                        gradient={{ from: "blue", to: "cyan" }}
-                        IconComponent={IconSchool}
-                        newsItems={researchArticles}
-                      />
-                    </Grid.Col>
-                  </Grid>
-                </SimpleGrid>
-              </Group>
-            </Container>
+        <Container size="lg" className={classes.page}>
+          <Box mb="md">
+            <Title c="roboTurquoise.6" order={1} className={`${jua.className} ${classes.headerTitle}`}>
+              Information for Parents
+            </Title>
+            <Divider size="4px" color="roboTurquoise.5"/>
+            <div className={classes.headerSub}>
+              <p>As a parent, if you're concerned about your children's 
+                future and how technology might impact them, you're not alone.
+              </p>
+              <p>This page is dedicated to clearing the water and cutting through 
+                the noise. What's worth worrying about with your child's online 
+                behaviour, and what's not? What exactly <i>is</i> AI, anyway?
+              </p>
+              <p>You will learn:</p>
+              <p>    1. What AI is, and how it is fitting into society</p>
+              <p>    2. How online safety is more important than ever for children</p>
+              <p>    3. What you can do about it.</p>
+            </div>
+          </Box>
+          <div className={classes.stack}>
+            {SECTIONS.map((s, i) => (
+              <details
+                key={s.title}
+                className={classes.item}
+                {...(i === 0 ? { open: true } : {})}
+              >
+                <summary className={`${jua.className} ${classes.summary}`}>
+                  <span className={classes.summaryText}>{s.title}</span>
+                  <span aria-hidden className={classes.chevron} />
+                </summary>
+
+                {/* Smoothly animated content wrapper */}
+                <div className={classes.content}>
+                  <div className={classes.panelInner}>{s.content}</div>
+                </div>
+              </details>
+            ))}
           </div>
-        </main>
+        </Container>
       </div>
-    </>
+      
   );
 }
