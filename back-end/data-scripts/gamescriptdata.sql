@@ -370,7 +370,7 @@ JOIN module m ON TRUE
 WHERE p.username='demo_parent'
 ON CONFLICT (child_id, module_id) DO NOTHING;
 
-
+-- NEW
 -- Add columns (idempotent)
 ALTER TABLE image_item    ADD COLUMN IF NOT EXISTS tips TEXT;
 ALTER TABLE text_item     ADD COLUMN IF NOT EXISTS tips TEXT;
