@@ -2,7 +2,12 @@ package main
 
 import (
 	"database/sql"
+	"fmt"
+	"math/rand"
 	"net/http"
+	"strconv"
+	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 
@@ -16,18 +21,20 @@ func getPong(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Ping !! :p , lol"})
 }
 
-func getTextGame(db *sql.DB) gin.HandlerFunc {
+func getGame(db *sql.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		var params TextGameQuery
+		var params GameQuery
 
-		if err := c.ShouldBindQuery(&params); err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Missing or invalid 'id' query parameter"})
+		// Bind JSON from POST body, not query params
+		if err := c.ShouldBindJSON(&params); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Missing or invalid 'game_id' or 'module' field"})
 			return
 		}
 
 		challengeID := params.ID
+		module := params.Module
 
-		results, err := FetchChallengeQuestions(db, challengeID)
+		results, err := FetchChallengeQuestions(db, challengeID,module)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Opps some error on DB"})
 			return
@@ -37,7 +44,7 @@ func getTextGame(db *sql.DB) gin.HandlerFunc {
 		for _, q := range results {
 			publicResults = append(publicResults, PublicQuestion{
 				QuestionOrder: q.QuestionOrder,
-				TextContent:   q.TextContent,
+				TextContent:   q.Content,
 				ChallengeID:   q.ChallengeID,
 			})
 		}
@@ -72,6 +79,99 @@ func getTextGame(db *sql.DB) gin.HandlerFunc {
 
 	}
 }
+
+var adjectives = []string{
+    "Brave", "Clever", "Swift", "Happy", "Mighty",
+    "Gentle", "Fierce", "Curious", "Lucky", "Sneaky",
+    "Wild", "Calm", "Shiny", "Bold", "Bright",
+    "Quick", "Wise", "Playful", "Quiet", "Cheerful",
+}
+
+var nouns = []string{
+    "Fox", "Panda", "Otter", "Eagle", "Tiger",
+    "Wolf", "Bear", "Hawk", "Owl", "Dolphin",
+    "Falcon", "Lynx", "Seal", "Raven", "Deer",
+    "Shark", "Lion", "Cheetah", "Whale", "Frog",
+}
+
+// Thread-safe global RNG
+var rng = rand.New(rand.NewSource(time.Now().UnixNano()))
+
+func randomName() string {
+    adj := adjectives[rng.Intn(len(adjectives))]
+    noun := nouns[rng.Intn(len(nouns))]
+    num := rng.Intn(99) // optional number suffix
+    return fmt.Sprintf("%s%s%d", adj, noun, num)
+}
+
+
+/*
+startSession creates a temporary child profile under the shared "guest_parent" account.
+It generates a random, human-readable display name, inserts a new record in the `child_profile` table,
+and returns the child ID and display name as JSON.
+
+This endpoint is intended for ephemeral sessions, such as guest users or quick play scenarios.
+The generated display name is guaranteed to be unique per parent, retrying up to 5 times if necessary.
+
+Response JSON example:
+{
+    "child_id": 123,
+    "display_name": "BraveFox42"
+}
+
+Errors:
+- 500 if the guest parent does not exist in the database
+- 500 if a unique display name cannot be generated
+- 500 if there is any other database failure
+*/
+
+func startSession(db *sql.DB) gin.HandlerFunc {
+    return func(c *gin.Context) {
+        // 1. Get guest_parent's parent_id
+        var parentID int64
+        err := db.QueryRow(`SELECT parent_id FROM parent_user WHERE username = 'guest_parent'`).Scan(&parentID)
+        if err == sql.ErrNoRows {
+            c.JSON(http.StatusInternalServerError, gin.H{"error": "guest parent not found in DB"})
+            return
+        } else if err != nil {
+            c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+            return
+        }
+
+        // 2. Try to create a child profile with a unique display name
+        var childID int64
+        const maxAttempts = 5
+        for i := 0; i < maxAttempts; i++ {
+            displayName := randomName()
+            err = db.QueryRow(`
+                INSERT INTO child_profile (parent_id, display_name)
+                VALUES ($1, $2)
+                RETURNING child_id`, parentID, displayName).Scan(&childID)
+
+            if err == nil {
+                c.JSON(http.StatusOK, gin.H{
+                    "child_id":     childID,
+                    "display_name": displayName,
+                })
+                return
+            }
+
+            // Retry on unique constraint violation
+            if strings.Contains(err.Error(), "uq_child_name_per_parent") {
+                continue
+            }
+
+            // Any other error → stop
+            c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create child"})
+            return
+        }
+
+        // Exhausted attempts
+        c.JSON(http.StatusInternalServerError, gin.H{"error": "could not generate unique name"})
+    }
+}
+
+
 
 // func postGuess(c *gin.Context) {
 // 	var payload struct {
@@ -109,7 +209,7 @@ func handleGuess(db *sql.DB) gin.HandlerFunc {
 		}
 
 		// Fetch all questions once
-		questions, err := FetchChallengeQuestions(db, params.ChallengeID)
+		questions, err := FetchChallengeQuestions(db, params.ChallengeID , params.ModuleID)
 		if err != nil || params.QuestionNumber < 1 || params.QuestionNumber > len(questions) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid question number"})
 			return
@@ -259,57 +359,80 @@ func GetChildrenMobileAcessByCategory(db *sql.DB) gin.HandlerFunc {
 	}
 }
 
-func GetChallenges(c *gin.Context) {
-	module := c.Param("module")
 
-	var ChallengesByModule = map[string][]Challenge{
-		"text": {
-			{
-				Title: "WALL·E’s Easy Words",
-				Image: "https://m.media-amazon.com/images/M/MV5BMjE4MTcwMTM1Nl5BMl5BanBnXkFtZTcwMTIwMzMzMw@@._V1_.jpg",
-				Desc:  "Help WALL·E find easy robot words!",
-				Href:  "/challenges/text/easy",
-			},
-			{
-				Title: "R2-D2’s Word Puzzle",
-				Image: "https://imgix.bustle.com/uploads/image/2022/7/15/b111c704-dfd2-460d-a482-8b772782e339-1487160686-r2-d2.jpeg?w=400&h=300&fit=crop&crop=focalpoint&dpr=2&fp-x=0.596&fp-y=0.1866",
-				Desc:  "Solve word puzzles with R2-D2!",
-				Href:  "/challenges/text/medium",
-			},
-			{
-				Title: "C-3PO’s Hard Challenge",
-				Image: "https://images3.alphacoders.com/641/641532.jpg",
-				Desc:  "Beat the hard robot word challenge with C-3PO!",
-				Href:  "/challenges/text/hard",
-			},
-		},
-		"image": {
-			{
-				Title: "WALL·E’s Easy Image Hunt",
-				Image: "https://m.media-amazon.com/images/M/MV5BMjE4MTcwMTM1Nl5BMl5BanBnXkFtZTcwMTIwMzMzMw@@._V1_.jpg",
-				Desc:  "Help WALL·E spot real vs AI pictures in an easy challenge!",
-				Href:  "/challenges/image/easy",
-			},
-			{
-				Title: "R2-D2’s Picture Puzzle",
-				Image: "https://imgix.bustle.com/uploads/image/2022/7/15/b111c704-dfd2-460d-a482-8b772782e339-1487160686-r2-d2.jpeg?w=400&h=300&fit=crop&crop=focalpoint&dpr=2&fp-x=0.596&fp-y=0.1866",
-				Desc:  "Solve fun image puzzles with R2-D2 and spot AI tricks!",
-				Href:  "/challenges/image/medium",
-			},
-			{
-				Title: "C-3PO’s Hard Picture Quest",
-				Image: "https://images3.alphacoders.com/641/641532.jpg",
-				Desc:  "Master the hardest image challenges with C-3PO!",
-				Href:  "/challenges/image/hard",
-			},
-		},
-		"passwords": {}, // Add password challenges later
-	}
-	challenges, ok := ChallengesByModule[module]
-	if !ok {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Module not found"})
-		return
-	}
 
-	c.JSON(http.StatusOK, challenges)
+func getModules(db *sql.DB) gin.HandlerFunc {
+    return func(c *gin.Context) {
+        var req ModuleRequest
+        if err := c.BindJSON(&req); err != nil {
+            c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+            return
+        }
+
+        modules, err := FetchModules(db, req.ChildID)
+        if err != nil {
+            c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+            return
+        }
+
+        c.JSON(http.StatusOK, modules)
+    }
+}
+
+
+func GetChallenges(db *sql.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		moduleCode := c.Param("module") // e.g., M-TEXT, M-IMAGE, M-PASS
+
+		challenges, err := FetchChallenges(db, moduleCode)
+		if err != nil {
+			if err.Error() == "module not found" {
+				c.JSON(http.StatusNotFound, gin.H{"error": "Module not found"})
+			} else {
+				c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			}
+			return
+		}
+
+		c.JSON(http.StatusOK, challenges)
+	}
+}
+
+func GetLatestChallenges(db *sql.DB) gin.HandlerFunc {
+    return func(c *gin.Context) {
+        challenges, err := FetchLatestChallenges(db)
+        if err != nil {
+            c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+            return
+        }
+
+        c.JSON(http.StatusOK, challenges)
+    }
+}
+
+
+func getLeaderBoard(db *sql.DB) gin.HandlerFunc {
+    return func(c *gin.Context) {
+        // Get current session/user ID from query parameter
+        childIDStr := c.Query("child_id")
+        if childIDStr == "" {
+            c.JSON(http.StatusBadRequest, gin.H{"error": "child_id is required"})
+            return
+        }
+
+        childID, err := strconv.ParseInt(childIDStr, 10, 64)
+        if err != nil {
+            c.JSON(http.StatusBadRequest, gin.H{"error": "invalid child_id"})
+            return
+        }
+
+        // Fetch leaderboard
+        leaderboard, err := FetchLeaderboard(db, childID)
+        if err != nil {
+            c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+            return
+        }
+
+        c.JSON(http.StatusOK, leaderboard)
+    }
 }

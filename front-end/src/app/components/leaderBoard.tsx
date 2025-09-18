@@ -1,69 +1,82 @@
-import { Anchor, Group, Progress, Table, Text } from "@mantine/core";
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  Anchor,
+  Group,
+  Progress,
+  Table,
+  Text,
+  Paper,
+  Center,
+} from "@mantine/core";
 import classes from "../css/TableReviews.module.css";
+import { useChild } from "../context/ChildContext";
 
-const data = [
-  {
-    Player: "Isaac Asimov",
-
-    reviews: { positive: 2223, negative: 259 },
-  },
-  {
-    Player: "Mary Shelley",
-    reviews: { positive: 5677, negative: 1265 },
-  },
-  {
-    Player: "Stanislaw Lem",
-    reviews: { positive: 3487, negative: 1845 },
-  },
-  {
-    Player: "Frank Herbert",
-
-    reviews: { positive: 8576, negative: 663 },
-  },
-  {
-    Player: "Ursula K. Le Guin",
-
-    reviews: { positive: 6631, negative: 993 },
-  },
-  {
-    Player: "Philip K Dick",
-    reviews: { positive: 8124, negative: 1847 },
-  },
-];
+interface LeaderboardRow {
+  ChildID: number;
+  TotalPoints: number;
+  ChallengesPlayed: number;
+  LastActivityAt: string;
+  Rank: number;
+  Accuracy: number; // % of correct answers
+}
 
 export function LeaderBoard() {
+  const [data, setData] = useState<LeaderboardRow[]>([]);
+  const { childId } = useChild();
+
+  useEffect(() => {
+    if (!childId) return;
+
+    fetch(`http://localhost:8080/api/dashboard/leaderboard?child_id=${childId}`)
+      .then((res) => res.json())
+      .then((json: LeaderboardRow[]) => setData(json ?? []))
+      .catch((err) => console.error("Error fetching leaderboard:", err));
+  }, [childId]);
+
+  if (data.length === 0) {
+    return (
+      <Paper shadow="xs" p="md" radius="xl" style={{ marginTop: 20 }}>
+        <Center>
+          <Text c="red" ta="center">
+            No leaderboard data available. Please complete a few modules.
+          </Text>
+        </Center>
+      </Paper>
+    );
+  }
+
   const rows = data.map((row) => {
-    const totalReviews = row.reviews.negative + row.reviews.positive;
-    const positiveReviews = (row.reviews.positive / totalReviews) * 100;
-    const negativeReviews = (row.reviews.negative / totalReviews) * 100;
+    const correct = row.Accuracy;
+    const incorrect = 100 - row.Accuracy;
 
     return (
-      <Table.Tr key={row.Player} >
+      <Table.Tr key={row.ChildID}>
         <Table.Td>
           <Anchor component="button" fz="sm">
-            {row.Player}
+            {`Player ${row.ChildID} (Rank ${row.Rank})`}
           </Anchor>
         </Table.Td>
-        <Table.Td>{Intl.NumberFormat().format(totalReviews)}</Table.Td>
+        <Table.Td>{row.TotalPoints}</Table.Td>
         <Table.Td>
           <Group justify="space-between">
-            <Text fz="xs" c="teal" fw={700}>
-              {positiveReviews.toFixed(0)}%
+            <Text fz="xs" c="green" fw={700}>
+              {correct.toFixed(0)}% correct
             </Text>
             <Text fz="xs" c="red" fw={700}>
-              {negativeReviews.toFixed(0)}%
+              {incorrect.toFixed(0)}% incorrect
             </Text>
           </Group>
           <Progress.Root>
             <Progress.Section
               className={classes.progressSection}
-              value={positiveReviews}
-              color="teal"
+              value={correct}
+              color="green"
             />
-
             <Progress.Section
               className={classes.progressSection}
-              value={negativeReviews}
+              value={incorrect}
               color="red"
             />
           </Progress.Root>
@@ -73,13 +86,13 @@ export function LeaderBoard() {
   });
 
   return (
-    <Table.ScrollContainer minWidth={800}>
+    <Table.ScrollContainer minWidth={200}>
       <Table verticalSpacing="xs">
         <Table.Thead>
           <Table.Tr>
-            <Table.Th>Player</Table.Th>
-            <Table.Th>Reviews</Table.Th>
-            <Table.Th>Reviews distribution</Table.Th>
+            <Table.Th>Player (Rank)</Table.Th>
+            <Table.Th>Total Points</Table.Th>
+            <Table.Th>Accuracy</Table.Th>
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>{rows}</Table.Tbody>

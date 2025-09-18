@@ -24,7 +24,7 @@ type ArticlesCardsGridProps = {
 
 export function ArticlesCardsGrid({ data }: ArticlesCardsGridProps) {
   const cards = data.map((article) => (
-    <Card key={article.title} p="sm" radius="xl" className={classes.card}>
+    <Card shadow="xl" key={article.title} p="sm" radius="xl" className={classes.card}>
       <AspectRatio ratio={1920 / 1080}>
         <Image src={article.image} radius="md" />
       </AspectRatio>

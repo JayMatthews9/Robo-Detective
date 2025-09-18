@@ -25,6 +25,7 @@ import { ChildInternetUsageBarChart } from "../components/Charts/ChildInternetUs
 import { ChildMobileUsageLineChart } from "../components/Charts/ChildMobileUsageLineChart";
 import { IconRestore } from "@tabler/icons-react";
 import { ChildMobileAccessRatesByCategoryStackChart } from "../components/Charts/ChildMobileAccessRatesByCategory";
+import { useChild } from "../context/ChildContext";
 
 const years = Array.from(
   { length: Math.floor((2025 - 2009) / 2) + 1 },
@@ -82,6 +83,8 @@ type ChildrenInternetUsageData = Record<string, ChildrenScreenTimeEntry[]>;
 
 export default function analytics() {
   const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
+  const { childId, displayName, setChild, resetChild } = useChild();
 
   const pieChartCombobox = useCombobox({
     onDropdownClose: () => pieChartCombobox.resetSelectedOption(),
