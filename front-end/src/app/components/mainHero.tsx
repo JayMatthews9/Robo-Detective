@@ -23,10 +23,11 @@ export default function Hero() {
       <div className={classes.grid}>
         {/* Left column */}
         <Box className={classes.left}>
+          {/* Title */}
           <Title order={1} className={`${jua.className} ${classes.title}`}>
             Your kid’s online safety, <br /> made fun.
           </Title>
-
+          {/* Subheading */}
           <Text className={classes.sub}>
             You've probably noticed an increase in AI-generation content online.<br />
             Robo Detective provides interactive lessons that teach kids the basics of how to 
@@ -34,7 +35,7 @@ export default function Hero() {
              — all while parents stay in the loop.
           </Text>
 
-          {/* Info card now sits under the text/buttons */}
+          {/* Information card */}
           <Card withBorder shadow="sm" className={classes.infoCard} mt="xl">
             <Text fw={500} className={`${jua.className} ${classes.cardHeading}`}>
               <u>What’s inside the website</u>
@@ -51,7 +52,7 @@ export default function Hero() {
               </ListItem>
               <ListItem><b>Kid-friendly design</b> for ages 7–11</ListItem>
             </List>
-
+            {/* Buttons */}
             <Group mt="lg" gap="md">
             <Button
               size="lg"
@@ -78,6 +79,7 @@ export default function Hero() {
         </Box>
 
         {/* Right column */}
+        {/* Image */}
         <Box className={classes.right}>
           <Image
             src="/HeroImage.jpg"
