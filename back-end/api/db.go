@@ -16,6 +16,10 @@ import (
 	_ "github.com/lib/pq"
 )
 
+const queryFailed = "query failed: %w"
+const rowScanFail = "row scan failed: %w"
+const rowIterFail = "rows iteration error: %w"
+
 func connectToDB() *sql.DB {
 	fmt.Println("Initiating connection with Postgres Db")
 	err := godotenv.Load("../../.env")
@@ -171,7 +175,7 @@ func FetchChildrenInternetUsageData(db *sql.DB) (map[string][]ChildrenScreenTime
 }
 
 func FetchChildrenMobileAccessByCategory(db *sql.DB) (map[int][]ChildrenMobileAccessEntry, error) {
-    query := `
+	query := `
         SELECT 
             ia."Year",
             s."State_id",
@@ -184,40 +188,39 @@ func FetchChildrenMobileAccessByCategory(db *sql.DB) (map[int][]ChildrenMobileAc
         ORDER BY ia."Year", s."State_Name";
     `
 
-    rows, err := db.Query(query)
-    if err != nil {
-        return nil, fmt.Errorf("query failed: %w", err)
-    }
-    defer rows.Close()
+	rows, err := db.Query(query)
+	if err != nil {
+		return nil, fmt.Errorf(queryFailed, err)
+	}
+	defer rows.Close()
 
-    // Change from [] to map[int][]ChildrenMobileAccessEntry
-    groupedResults := make(map[int][]ChildrenMobileAccessEntry)
+	// Change from [] to map[int][]ChildrenMobileAccessEntry
+	groupedResults := make(map[int][]ChildrenMobileAccessEntry)
 
-    for rows.Next() {
-        var entry ChildrenMobileAccessEntry
-        err := rows.Scan(
-            &entry.Year,
-            &entry.StateID,
-            &entry.StateName,
-            &entry.WithInternet,
-            &entry.TotalHouseholds,
-            &entry.WithInternetPercentage,
-        )
-        if err != nil {
-            return nil, fmt.Errorf("row scan failed: %w", err)
-        }
+	for rows.Next() {
+		var entry ChildrenMobileAccessEntry
+		err := rows.Scan(
+			&entry.Year,
+			&entry.StateID,
+			&entry.StateName,
+			&entry.WithInternet,
+			&entry.TotalHouseholds,
+			&entry.WithInternetPercentage,
+		)
+		if err != nil {
+			return nil, fmt.Errorf(rowScanFail, err)
+		}
 
-        // Append entry into map under the correct year
-        groupedResults[entry.Year] = append(groupedResults[entry.Year], entry)
-    }
+		// Append entry into map under the correct year
+		groupedResults[entry.Year] = append(groupedResults[entry.Year], entry)
+	}
 
-    if err = rows.Err(); err != nil {
-        return nil, fmt.Errorf("rows iteration error: %w", err)
-    }
+	if err = rows.Err(); err != nil {
+		return nil, fmt.Errorf(rowIterFail, err)
+	}
 
-    return groupedResults, nil
+	return groupedResults, nil
 }
-
 
 func FetchChildrenMobileUsageByCategory(db *sql.DB) ([]ChildrenMobileUsageEntry, error) {
 	query := `
@@ -234,7 +237,7 @@ func FetchChildrenMobileUsageByCategory(db *sql.DB) ([]ChildrenMobileUsageEntry,
 
 	rows, err := db.Query(query)
 	if err != nil {
-		return nil, fmt.Errorf("query failed: %w", err)
+		return nil, fmt.Errorf(queryFailed, err)
 	}
 	defer rows.Close()
 
@@ -250,19 +253,18 @@ func FetchChildrenMobileUsageByCategory(db *sql.DB) ([]ChildrenMobileUsageEntry,
 			&entry.UsagePercent,
 		)
 		if err != nil {
-			return nil, fmt.Errorf("row scan failed: %w", err)
+			return nil, fmt.Errorf(rowScanFail, err)
 		}
 
 		results = append(results, entry)
 	}
 
 	if err = rows.Err(); err != nil {
-		return nil, fmt.Errorf("rows iteration error: %w", err)
+		return nil, fmt.Errorf(rowIterFail, err)
 	}
 
 	return results, nil
 }
-
 
 func FetchOnlineSafetyStats(db *sql.DB) (*OnlineSafetyStats, error) {
 	// Query Cyberbullying data
@@ -335,8 +337,8 @@ func FetchOnlineSafetyStats(db *sql.DB) (*OnlineSafetyStats, error) {
 	}, nil
 }
 
-func FetchChallengeQuestions(db *sql.DB, challengeID int , module string) ([]GameQuestion, error) {
-	 query := `
+func FetchChallengeQuestions(db *sql.DB, challengeID int, module string) ([]GameQuestion, error) {
+	query := `
     SELECT
         cq.display_order AS question_order,
         COALESCE(ti.text_content, pi.password_text, ii.content_url) AS content,
@@ -365,8 +367,8 @@ func FetchChallengeQuestions(db *sql.DB, challengeID int , module string) ([]Gam
 	for rows.Next() {
 		var q GameQuestion
 		if err := rows.Scan(&q.QuestionOrder, &q.Content, &q.PointsMax, &q.Answer, &q.ChallengeID); err != nil {
-            return nil, err
-        }
+			return nil, err
+		}
 		questions = append(questions, q)
 	}
 
@@ -420,41 +422,41 @@ func SaveQuestionResponse(db *sql.DB, childID int, challengeID int, cqID int, se
 }
 
 func UpdateProgress(db *sql.DB, childID int, moduleCode string, challengeID int, questionIndex int, isComplete bool) error {
-    // Step 1: Look up numeric module_id from code
-    var moduleID int64
-    err := db.QueryRow("SELECT module_id FROM module WHERE code=$1", moduleCode).Scan(&moduleID)
-    if err != nil {
-        if err == sql.ErrNoRows {
-            return fmt.Errorf("invalid module code: %s", moduleCode)
-        }
-        return err
-    }
+	// Step 1: Look up numeric module_id from code
+	var moduleID int64
+	err := db.QueryRow("SELECT module_id FROM module WHERE code=$1", moduleCode).Scan(&moduleID)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return fmt.Errorf("invalid module code: %s", moduleCode)
+		}
+		return err
+	}
 
-    // Step 2: Fetch current progress status
-    var currentStatus string
-    queryStatus := `
+	// Step 2: Fetch current progress status
+	var currentStatus string
+	queryStatus := `
         SELECT status
         FROM child_module_progress
         WHERE child_id = $1 AND module_id = $2
     `
-    err = db.QueryRow(queryStatus, childID, moduleID).Scan(&currentStatus)
-    if err != nil && err != sql.ErrNoRows {
-        return err
-    }
+	err = db.QueryRow(queryStatus, childID, moduleID).Scan(&currentStatus)
+	if err != nil && err != sql.ErrNoRows {
+		return err
+	}
 
-    // Step 3: Do not update if already completed
-    if currentStatus == "completed" {
-        return nil
-    }
+	// Step 3: Do not update if already completed
+	if currentStatus == "completed" {
+		return nil
+	}
 
-    // Step 4: Determine new status
-    status := "in_progress"
-    if isComplete {
-        status = "completed"
-    }
+	// Step 4: Determine new status
+	status := "in_progress"
+	if isComplete {
+		status = "completed"
+	}
 
-    // Step 5: Update progress
-    queryUpdate := `
+	// Step 5: Update progress
+	queryUpdate := `
         UPDATE child_module_progress
         SET current_question_index = $1,
             status = $2,
@@ -462,14 +464,12 @@ func UpdateProgress(db *sql.DB, childID int, moduleCode string, challengeID int,
             last_saved_at = now()
         WHERE child_id = $4 AND module_id = $5
     `
-    _, err = db.Exec(queryUpdate, questionIndex, status, challengeID, childID, moduleID)
-    return err
+	_, err = db.Exec(queryUpdate, questionIndex, status, challengeID, childID, moduleID)
+	return err
 }
 
-
-
 func FetchModules(db *sql.DB, childID int64) ([]Module, error) {
-    rows, err := db.Query(`
+	rows, err := db.Query(`
         SELECT 
             m.code,
             m.name,
@@ -482,61 +482,61 @@ func FetchModules(db *sql.DB, childID int64) ([]Module, error) {
         LEFT JOIN module_unlock mu 
                ON m.module_id = mu.module_id AND mu.child_id = $1
         ORDER BY m.display_order`, childID)
-    if err != nil {
-        return nil, err
-    }
-    defer rows.Close()
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
 
-    modules := []Module{}
+	modules := []Module{}
 
-    moduleMeta := map[string]map[string]string{
-        "M-PASS": {
-            "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNYCa7NFdnN3h1t9otxc2jU9fhUfQP4Iwpug&s",
-            "href":  "/challenges/M-PASS",
-        },
-        "M-TEXT": {
-            "image": "https://helios-i.mashable.com/imagery/articles/05ysPoZ4XsaTphnWgwY0g4v/hero-image.fill.size_1248x702.v1729539125.jpg",
-            "href":  "/challenges/M-TEXT",
-        },
-        "M-IMAGE": {
-            "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXZUplQ3k-cxMQa6qpTNDG9u-UiS5OQt7oTg&s",
-            "href":  "/challenges/M-IMAGE",
-        },
-    }
+	moduleMeta := map[string]map[string]string{
+		"M-PASS": {
+			"image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNYCa7NFdnN3h1t9otxc2jU9fhUfQP4Iwpug&s",
+			"href":  "/challenges/M-PASS",
+		},
+		"M-TEXT": {
+			"image": "https://helios-i.mashable.com/imagery/articles/05ysPoZ4XsaTphnWgwY0g4v/hero-image.fill.size_1248x702.v1729539125.jpg",
+			"href":  "/challenges/M-TEXT",
+		},
+		"M-IMAGE": {
+			"image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXZUplQ3k-cxMQa6qpTNDG9u-UiS5OQt7oTg&s",
+			"href":  "/challenges/M-IMAGE",
+		},
+	}
 
-    for rows.Next() {
-        var code, name, desc, status string
-        if err := rows.Scan(&code, &name, &desc, &status); err != nil {
-            return nil, err
-        }
+	for rows.Next() {
+		var code, name, desc, status string
+		if err := rows.Scan(&code, &name, &desc, &status); err != nil {
+			return nil, err
+		}
 
-        meta := moduleMeta[code]
+		meta := moduleMeta[code]
 
-        modules = append(modules, Module{
-            Title:  name,
-            Desc:   desc,
-            Image:  meta["image"],
-            Href:   meta["href"],
-            Status: status,
-        })
-    }
+		modules = append(modules, Module{
+			Title:  name,
+			Desc:   desc,
+			Image:  meta["image"],
+			Href:   meta["href"],
+			Status: status,
+		})
+	}
 
-    return modules, nil
+	return modules, nil
 }
 
 // FetchChallenges fetches all challenges for a given module code
 func FetchChallenges(db *sql.DB, moduleCode string) ([]ChallengeResponse, error) {
-    // 1. Get module_id for the given code
-    var moduleID int64
-    err := db.QueryRow(`SELECT module_id FROM module WHERE code = $1`, moduleCode).Scan(&moduleID)
-    if err == sql.ErrNoRows {
-        return nil, fmt.Errorf("module not found")
-    } else if err != nil {
-        return nil, err
-    }
+	// 1. Get module_id for the given code
+	var moduleID int64
+	err := db.QueryRow(`SELECT module_id FROM module WHERE code = $1`, moduleCode).Scan(&moduleID)
+	if err == sql.ErrNoRows {
+		return nil, fmt.Errorf("module not found")
+	} else if err != nil {
+		return nil, err
+	}
 
-    // 2. Get all challenges for that module, ordered by display_order
-    rows, err := db.Query(`
+	// 2. Get all challenges for that module, ordered by display_order
+	rows, err := db.Query(`
         SELECT 
             challenge_id, 
             display_order, 
@@ -546,115 +546,114 @@ func FetchChallenges(db *sql.DB, moduleCode string) ([]ChallengeResponse, error)
         WHERE module_id = $1
         ORDER BY display_order
     `, moduleID)
-    if err != nil {
-        return nil, err
-    }
-    defer rows.Close()
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
 
-    // 3. Images per module (rotate if more challenges than images)
-    moduleImages := map[string][]string{
-        "M-TEXT": {
-            "https://helios-i.mashable.com/imagery/articles/05ysPoZ4XsaTphnWgwY0g4v/hero-image.fill.size_1248x702.v1729539125.jpg",
-            "https://images.unsplash.com/photo-1557804506-669a67965ba0",
-            "https://images.unsplash.com/photo-1522202176988-66273c2fd55f",
-            "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2",
-            "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
-            "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e",
-            "https://images.unsplash.com/photo-1472214103451-9374bd1c798e",
-            "https://images.unsplash.com/photo-1498050108023-c5249f4df085",
-            "https://images.unsplash.com/photo-1504384308090-c894fdcc538d",
-            "https://images.unsplash.com/photo-1517694712202-14dd9538aa97",
-        },
-        "M-IMAGE": {
-            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXZUplQ3k-cxMQa6qpTNDG9u-UiS5OQt7oTg&s",
-            "https://images.unsplash.com/photo-1503023345310-bd7c1de61c7d",
-            "https://images.unsplash.com/photo-1499084732479-de2c02d45fc4",
-            "https://images.unsplash.com/photo-1516117172878-fd2c41f4a759",
-            "https://images.unsplash.com/photo-1532009324734-20a7a5813719",
-            "https://images.unsplash.com/photo-1524429656589-6633a470097c",
-            "https://images.unsplash.com/photo-1530224264768-7ff8c1789d79",
-            "https://images.unsplash.com/photo-1519985176271-adb1088fa94c",
-            "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
-            "https://images.unsplash.com/photo-1516117172878-fd2c41f4a759",
-        },
-        "M-PASS": {
-            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNYCa7NFdnN3h1t9otxc2jU9fhUfQP4Iwpug&s",
-            "https://images.unsplash.com/photo-1498050108023-c5249f4df085",
-            "https://images.unsplash.com/photo-1504384308090-c894fdcc538d",
-            "https://images.unsplash.com/photo-1517694712202-14dd9538aa97",
-            "https://images.unsplash.com/photo-1557804506-669a67965ba0",
-            "https://images.unsplash.com/photo-1522202176988-66273c2fd55f",
-            "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2",
-            "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
-            "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e",
-            "https://images.unsplash.com/photo-1472214103451-9374bd1c798e",
-        },
-    }
+	// 3. Images per module (rotate if more challenges than images)
+	moduleImages := map[string][]string{
+		"M-TEXT": {
+			"https://helios-i.mashable.com/imagery/articles/05ysPoZ4XsaTphnWgwY0g4v/hero-image.fill.size_1248x702.v1729539125.jpg",
+			"https://images.unsplash.com/photo-1557804506-669a67965ba0",
+			"https://images.unsplash.com/photo-1522202176988-66273c2fd55f",
+			"https://images.unsplash.com/photo-1515378791036-0648a3ef77b2",
+			"https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+			"https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e",
+			"https://images.unsplash.com/photo-1472214103451-9374bd1c798e",
+			"https://images.unsplash.com/photo-1498050108023-c5249f4df085",
+			"https://images.unsplash.com/photo-1504384308090-c894fdcc538d",
+			"https://images.unsplash.com/photo-1517694712202-14dd9538aa97",
+		},
+		"M-IMAGE": {
+			"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXZUplQ3k-cxMQa6qpTNDG9u-UiS5OQt7oTg&s",
+			"https://images.unsplash.com/photo-1503023345310-bd7c1de61c7d",
+			"https://images.unsplash.com/photo-1499084732479-de2c02d45fc4",
+			"https://images.unsplash.com/photo-1516117172878-fd2c41f4a759",
+			"https://images.unsplash.com/photo-1532009324734-20a7a5813719",
+			"https://images.unsplash.com/photo-1524429656589-6633a470097c",
+			"https://images.unsplash.com/photo-1530224264768-7ff8c1789d79",
+			"https://images.unsplash.com/photo-1519985176271-adb1088fa94c",
+			"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+			"https://images.unsplash.com/photo-1516117172878-fd2c41f4a759",
+		},
+		"M-PASS": {
+			"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNYCa7NFdnN3h1t9otxc2jU9fhUfQP4Iwpug&s",
+			"https://images.unsplash.com/photo-1498050108023-c5249f4df085",
+			"https://images.unsplash.com/photo-1504384308090-c894fdcc538d",
+			"https://images.unsplash.com/photo-1517694712202-14dd9538aa97",
+			"https://images.unsplash.com/photo-1557804506-669a67965ba0",
+			"https://images.unsplash.com/photo-1522202176988-66273c2fd55f",
+			"https://images.unsplash.com/photo-1515378791036-0648a3ef77b2",
+			"https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+			"https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e",
+			"https://images.unsplash.com/photo-1472214103451-9374bd1c798e",
+		},
+	}
 
-    challenges := []ChallengeResponse{}
-    images := moduleImages[moduleCode]
+	challenges := []ChallengeResponse{}
+	images := moduleImages[moduleCode]
 
-    for rows.Next() {
-        var challengeID int64
-        var displayOrder int
-        var challengeType, difficulty string
-        if err := rows.Scan(&challengeID, &displayOrder, &challengeType, &difficulty); err != nil {
-            return nil, err
-        }
+	for rows.Next() {
+		var challengeID int64
+		var displayOrder int
+		var challengeType, difficulty string
+		if err := rows.Scan(&challengeID, &displayOrder, &challengeType, &difficulty); err != nil {
+			return nil, err
+		}
 
-        // Pick image
-        image := images[displayOrder%len(images)]
+		// Pick image
+		image := images[displayOrder%len(images)]
 
-        // Build title, description, href
-        title := fmt.Sprintf("%s Challenge %d",
-            cases.Title(language.Und).String(strings.ToLower(moduleCode[2:])),
-            displayOrder)
-        desc := fmt.Sprintf("Complete the %s %s challenge.", strings.ToLower(moduleCode[2:]), difficulty)
-href := fmt.Sprintf("/challenges/%s/%s-%d", moduleCode, strings.ToLower(difficulty), displayOrder)
+		// Build title, description, href
+		title := fmt.Sprintf("%s Challenge %d",
+			cases.Title(language.Und).String(strings.ToLower(moduleCode[2:])),
+			displayOrder)
+		desc := fmt.Sprintf("Complete the %s %s challenge.", strings.ToLower(moduleCode[2:]), difficulty)
+		href := fmt.Sprintf("/challenges/%s/%s-%d", moduleCode, strings.ToLower(difficulty), displayOrder)
 
-        challenges = append(challenges, ChallengeResponse{
-            ModuleID:     moduleID,       // <--- new field
-            DisplayOrder: displayOrder,   // <--- new field
-            ChallengeID:  challengeID,    // optional if needed
-            Title:        title,
-            Image:        image,
-            Desc:         desc,
-            Href:         href,
-        })
-    }
+		challenges = append(challenges, ChallengeResponse{
+			ModuleID:     moduleID,     // <--- new field
+			DisplayOrder: displayOrder, // <--- new field
+			ChallengeID:  challengeID,  // optional if needed
+			Title:        title,
+			Image:        image,
+			Desc:         desc,
+			Href:         href,
+		})
+	}
 
-    return challenges, nil
+	return challenges, nil
 }
 
 // FetchLatestChallenges queries the DB and returns a slice of challenges
 func FetchLatestChallenges(db *sql.DB) ([]LatestChallenge, error) {
-    rows, err := db.Query(`
+	rows, err := db.Query(`
         SELECT c.challenge_id, m.code as module_code, c.challenge_type, c.difficulty, c.display_order
         FROM challenge c
         JOIN module m ON c.module_id = m.module_id
         ORDER BY c.display_order ASC
         LIMIT 20
     `)
-    if err != nil {
-        return nil, err
-    }
-    defer rows.Close()
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
 
-    var challenges []LatestChallenge
-    for rows.Next() {
-        var ch LatestChallenge
-        // Scan into struct fields
-        if err := rows.Scan(&ch.ChallengeID, &ch.ModuleCode, &ch.Title, &ch.Difficulty, &ch.DisplayOrder); err != nil {
-            return nil, err
-        }
-        // Build a simple description
-        ch.Description = fmt.Sprintf("Complete the %s %s challenge", ch.ModuleCode, ch.Difficulty)
-        challenges = append(challenges, ch)
-    }
+	var challenges []LatestChallenge
+	for rows.Next() {
+		var ch LatestChallenge
+		// Scan into struct fields
+		if err := rows.Scan(&ch.ChallengeID, &ch.ModuleCode, &ch.Title, &ch.Difficulty, &ch.DisplayOrder); err != nil {
+			return nil, err
+		}
+		// Build a simple description
+		ch.Description = fmt.Sprintf("Complete the %s %s challenge", ch.ModuleCode, ch.Difficulty)
+		challenges = append(challenges, ch)
+	}
 
-    return challenges, nil
+	return challenges, nil
 }
-
 
 func FetchLeaderboard(db *sql.DB, currentChildID int64) ([]LeaderboardEntry, error) {
 	// 1. Get leaderboard with correct answers % and ranks

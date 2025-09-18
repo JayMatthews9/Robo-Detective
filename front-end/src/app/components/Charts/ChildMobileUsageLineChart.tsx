@@ -21,9 +21,9 @@ export function ChildMobileUsageLineChart({
   selectedGender,
   selectedAgeGroup,
   selectedState,
-}: Props) {
-  const years = Array.from(new Set(data.map((d) => d.year))).sort();
-  const activities = Array.from(new Set(data.map((d) => d.activity))).sort();
+}: Readonly<Props>) {
+  const years = Array.from(new Set(data.map((d) => d.year))).sort((a, b) => (a - b));
+  const activities = Array.from(new Set(data.map((d) => d.activity))).sort((a, b) => a.localeCompare(b));
 
   // Map UI state option to API state categoryValue
   const stateValueMap: Record<string, string> = {
@@ -55,78 +55,41 @@ export function ChildMobileUsageLineChart({
   // );
   // console.log("Filtering State:", normalizedState);
 
+  const getUsage = (year: number, activity: string): number => {
+    const filters: { categoryType: string; categoryValue: string | null }[] = [
+      { categoryType: "Gender", categoryValue: selectedGender },
+      { categoryType: "Age", categoryValue: selectedAgeGroup },
+      { categoryType: "State", categoryValue: normalizedState === "ALL" ? null : normalizedState },
+    ];
+
+    const usageValues = filters
+      .filter((f) => f.categoryValue !== null)
+      .map((f) => {
+        const entry = data.find(
+          (d) =>
+            d.year === year &&
+            d.activity === activity &&
+            d.categoryType === f.categoryType &&
+            d.categoryValue === f.categoryValue
+        );
+        return entry?.usagePercent;
+      })
+      .filter((v): v is number => v !== undefined);
+
+    if (usageValues.length === 0) {
+      const allEntries = data.filter((d) => d.year === year && d.activity === activity);
+      const validValues = allEntries.map((d) => d.usagePercent).filter((v): v is number => v !== undefined);
+      return validValues.length > 0 ? validValues.reduce((a, b) => a + b, 0) / validValues.length : 0;
+    }
+
+    return usageValues.reduce((a, b) => a + b, 0) / usageValues.length;
+  };
+
   const chartData = years.map((year) => {
     const entry: Record<string, any> = { date: year.toString() };
-
     activities.forEach((activity) => {
-      const usageValues: number[] = [];
-
-      if (selectedGender !== null) {
-        const genderEntry = data.find(
-          (d) =>
-            d.year === year &&
-            d.activity === activity &&
-            d.categoryType === "Gender" &&
-            d.categoryValue === selectedGender
-        );
-        if (genderEntry?.usagePercent !== undefined)
-          usageValues.push(genderEntry.usagePercent);
-      }
-
-      if (selectedAgeGroup !== null) {
-        const ageEntry = data.find(
-          (d) =>
-            d.year === year &&
-            d.activity === activity &&
-            d.categoryType === "Age" &&
-            d.categoryValue === selectedAgeGroup
-        );
-        if (ageEntry?.usagePercent !== undefined)
-          usageValues.push(ageEntry.usagePercent);
-      }
-
-      if (normalizedState !== null && normalizedState !== "ALL") {
-        const stateEntry = data.find(
-          (d) =>
-            d.year === year &&
-            d.activity === activity &&
-            d.categoryType === "State" &&
-            d.categoryValue === normalizedState
-        );
-        if (stateEntry?.usagePercent !== undefined)
-          usageValues.push(stateEntry.usagePercent);
-
-        // For debugging:
-        // console.log(`Year ${year}, Activity ${activity}, State Entry:`, stateEntry);
-      }
-
-      // If no filter selected, use average over all categories for this year+activity
-      if (
-        selectedGender === null &&
-        selectedAgeGroup === null &&
-        (normalizedState === null || normalizedState === "ALL")
-      ) {
-        // Average usagePercent over all categoryTypes for this year+activity
-        const allEntries = data.filter(
-          (d) => d.year === year && d.activity === activity
-        );
-        const validValues = allEntries
-          .map((d) => d.usagePercent)
-          .filter((v) => v !== undefined);
-
-        entry[activity] =
-          validValues.length > 0
-            ? validValues.reduce((a, b) => a + b, 0) / validValues.length
-            : 0;
-      } else {
-        // Average over selected filters only (usageValues array)
-        entry[activity] =
-          usageValues.length > 0
-            ? usageValues.reduce((a, b) => a + b, 0) / usageValues.length
-            : 0;
-      }
+      entry[activity] = getUsage(year, activity);
     });
-
     return entry;
   });
 
@@ -144,6 +107,10 @@ export function ChildMobileUsageLineChart({
     color: colors[idx % colors.length],
   }));
 
+  const content = ({ label, payload }: any) => (
+          <ChartTooltip label={`Year: ${label}`} payload={payload} />
+        )
+
   return (
     <LineChart
       data={chartData}
@@ -152,9 +119,7 @@ export function ChildMobileUsageLineChart({
       curveType="linear"
       h={400}
       tooltipProps={{
-        content: ({ label, payload }) => (
-          <ChartTooltip label={`Year: ${label}`} payload={payload} />
-        ),
+        content: content,
       }}
       withLegend
       xAxisLabel="Year"

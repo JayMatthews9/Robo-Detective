@@ -21,71 +21,63 @@ interface ChartProps {
   categoryType: "all" | "state/territory" | "age" | "gender";
 }
 
-export function ChildMobileAccessRatesByCategoryStackChart({ data, categoryType }: ChartProps) {
+export function ChildMobileAccessRatesByCategoryStackChart({
+  data,
+  categoryType,
+}: Readonly<ChartProps>) {
+  const keyMap: Record<string, keyof Entry> = {
+    all: "StateName",
+    "state/territory": "StateName",
+    age: "AgeGroup",
+    gender: "Gender",
+  };
+
   // Extract unique categories depending on categoryType
-  const categories = useMemo<string[]>(() => {
+  const categories = useMemo(() => {
     if (!data) return [];
+    const key = keyMap[categoryType];
+    if (!key) return [];
 
     const catSet = new Set<string>();
 
-    Object.values(data).forEach((yearData) => {
-      yearData.forEach((entry) => {
-        if (categoryType === "all") {
-          catSet.add("All");
-        } else if (categoryType === "state/territory") {
-          if (entry.StateName) catSet.add(entry.StateName);
-        } else if (categoryType === "age") {
-          if (entry.AgeGroup) catSet.add(entry.AgeGroup);
-        } else if (categoryType === "gender") {
-          if (entry.Gender) catSet.add(entry.Gender);
-        }
-      });
+    Object.values(data).flat().forEach((entry) => {
+      const value = categoryType === "all" ? "All" : entry[key];
+      if (value) catSet.add(value);
     });
 
-    return Array.from(catSet).filter(Boolean);
+    return Array.from(catSet);
   }, [data, categoryType]);
 
-  // Prepare data for the BarChart
+  // Helper to get value for a category
+  const getEntryValue = (entries: Entry[], cat: string): number => {
+    if (!entries) return 0;
+    const key = keyMap[categoryType];
+    if (!key) return 0;
+
+    const matched = entries.find((e) =>
+      categoryType === "all" ? e[key] === "All" : e[key] === cat
+    );
+
+    return matched?.WithInternetPercentage ?? 0;
+  };
+
+  // Prepare chart data
   const chartData = useMemo(() => {
     if (!data) return [];
-
     return Object.entries(data).map(([year, entries]) => {
       const entryObj: Record<string, any> = { year: +year };
-
       categories.forEach((cat) => {
-        let matchedEntry: Entry | undefined;
-
-        if (categoryType === "all") {
-          matchedEntry = entries.find((e) => e.StateName === "All");
-        } else if (categoryType === "state/territory") {
-          matchedEntry = entries.find((e) => e.StateName === cat);
-        } else if (categoryType === "age") {
-          matchedEntry = entries.find((e) => e.AgeGroup === cat);
-        } else if (categoryType === "gender") {
-          matchedEntry = entries.find((e) => e.Gender === cat);
-        }
-
-        entryObj[cat] = matchedEntry ? matchedEntry.WithInternetPercentage : 0;
+        entryObj[cat] = getEntryValue(entries, cat);
       });
-
       return entryObj;
     });
   }, [data, categories, categoryType]);
 
-  // Colors for the series
   const colors = [
-    "violet.6",
-    "blue.6",
-    "teal.6",
-    "green.6",
-    "yellow.6",
-    "red.6",
-    "orange.6",
-    "cyan.6",
-    "pink.6",
+    "violet.6", "blue.6", "teal.6", "green.6",
+    "yellow.6", "red.6", "orange.6", "cyan.6", "pink.6",
   ];
 
-  // Create series for BarChart
   const series: BarChartSeries[] = categories.map((cat, i) => ({
     name: cat,
     color: colors[i % colors.length],
@@ -100,9 +92,7 @@ export function ChildMobileAccessRatesByCategoryStackChart({ data, categoryType 
       series={series}
       yAxis={{ label: { value: "Access Percentage (%)", angle: -90, position: "insideLeft" } }}
       xAxis={{ label: { value: "Year", position: "insideBottomRight", offset: -10 } }}
-      tooltip={{
-        formatter: (value: number | string, name: string) => [`${value}%`, name],
-      }}
+      tooltip={{ formatter: (value: number | string, name: string) => [`${value}%`, name] }}
     />
   );
 }

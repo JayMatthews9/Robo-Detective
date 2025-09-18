@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, ReactNode, useMemo } from "react";
 
 type ChildContextType = {
   childId: number | null;
@@ -45,11 +45,16 @@ export const ChildProvider = ({ children }: { children: ReactNode }) => {
     setDisplayName(null);
   };
 
+  const value = useMemo(
+    () => ({ childId, displayName, setChild, resetChild }),
+    [childId, displayName]
+  )
+
   // Only render children after mounted to prevent hydration errors
   if (!mounted) return null;
 
   return (
-    <ChildContext.Provider value={{ childId, displayName, setChild, resetChild }}>
+    <ChildContext.Provider value={value}>
       {children}
     </ChildContext.Provider>
   );
