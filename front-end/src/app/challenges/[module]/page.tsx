@@ -21,7 +21,7 @@ export default function ChallengePage() {
     module = module[0];
   }
 
-  const allowedModules = ["M-TEXT", "M-IMAGE", "M-PASS"];
+  const allowedModules = ["M-TEXT", "M-IMAGES", "M-PASS"];
   if (!allowedModules.includes(module ?? "")) {
     module = "M-TEXT";
   }
