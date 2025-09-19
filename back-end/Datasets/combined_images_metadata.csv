@@ -1,0 +1,101 @@
+﻿image_id,filename,url,label,dataset_source,difficulty,tips
+1,R1.jpg,,Real,RealArt,Easy,"Faces in real art align properly. AI might misplace eyes, noses, or ears slightly."
+2,R2.jpg,,Real,RealArt,Medium,"Look at artistic style blending. Real works stay consistent, while AI might merge unrelated techniques in one picture."
+3,R3.jpg,,Real,RealArt,Hard,Lighting in real works has a source. AI may create glowing areas without reason.
+4,R4.jpg,,Real,RealArt,Easy,"Observe text if present. Real images have clear letters, while AI frequently generates broken or unreadable words."
+5,R5.jpg,,Real,RealArt,Medium,Look at lettering on clothes or signs. AI often creates gibberish instead of words.
+6,R6.jpg,,Real,RealArt,Hard,Check jewelry or small objects. AI often distorts circles or fine patterns that real photos capture clearly.
+7,R7.jpg,,Real,RealArt,Easy,Clothing folds and textures appear natural in real images. AI may create inconsistent or floating fabric shapes.
+8,R8.jpg,,Real,RealArt,Medium,Real works show diversity in people. AI often makes similar-looking faces in one scene.
+9,R9.jpg,,Real,RealArt,Hard,"Pay attention to reflections. Real mirrors and water reflect accurately, while AI reflections may distort or mismatch."
+10,R10.jpg,,Real,RealArt,Easy,Look for realism in shadows on the ground. AI shadows may float or not align with feet.
+11,R11.jpg,,Real,RealArt,Medium,"Observe symmetry in architecture. Real buildings follow perspective rules, while AI may bend lines unnaturally."
+12,R12.jpg,,Real,RealArt,Hard,"Pay attention to fine details like eyes or hands. Real creations usually look natural, whereas AI often struggles with these parts."
+13,R13.jpg,,Real,RealArt,Easy,"Check proportions carefully. Real paintings and photos usually respect perspective, while AI sometimes stretches objects oddly."
+14,R14.jpg,,Real,RealArt,Medium,"Real photos capture natural imperfections, like scratches or dust. AI tends to miss these details."
+15,R15.jpg,,Real,RealArt,Hard,Real trees have varied leaves. AI often repeats the same leaf pattern unnaturally.
+16,R16.jpg,,Real,RealArt,Easy,"In real art, brush strokes and textures feel irregular but intentional. AI can create strange repetitive marks that don’t belong."
+17,R17.jpg,,Real,RealArt,Medium,Check for extra limbs or objects. AI sometimes inserts ghost-like shapes into images.
+18,R18.jpg,,Real,RealArt,Hard,Real skies rarely repeat cloud patterns. AI often mirrors or duplicates them.
+19,R19.jpg,,Real,RealArt,Easy,Real shadows have soft edges. AI shadows can appear sharp or misplaced.
+20,R20.jpg,,Real,RealArt,Medium,"Real shadows match the light source. In AI, shadows might point in different directions or be missing completely."
+21,R21.jpg,,Real,RealArt,Hard,"Look at food images. Real food shows texture and steam naturally, AI may create plastic-like textures."
+22,R22.jpg,,Real,RealArt,Easy,Natural landscapes include irregular trees and rocks. AI may mirror elements or reuse shapes.
+23,R23.jpg,,Real,RealArt,Medium,"Animals in real images have correct anatomy. AI often struggles with legs, paws, or tails, making them look strange."
+24,R24.jpg,,Real,RealArt,Hard,"Real backgrounds often include small imperfections, like cracks or smudges. AI images may look too polished."
+25,R25.jpg,,Real,RealArt,Easy,"Look for cultural or historical details. Real art carries context, while AI might mix styles incorrectly."
+26,R26.jpg,,Real,RealArt,Medium,Real skies show gradual changes in color. AI skies may include odd artifacts or mismatched patterns.
+27,R27.jpg,,Real,RealArt,Hard,"Look for depth and layering. Real works often show a believable foreground and background, while AI may flatten them."
+28,R28.jpg,,Real,RealArt,Easy,Skin in real images has natural pores or marks. AI can make skin look overly smooth or plastic-like.
+29,R29.jpg,,Real,RealArt,Medium,Colors in real art can blend naturally. AI sometimes oversaturates or uses odd combinations that look unnatural.
+30,R30.jpg,,Real,RealArt,Hard,Real works often capture light in the eyes correctly. AI eyes may look mismatched or cloudy.
+31,R31.jpg,,Real,RealArt,Easy,"In group photos, real people interact naturally. AI sometimes blends bodies together or makes extra limbs."
+32,R32.jpg,,Real,RealArt,Medium,Hands in real art are usually accurate. AI may generate extra fingers or misshapen hands.
+33,R33.jpg,,Real,RealArt,Hard,"Look at the edges of objects. Real edges are clean, while AI sometimes makes them fuzzy or double-lined."
+34,R34.jpg,,Real,RealArt,Easy,"Look at hairlines or fur. Real strands overlap naturally, while AI hair can look clumped or melted."
+35,R35.jpg,,Real,RealArt,Medium,"Notice how shadows fall naturally. Real images have consistent lighting, while AI often mixes bright and dark areas unnaturally."
+36,R36.jpg,,Real,RealArt,Hard,Real water follows gravity. AI water can float or form unnatural shapes.
+37,R37.jpg,,Real,RealArt,Easy,"In portraits, real people show natural asymmetry, while AI can make faces too perfect or oddly symmetrical."
+38,R38.jpg,,Real,RealArt,Medium,Faces in real works show clear emotions. AI often creates neutral or uncanny expressions that feel off.
+39,R39.jpg,,Real,RealArt,Hard,Natural objects like trees or hair flow irregularly. AI sometimes repeats strands or leaves in strange loops.
+40,R40.jpg,,Real,RealArt,Easy,Real photos capture motion blur naturally. AI may freeze moving objects in odd ways.
+41,R41.jpg,,Real,RealArt,Medium,"In paintings, real artists use consistent styles. AI might blend oil with digital traits awkwardly."
+42,R42.jpg,,Real,RealArt,Hard,Clothing logos or brands in real photos are clear. AI versions are often distorted.
+43,R43.jpg,,Real,RealArt,Easy,"Check earrings, necklaces, or ornaments. AI often produces uneven or mismatched details."
+44,R44.jpg,,Real,RealArt,Medium,Real paintings often include intentional brush direction. AI may create strokes that don’t follow any logic.
+45,R45.jpg,,Real,RealArt,Hard,"Look at the background. Real works often include small details, while AI backgrounds can blur or have inconsistent shapes."
+46,R46.jpg,,Real,RealArt,Easy,Real animals show consistent fur patterns. AI might blur or mismatch stripes and spots.
+47,R47.jpg,,Real,RealArt,Medium,Check if objects overlap correctly. AI can place things in impossible positions.
+48,R48.jpg,,Real,RealArt,Hard,Real reflections in glasses or windows match reality. AI reflections may not align properly.
+49,R49.jpg,,Real,RealArt,Easy,Real cars and machines have correct parts. AI sometimes fuses pieces together incorrectly.
+50,R50.jpg,,Real,RealArt,Medium,Look at repeated objects. AI sometimes duplicates items like windows or patterns in unnatural ways.
+1001,A1.jpg,,AI,AiArtData,Easy,Look at the edge of objects. AI may blur or fuse edges unnaturally.
+1002,A2.jpg,,AI,AiArtData,Medium,"Check for repeating objects. AI may duplicate windows, leaves, or clouds unnaturally."
+1003,A3.jpg,,AI,AiArtData,Hard,Look at lighting and shadows. AI may place shadows in impossible directions or leave them out completely.
+1004,A4.jpg,,AI,AiArtData,Easy,"In group scenes, AI may create people with mismatched limbs or faces. Real groups interact naturally."
+1005,A5.jpg,,AI,AiArtData,Medium,"AI often exaggerates colors, making them look too bright or unrealistic."
+1006,A6.jpg,,AI,AiArtData,Hard,AI skin textures can appear plastic-like or overly smooth compared to real skin.
+1007,A7.jpg,,AI,AiArtData,Easy,"Look at numbers or letters. AI often scrambles them, making them nonsensical."
+1008,A8.jpg,,AI,AiArtData,Medium,Pay attention to motion. AI may freeze moving objects oddly instead of natural blur.
+1009,A9.jpg,,AI,AiArtData,Hard,"AI can merge two unrelated objects, like blending a cat with a chair accidentally."
+1010,A10.jpg,,AI,AiArtData,Easy,AI often creates overly smooth gradients in the sky or background.
+1011,A11.jpg,,AI,AiArtData,Medium,Look at water. AI water may flow in unnatural directions or form impossible shapes.
+1012,A12.jpg,,AI,AiArtData,Hard,"AI images often look perfect at first glance, but details like hands, eyes, or objects may seem off on closer inspection."
+1013,A13.jpg,,AI,AiArtData,Easy,Look for duplicate patterns in hair or fur. AI often copies sections unnaturally.
+1014,A14.jpg,,AI,AiArtData,Medium,"Animals in AI art may have distorted paws, tails, or fur patterns. Real animals look more consistent."
+1015,A15.jpg,,AI,AiArtData,Hard,Look at small accessories like glasses. AI may distort the frames or lenses.
+1016,A16.jpg,,AI,AiArtData,Easy,Look at logos. AI often makes them unreadable or slightly wrong.
+1017,A17.jpg,,AI,AiArtData,Medium,Look closely at plants. AI may make leaves repeat or blend together unnaturally.
+1018,A18.jpg,,AI,AiArtData,Hard,"AI sometimes invents objects that don’t exist, like strange tools or accessories."
+1019,A19.jpg,,AI,AiArtData,Easy,"AI sometimes blends objects together, like merging a chair with a table unnaturally."
+1020,A20.jpg,,AI,AiArtData,Medium,Check patterns like tiles or fabrics. AI may repeat them in strange or broken ways.
+1021,A21.jpg,,AI,AiArtData,Hard,Look at ears in portraits. AI may misplace or distort them.
+1022,A22.jpg,,AI,AiArtData,Easy,Look closely at text in AI images. Words on signs or books may be scrambled or unreadable.
+1023,A23.jpg,,AI,AiArtData,Medium,AI often mixes artistic styles. You may see oil painting strokes mixed with photo-like elements.
+1024,A24.jpg,,AI,AiArtData,Hard,AI sometimes invents background people with unfinished faces or bodies.
+1025,A25.jpg,,AI,AiArtData,Easy,AI sometimes struggles with symmetry. Faces or objects may look slightly uneven or unnatural.
+1026,A26.jpg,,AI,AiArtData,Medium,AI landscapes may reuse the same tree or rock shapes multiple times.
+1027,A27.jpg,,AI,AiArtData,Hard,AI portraits may show symmetrical but unnatural faces that look eerie.
+1028,A28.jpg,,AI,AiArtData,Easy,"AI-generated food may look too shiny or plastic-like, unlike natural food textures."
+1029,A29.jpg,,AI,AiArtData,Medium,AI skies sometimes have mirrored or repeated cloud patterns.
+1030,A30.jpg,,AI,AiArtData,Hard,AI reflections on glass or metal may not match the real objects nearby.
+1031,A31.jpg,,AI,AiArtData,Easy,Look at eye placement. AI eyes may not align properly or can appear cloudy.
+1032,A32.jpg,,AI,AiArtData,Medium,"Look at animal eyes. AI may create glowing, mismatched, or strangely shaped eyes."
+1033,A33.jpg,,AI,AiArtData,Hard,Check patterns in floors or walls. AI may bend or break straight lines strangely.
+1034,A34.jpg,,AI,AiArtData,Easy,"AI can create extra limbs, fingers, or objects that don’t belong. Count parts carefully."
+1035,A35.jpg,,AI,AiArtData,Medium,AI may blur the background or make it inconsistent. Real images usually have more natural depth.
+1036,A36.jpg,,AI,AiArtData,Hard,Look at fine details like jewelry or buttons. AI may distort shapes that should be simple and clear.
+1037,A37.jpg,,AI,AiArtData,Easy,Look at hands holding objects. AI may make the grip look unnatural or impossible.
+1038,A38.jpg,,AI,AiArtData,Medium,AI hands often show extra fingers or missing joints.
+1039,A39.jpg,,AI,AiArtData,Hard,"Check teeth in AI portraits. They may look fused, too many, or oddly shaped."
+1040,A40.jpg,,AI,AiArtData,Easy,AI can make skin tones inconsistent across the same face or body.
+1041,A41.jpg,,AI,AiArtData,Medium,Pay attention to reflections in water or mirrors. AI reflections often don’t match the real object.
+1042,A42.jpg,,AI,AiArtData,Hard,"Look at clothing folds. AI can make fabric appear stiff, floating, or oddly shaped."
+1043,A43.jpg,,AI,AiArtData,Easy,"Check jewelry. AI often struggles with circles, making them lopsided or broken."
+1044,A44.jpg,,AI,AiArtData,Medium,"Check proportions. AI can make arms or legs too long, short, or oddly bent."
+1045,A45.jpg,,AI,AiArtData,Hard,"Pay attention to backgrounds. AI sometimes fills space with random, meaningless patterns."
+1046,A46.jpg,,AI,AiArtData,Easy,AI shadows sometimes don’t match the object’s shape.
+1047,A47.jpg,,AI,AiArtData,Medium,AI art sometimes makes clothes blend into the skin or background unnaturally.
+1048,A48.jpg,,AI,AiArtData,Hard,AI may generate blurry or melted areas where objects overlap.
+1049,A49.jpg,,AI,AiArtData,Easy,Look for tiny background people. AI may create figures that look like melted shapes.
+1050,A50.jpg,,AI,AiArtData,Medium,"AI can place furniture in odd positions, like floating or overlapping."
