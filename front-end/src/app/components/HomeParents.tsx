@@ -21,7 +21,6 @@ import SmartToyIcon from "@mui/icons-material/SmartToy";
 import LockIcon from "@mui/icons-material/Lock";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
-// Content to be displayed within the grid on cards
 const slides = [
   {
     title: "Build Critical IT Skills",
