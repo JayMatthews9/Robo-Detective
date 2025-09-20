@@ -125,7 +125,7 @@ export default function DashBoard() {
 
                 <Grid gutter="md">
                   <Grid.Col>
-                    <h1 className={jua.className}>Leader board</h1>
+                    <h1 className={jua.className}>Leaderboard</h1>
                     <LeaderBoard />
                   </Grid.Col>
                   <Grid.Col>
