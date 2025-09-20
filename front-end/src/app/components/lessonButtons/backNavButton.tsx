@@ -13,9 +13,9 @@ import Link from 'next/link';
 import { Button, Tooltip } from '@mantine/core';
 import { IconArrowLeft } from '@tabler/icons-react';
 import { useMediaQuery } from '@mantine/hooks';
+import { useRouter } from 'next/navigation';
 
 type BackNavButtonProps = {
-  navigateTo: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   label?: string;
   color?: string;
@@ -29,7 +29,6 @@ const SIZE_MAP = {
 };
 
 export default function BackNavButton({
-  navigateTo,
   size = 'lg',
   label = 'Back',
   color = '#F43032',
@@ -37,12 +36,12 @@ export default function BackNavButton({
   // Hide text on very small screens, show on >= 480px
   const showText = useMediaQuery('(min-width: 480px)') && label.length > 0;
   const s = SIZE_MAP[size];
+  const router = useRouter();
 
   return (
     <Tooltip label={label || 'Back'} disabled={showText} withArrow openDelay={250}>
       <Button
-        component={Link}
-        href={navigateTo}
+        onClick={() => router.back()}
         color={color}
         size={s.btn}
         px={s.px}

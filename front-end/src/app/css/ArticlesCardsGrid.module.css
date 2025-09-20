@@ -1,31 +1,61 @@
+/* Playful gradient card using your brand tokens */
 .card {
-  border: 1px solid transparent;
   position: relative;
-  transition:
-    border-color 150ms ease,
-    transform 150ms ease,
-    box-shadow 150ms ease;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 2px solid var(--mantine-color-roboTurquoise-5, transparent);
+  background: linear-gradient(90deg, var(--mantine-color-roboTurquoise-3), var(--mantine-color-roboBlue-4));
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
 
+.card:hover {
+  transform: translateY(-4px) rotate(-0.2deg);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.12),
+    inset 0 0 0 2px rgba(84, 189, 255, 0.25);
+}
 
-  @mixin hover {
-    z-index: 1;
-    transform: scale(1.01);
-    box-shadow: var(--mantine-shadow-md);
-    border-color: light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
-  }
+.title {
+  font-size: clamp(1.125rem, 1.1rem + 0.5vw, 1.5rem);
+  line-height: 1.15;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+  color: var(--mantine-color-black);
+  margin-top: 8px;
 }
 
 .desc {
   font-weight: 600;
   color: var(--mantine-color-dimmed);
-  font-size: var(--mantine-font-size-xs);
+  font-size: clamp(0.9rem, 0.85rem + 0.2vw, 1rem);
   margin-top: var(--mantine-spacing-xs);
 }
 
-.title {
-  font-family: 'Outfit', var(--mantine-font-family);
-  font-weight: 700;
-  font-size: var(--mantine-font-size-lg);
-  padding-top: 10px;
+.cta {
+  letter-spacing: 0.2px;
+  transform: translateY(0);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+}
 
+.cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+}
+
+.cta:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+}
+
+.ribbon {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(135deg, #ffd166, #ef476f);
+  color: white;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  border-radius: 999px;
 }

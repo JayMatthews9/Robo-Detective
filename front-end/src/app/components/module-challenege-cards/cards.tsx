@@ -2,14 +2,19 @@
 
 import {
   AspectRatio,
+  Badge,
   Button,
   Card,
   Container,
+  Group,
   Image,
   SimpleGrid,
   Text,
 } from "@mantine/core";
+import { Jua } from "next/font/google";
 import classes from "../../css/ArticlesCardsGrid.module.css";
+
+const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
 type Article = {
   title: string;
@@ -30,31 +35,42 @@ export function ArticlesCardsGrid({ data }: ArticlesCardsGridProps) {
 
     return (
       <Card
-        shadow="xl"
         key={article.title}
-        p="sm"
+        p="md"
         radius="xl"
         className={classes.card}
+        withBorder
+        shadow="sm"
       >
-        <AspectRatio ratio={1920 / 1080}>
-          <Image src={article.image} radius="md" />
+        {/* WIP ribbon */}
+        {isWip && (
+          <Badge className={classes.ribbon} variant="filled" size="sm">
+            WIP
+          </Badge>
+        )}
+
+        <AspectRatio ratio={1920 / 1080} className={classes.media}>
+          <Image src={article.image} alt={article.title} radius="md" />
         </AspectRatio>
 
-        <Text className={classes.title}>
-          {isWip ? `WIP: ${article.title}` : article.title}
-        </Text>
+        <Group justify="space-between" mt="sm" mb={4}>
+          <Text className={`${jua.className} ${classes.title}`} component="h3">
+            {isWip ? `WIP: ${article.title}` : article.title}
+          </Text>
+        </Group>
+
         <Text className={classes.desc}>{article.desc}</Text>
 
         <Button
           component="a"
           href={article.href}
-          color="blue"
           fullWidth
           mt="md"
           radius="xl"
-          disabled={isWip} // grayed out if WIP
+          className={`${jua.className} ${classes.cta}`}
+          disabled={isWip}
         >
-          {isWip ? "Coming Soon" : "Explore"}
+          {isWip ? "Coming Soon" : "Let’s go!"}
         </Button>
       </Card>
     );
@@ -62,7 +78,7 @@ export function ArticlesCardsGrid({ data }: ArticlesCardsGridProps) {
 
   return (
     <Container py="xl">
-      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={{ base: 0, sm: "md" }}>
+      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={{ base: "md", sm: "lg" }}>
         {cards}
       </SimpleGrid>
     </Container>

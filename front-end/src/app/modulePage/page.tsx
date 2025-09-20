@@ -1,10 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Container, Text } from "@mantine/core";
-import classes from "../css/HeroTitle.module.css";
+import Link from "next/link";
+import { Container, Title, Button, Group } from "@mantine/core";
+import { ArrowLeft } from "lucide-react";
+import { Jua } from "next/font/google";
 import { ArticlesCardsGrid } from "../components/module-challenege-cards/cards";
 import { useChild } from "../context/ChildContext";
+import BackNavButton from "../components/lessonButtons/backNavButton";
+import classes from "../css/ModuleMainStyle.module.css"
+
+const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
 type Module = {
   title: string;
@@ -14,7 +20,7 @@ type Module = {
   status: string;
 };
 
-export default function modules() {
+export default function ModulesPage() {
   const [modules, setModules] = useState<Module[]>([]);
   const { childId } = useChild();
 
@@ -27,41 +33,42 @@ export default function modules() {
         body: JSON.stringify({ child_id: childId }),
       }
     );
-
     const data = await response.json();
-    setModules(data); // schedule state update
-    console.log("Fetched modules:", data); // log the actual fetched data
+    setModules(data);
   };
 
   useEffect(() => {
     if (childId !== null) {
-      // only call if childId is a number
       fetchModules(childId);
     }
   }, [childId]);
 
   return (
-    <div style={{ display: "flex", flex: 1 }}>
-      <main style={{ flex: 1 }}>
-        <Container size={1400} className={classes.inner}>
-          <h1 className={classes.title}>
-            <Text
-              component="span"
-              variant="gradient"
-              gradient={{ from: "orange", to: "red" }}
-              inherit
-            >
-              Modules
-            </Text>{" "}
-            <Text className={classes.description} c="dimmed">
-              Choose from a variety of modules and engage with interactive
-              lessons featuring images, text, and password-based activities.
-            </Text>
-          </h1>
+    <main
+      className={classes.mainModule}
+    >
+      <Container size={1400} py="xs">
+        <Group justify="space-between" align="center" mb="lg">
+          <BackNavButton color="roboTurquoise.4" label="Dashboard"/>
+        </Group>
 
-          <ArticlesCardsGrid data={modules} />
-        </Container>
-      </main>
-    </div>
+        <Title
+          order={1}
+          className={jua.className}
+          style={{
+            fontSize: "2.4rem",
+            fontWeight: 400,
+            color: "var(--mantine-color-roboBlue-6, #1c7ed6)",
+            flexGrow: 1,
+            textAlign: "center",
+            marginRight: "3rem",
+          }}
+        >
+          Modules
+        </Title>
+
+        <ArticlesCardsGrid data={modules} />
+      </Container>
+    </main>
   );
 }
