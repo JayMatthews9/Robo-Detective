@@ -24,7 +24,9 @@ import { PieChart } from "@mantine/charts";
 import { ChildInternetUsageBarChart } from "../components/Charts/ChildInternetUsageBarChart";
 import { ChildMobileUsageLineChart } from "../components/Charts/ChildMobileUsageLineChart";
 import { IconRestore } from "@tabler/icons-react";
-import { ChildMobileAccessRatesByCategoryStackChart } from "../components/Charts/ChildMobileAccessRatesByCategory";
+import { ChildMobileAccessRatesByCategoryStackChart,
+  MobileAccessData
+ } from "../components/Charts/ChildMobileAccessRatesByCategory";
 //no longer using user details
 //import { useChild } from "../context/ChildContext";
 
@@ -351,9 +353,8 @@ export default function Analytics() {
   // Children’s Mobile Access Rates by Category
   const [radioValue, setRadioValue] = useState<string | null>(null);
 
-  const [mobileAccessData, setMobileAccessData] = useState<
-    ChildrenMobileAccessEntry[]
-  >([]);
+  const [mobileAccessData, setMobileAccessData] =
+    useState<MobileAccessData | null>(null);
 
   useEffect(() => {
     async function fetchMobileAccessData() {
@@ -362,8 +363,8 @@ export default function Analytics() {
           `${API_URL}/analytics/children_mobile_access_rates_by_category`
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rawData = await res.json();
-        setMobileAccessData(rawData);
+        const data: MobileAccessData = await res.json();
+        setMobileAccessData(data);
       } catch (error) {
         console.error("Failed to fetch mobile access data:", error);
       }
@@ -598,12 +599,14 @@ export default function Analytics() {
                 </Flex>
               </div>
 
-              <ChildMobileAccessRatesByCategoryStackChart
-                data={mobileAccessData}
-                categoryType={radioValue}
-              />
-            </Card>
-          </Container>
+                <ChildMobileAccessRatesByCategoryStackChart
+                  data={mobileAccessData}
+                  categoryType={
+                    radioValue as "all" | "state/territory" | "age" | "gender"
+                  }
+                />
+              </Card>
+            </Container>
 
           {/* Children’s Mobile Usage Rates by Category MultiLine Chart */}
           <Container size={1400} className={classes.inner}>

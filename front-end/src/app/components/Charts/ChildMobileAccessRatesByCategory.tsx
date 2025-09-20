@@ -12,7 +12,7 @@ interface Entry {
   Gender?: string;
 }
 
-type MobileAccessData = {
+export type MobileAccessData = {
   [year: string]: Entry[];
 };
 
@@ -90,9 +90,22 @@ export function ChildMobileAccessRatesByCategoryStackChart({
       dataKey="year"
       type="stacked"
       series={series}
-      yAxis={{ label: { value: "Access Percentage (%)", angle: -90, position: "insideLeft" } }}
-      xAxis={{ label: { value: "Year", position: "insideBottomRight", offset: -10 } }}
-      tooltip={{ formatter: (value: number | string, name: string) => [`${value}%`, name] }}
+      // yAxis={{
+      //   label: {
+      //     value: "Access Percentage (%)",
+      //     angle: -90,
+      //     position: "insideLeft",
+      //   },
+      // }}
+      // xAxis={{
+      //   label: { value: "Year", position: "insideBottomRight", offset: -10 },
+      // }}
+      // tooltip={{
+      //   formatter: (value: number | string, name: string) => [
+      //     `${value}%`,
+      //     name,
+      //   ],
+      // }}
     />
   );
 }
