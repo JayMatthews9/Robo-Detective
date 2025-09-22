@@ -128,10 +128,10 @@ export default function DashBoard() {
                     <h1 className={jua.className}>Leaderboard</h1>
                     <LeaderBoard />
                   </Grid.Col>
-                  <Grid.Col>
+                  {/* <Grid.Col>
                     <h1 className={jua.className}>Stats (WIP)</h1>
                     <StatsCarousel />
-                  </Grid.Col>
+                  </Grid.Col> */}
                 </Grid>
               </SimpleGrid>
             </Group>
