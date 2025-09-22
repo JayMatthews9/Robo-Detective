@@ -1,36 +1,45 @@
 .card {
   position: relative;
-  cursor: pointer;
   overflow: hidden;
-  transition:
-    transform 150ms ease,
-    box-shadow 100ms ease;
-  padding: var(--mantine-spacing-xl);
-  padding-left: calc(var(--mantine-spacing-xl) * 1.5);
-
-  &:hover {
-    box-shadow: var(--mantine-shadow-sm);
-    transform: scale(1.01);
-  }
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 6px;
-    background-image: var(--sidebar-gradient);
-  }
+  border-radius: 20px;
+  background:
+    linear-gradient(90deg, var(--mantine-color-roboTurquoise-3), var(--mantine-color-roboBlue-4));
+  transition: transform 140ms ease, box-shadow 140ms ease;
+  border-color: var(--mantine-color-roboTurquoise-5);
 }
 
-.link {
-  text-decoration: none;
-  color: inherit;
-  transition: color 0.2s ease;
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 10px 24px rgba(0,0,0,0.12),
+    inset 0 0 0 2px rgba(84, 189, 255, 0.25);
 }
 
-.link:hover {
-  text-decoration: none;
-  color: var(--hover-link-color, var(--mantine-color-gray-7));
+.title {
+  font-size: clamp(1.125rem, 1.2rem + 0.4vw, 1.5rem);
+  letter-spacing: 0.2px;
+  line-height: 1.1;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+}
+
+.desc {
+  font-size: 0.95rem;
+}
+
+.cta {
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  transform: translateY(0);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+}
+
+.cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+}
+
+.cta:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 0 rgba(0,0,0,0.2);
 }

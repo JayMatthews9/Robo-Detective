@@ -2,21 +2,13 @@
   position: relative;
   box-sizing: border-box;
   background-color: light-dark(var(--mantine-color-white), var(--mantine-color-dark));
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: clamp(16px, 4vw, 58px);
-  padding-right: clamp(16px, 4vw, 58px);
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 58px);
+  width: 100%;
 }
 
 .inner {
   position: relative;
-  padding-top: 48px;
-  padding-bottom: 30px;
-
-  @media (max-width: $mantine-breakpoint-sm) {
-    padding-bottom: 80px;
-    padding-top: 80px;
-  }
 }
 
 .comboboxButton {
@@ -37,46 +29,49 @@
 
 
 .title {
-  font-family: Outfit, var(--mantine-font-family);
-  font-size: 30px;
-  font-weight: 500;
-  line-height: 1.1;
+  color: var(--mantine-color-roboTurquoise-6);
   text-align: center;
-  padding-inline: 100px;
-  color: light-dark(var(--mantine-color-black), var(--mantine-color-white));
-
-  @media (max-width: $mantine-breakpoint-sm) {
-    font-size: 42px;
-    line-height: 1.2;
-  }
+  font-size: clamp(1.75rem, 3.5vw, 3rem);
 }
 
 .description {
   margin-top: var(--mantine-spacing-xl);
   font-size: 16px;
-
-  @media (max-width: $mantine-breakpoint-sm) {
-    font-size: 18px;
-  }
 }
 
 .controls {
   margin-top: calc(var(--mantine-spacing-xl) * 2);
-
-  @media (max-width: $mantine-breakpoint-sm) {
-    margin-top: var(--mantine-spacing-xl);
-  }
 }
 
 .control {
   height: 54px;
   padding-left: 38px;
   padding-right: 38px;
+}
 
-  @media (max-width: $mantine-breakpoint-sm) {
-    height: 54px;
-    padding-left: 18px;
-    padding-right: 18px;
-    flex: 1;
-  }
+.subtitle {
+  margin: 1rem;
+  font-size: large;
+  color: lightslategrey;
+  text-align: center;
+  border-style:solid;
+  border-color: var(--mantine-color-roboBlue-1);
+  box-shadow: 0px 3px 3px var(--mantine-color-roboBlue-2);
+}
+
+.paragraph {
+  max-width: 120ch;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 5vw, 3rem);
+  font-size: large;
+}
+
+.dashboardButton {
+  text-align: center;
+  margin: 16px;
+}
+
+.divider {
+  size: 4px;
+  color: var(--mantine-color-roboTurquoise-5);
 }

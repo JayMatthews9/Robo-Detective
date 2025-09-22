@@ -3,7 +3,7 @@ import classes from './css/HeroTitle.module.css';
 import { FooterCentered } from './components/footer';
 import { HeaderMegaMenu } from './components/navbar';
 import Hero from './components/mainHero'; 
-import ForParents from './components/forParents';
+import HomeParents from './components/HomeParents';
 
 export default function Home() {
   return (
@@ -16,7 +16,7 @@ export default function Home() {
         </div>
         
         <div>
-          <ForParents />
+          <HomeParents />
         </div>
       </main>
 

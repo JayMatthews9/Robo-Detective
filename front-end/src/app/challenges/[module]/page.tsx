@@ -1,10 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Container, Text } from "@mantine/core";
+import { Container, Group, Text, Title } from "@mantine/core";
 import classes from "../../css/HeroTitle.module.css";
+import mainStyle from "../../css/ModuleMainStyle.module.css"
 import { ArticlesCardsGrid } from "../../components/module-challenege-cards/cards";
 import { useParams } from "next/navigation";
+import { Jua } from "next/font/google";
+import BackNavButton from "@/app/components/lessonButtons/backNavButton";
+
+const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
 type ChallengeItem = {
   title: string;
@@ -76,22 +81,26 @@ export default function ChallengePage() {
 
   return (
     <div style={{ display: "flex", flex: 1 }}>
-      <main style={{ flex: 1 }}>
+      <main className={mainStyle.mainModule}>
         <Container size={1400} className={classes.inner}>
-          <h1 className={classes.title}>
-            <Text
-              component="span"
-              variant="gradient"
-              gradient={{ from: "orange", to: "red" }}
-              inherit
+           <Group justify="space-between" align="center" mb="lg">
+              <BackNavButton color="roboTurquoise.4"/>
+            </Group>
+    
+            <Title
+              order={1}
+              className={jua.className}
+              style={{
+                fontSize: "2.75rem",
+                fontWeight: 400,
+                color: "var(--mantine-color-roboBlue-6, #1c7ed6)",
+                flexGrow: 1,
+                textAlign: "center",
+                marginRight: "3rem",
+              }}
             >
               Challenges
-            </Text>{" "}
-            <Text className={classes.description} c="dimmed">
-              Dive into fun {module} challenges that teach you how to tell real
-              from AI and sharpen your skills!
-            </Text>
-          </h1>
+            </Title>
           <ArticlesCardsGrid data={data} />
         </Container>
       </main>
