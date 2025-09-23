@@ -5,6 +5,22 @@ Children learn to identify AI-generated text through interactive lessons, quizze
 
 ---
 
+## Dev Environment Set Up
+1. install docker engine
+2. ensure docker engine process is running
+3. create .env file in main directory with
+   - POSTGRES_USER=<yourUsername>
+   - POSTGRES_PASSWORD=<yourPassword>
+   - POSTGRES_DB=<yourDbName>
+   - PGADMIN_USER=<adminEmai>
+   - PGADMIN_PASSWORD=<yourPgAdminPassword> (please make different to postgres password
+4. create .local.env file in front-end directory with
+   - NEXT_PUBLIC_API_BASE_URL=<localhost port for api>
+6. run the appropriate script to set up dev environment
+   - if on windows run windowsdev.ps1 in the main directory
+   - if on any unix system (linux or mac) run unixdev.sh
+7. 3 terminals should appear, the one labeled front end will have an ip address to the locally hosted web app
+
 ## Features
 
 ### 👨‍👩‍👧 For Parents
