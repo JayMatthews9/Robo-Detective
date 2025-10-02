@@ -1,0 +1,78 @@
+.section {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(156, 237, 227, 0.1));
+  margin: 2rem;
+  padding: clamp(32px, 6vw, 72px) 0;
+}
+
+.headerWrap {
+  text-align: center;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 24px);
+  max-width: 900px;
+}
+
+.title {
+  font-size: clamp(28px, 4.8vw, 44px);
+  color: #31cebf;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  color: rgba(11,26,43,0.8);
+  font-size: clamp(14px, 2.2vw, 18px);
+}
+
+.carousel {
+  margin-top: clamp(16px, 3vw, 28px);
+}
+
+.card {
+  background: linear-gradient(180deg, #ffffff 0%, rgba(255,255,255,0.95) 100%);
+  border: 1px solid rgba(84,189,255,0.25);
+  backdrop-filter: saturate(120%);
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(16px, 3.2vw, 24px);
+  text-align: center;
+  height: 100%;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card:hover {
+  transform: scale(1.01);
+  box-shadow: 0 4px 4px rgba(41, 185, 167, 0.35);
+}
+
+.iconWrap {
+  background: #ffffff;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(84,189,255,0.25);
+}
+
+.cardTitle {
+  font-size: clamp(18px, 2.6vw, 22px);
+  color: black;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.cardDesc {
+  color: rgba(11,26,43,0.8);
+  text-align: center;
+  font-size: clamp(14px, 2.1vw, 16px);
+  max-width: 52ch;
+}
+
+.cta {
+  color: #ffffff;
+  background: var(--mantine-color-roboTurquoise-4);
+}

@@ -1,0 +1,6 @@
+.mainModule {
+    flex: 1;
+    min-height: 100vh;
+    background: linear-gradient(45deg, white 0%, var(--mantine-color-roboTurquoise-2) 100%);
+    padding-top: 1rem;
+}

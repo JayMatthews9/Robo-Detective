@@ -1,16 +1,28 @@
 import React from "react";
-import { Card, Text, Badge, Button, Group, Center } from "@mantine/core";
+import Link from "next/link";
+import { Card, Text, Badge, Button, Group, Box, Center, Stack } from "@mantine/core";
 import type { TablerIcon } from "@tabler/icons-react";
+import { Jua } from "next/font/google";
 import classes from "../css/CardGradient.module.css";
+
+const jua = Jua({ subsets: ["latin"], weight: "400" });
 
 interface ModuleCardProps {
   title: string;
   description: string;
-  badge: string;
-  link: string;
+  badge: string;    // e.g., "Easy" | "Medium" | "Hard"
+  link: string;     // internal path like /challenges/m-abc
   Icon?: TablerIcon;
   iconColor?: string;
 }
+
+const badgeColor = (level: string) => {
+  const key = level.toLowerCase();
+  if (key.startsWith("easy")) return { color: "lightgreen", variant: "light" as const };
+  if (key.startsWith("medium")) return { color: "yellow", variant: "light" as const };
+  if (key.startsWith("hard")) return { color: "grape", variant: "light" as const };
+  return { color: "pink", variant: "light" as const };
+};
 
 const ModuleCard: React.FC<ModuleCardProps> = ({
   title,
@@ -20,40 +32,58 @@ const ModuleCard: React.FC<ModuleCardProps> = ({
   Icon,
   iconColor,
 }) => {
+  const { color, variant } = badgeColor(badge);
+
   return (
     <Card
-      shadow="sm"
-      padding="sm"
+      padding="md"
       radius="xl"
-      style={{ maxWidth: 750 }}
       className={classes.card}
+      withBorder
+      shadow="sm"
+      aria-label={`${title} challenge card`}
     >
-      <Group align="center" mt="xs" mb="xs" gap="md">
-        <Group gap="sm" align="center">
-          {Icon && <Icon size={32} stroke={1.5} color={iconColor} />}
-          <Text fw={500} size="sm">
+
+      <Group justify="space-between" align="start" mb="xs">
+        <Group align="center" gap="sm">
+          {Icon && (
+            <Center className={classes.iconBubble} aria-hidden>
+              <Icon size={28} stroke={1.6} color={iconColor} />
+            </Center>
+          )}
+          <Text
+            className={`${jua.className} ${classes.title}`}
+            component="h3"
+            role="heading"
+            aria-level={3}
+          >
             {title}
           </Text>
         </Group>
-        <Badge color="pink" size="sm">
+
+        <Badge color={color} variant={variant} size="sm" radius="lg" className={classes.pulse}>
           {badge}
         </Badge>
       </Group>
 
-      <Text size="xs" c="dimmed" lineClamp={2}>
-        {description}
-      </Text>
+      <Stack gap={6}>
+        <Text size="sm" c="dimmed" className={classes.desc} lineClamp={3}>
+          {description}
+        </Text>
 
-      <Button
-        color="blue"
-        mt="sm"
-        radius="xl"
-        component="a"
-        href={link}
-        target="_blank"
-      >
-        Explore
-      </Button>
+        <Box>
+          <Button
+            component={Link}
+            href={link}
+            radius="xl"
+            size="md"
+            className={`${jua.className} ${classes.cta}`}
+            color="roboBlue.4"
+          >
+            Let’s go!
+          </Button>
+        </Box>
+      </Stack>
     </Card>
   );
 };

@@ -53,14 +53,6 @@ export function HeaderMegaMenu() {
             </a>
           </Group>
 
-          {/* ------- Login menu aligned right ------- */}
-          {/* <Group visibleFrom="sm">
-            <ActionToggle></ActionToggle>
-            <Button component="a" href="/authenticationForm" variant="default">Log in</Button>
-            <Button component="a" href="/signUpForm">Sign up</Button>
-            
-          </Group> */}
-
           <Burger
             opened={opened}
             onClick={toggle}
