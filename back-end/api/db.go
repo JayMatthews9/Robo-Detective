@@ -5,20 +5,15 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"sort"
-	"strconv"
-	"strings"
 
 	"github.com/joho/godotenv"
-	"golang.org/x/text/cases"
-	"golang.org/x/text/language"
 
 	_ "github.com/lib/pq"
 )
 
-const queryFailed = "query failed: %w"
+/*const queryFailed = "query failed: %w"
 const rowScanFail = "row scan failed: %w"
-const rowIterFail = "rows iteration error: %w"
+const rowIterFail = "rows iteration error: %w"*/
 
 func connectToDB() *sql.DB {
 	fmt.Println("Initiating connection with Postgres Db")
@@ -51,9 +46,9 @@ func connectToDB() *sql.DB {
 	return db
 }
 
-func FetchCombinedStats(db *sql.DB, startYear, endYear int) ([]YearlyInternetStats, error) {
+/*func FetchCombinedStats(db *sql.DB, startYear, endYear int) ([]YearlyInternetStats, error) {
 	query := `
-        SELECT 
+        SELECT
             ia."Year",
             s."State_Name",
             ia."With_Internet",
@@ -122,9 +117,9 @@ func FetchCombinedStats(db *sql.DB, startYear, endYear int) ([]YearlyInternetSta
 	})
 
 	return finalStats, nil
-}
+}*/
 
-func getColorForStatus(status string) string {
+/*func getColorForStatus(status string) string {
 	switch status {
 	case "Yes":
 		return "green.7" // bright green, positive
@@ -135,9 +130,9 @@ func getColorForStatus(status string) string {
 	default:
 		return "blue.7" // fallback blue
 	}
-}
+}*/
 
-func FetchChildrenInternetUsageData(db *sql.DB) (map[string][]ChildrenScreenTimeEntry, error) {
+/*func FetchChildrenInternetUsageData(db *sql.DB) (map[string][]ChildrenScreenTimeEntry, error) {
 	query := `SELECT * FROM "Children_InternetUseHours"`
 
 	rows, err := db.Query(query)
@@ -172,11 +167,11 @@ func FetchChildrenInternetUsageData(db *sql.DB) (map[string][]ChildrenScreenTime
 	}
 
 	return results, nil
-}
+}*/
 
-func FetchChildrenMobileAccessByCategory(db *sql.DB) (map[int][]ChildrenMobileAccessEntry, error) {
+/*func FetchChildrenMobileAccessByCategory(db *sql.DB) (map[int][]ChildrenMobileAccessEntry, error) {
 	query := `
-        SELECT 
+        SELECT
             ia."Year",
             s."State_id",
             s."State_Name",
@@ -220,9 +215,9 @@ func FetchChildrenMobileAccessByCategory(db *sql.DB) (map[int][]ChildrenMobileAc
 	}
 
 	return groupedResults, nil
-}
+}*/
 
-func FetchChildrenMobileUsageByCategory(db *sql.DB) ([]ChildrenMobileUsageEntry, error) {
+/*func FetchChildrenMobileUsageByCategory(db *sql.DB) ([]ChildrenMobileUsageEntry, error) {
 	query := `
 		SELECT
 			c."Category_Type",
@@ -264,9 +259,9 @@ func FetchChildrenMobileUsageByCategory(db *sql.DB) ([]ChildrenMobileUsageEntry,
 	}
 
 	return results, nil
-}
+}*/
 
-func FetchOnlineSafetyStats(db *sql.DB) (*OnlineSafetyStats, error) {
+/*func FetchOnlineSafetyStats(db *sql.DB) (*OnlineSafetyStats, error) {
 	// Query Cyberbullying data
 	cyberbullyingQuery := `
         SELECT s."State_Name", c."Cyberbullying", c."Percentage"
@@ -335,29 +330,29 @@ func FetchOnlineSafetyStats(db *sql.DB) (*OnlineSafetyStats, error) {
 		CyberBullying:         cyberResults,
 		InappropriateMaterial: inappropriateResults,
 	}, nil
-}
+}*/
 
-func FetchChallengeQuestions(db *sql.DB, challengeID int, module string) ([]GameQuestion, error) {
+/*func FetchChallengeQuestions(db *sql.DB, challengeID int, module string) ([]GameQuestion, error) {
 	query := `
-    SELECT
-    cq.display_order AS question_order,
-    COALESCE(ti.text_content, pi.password_text, ii.content_url) AS content,
-    c.points_max,
-    COALESCE(
-        ti.label_real_ai::text,     -- text items
-        pi.strength_label::text,    -- password items
-        CASE WHEN ii.is_ai THEN 'ai' ELSE 'real' END  -- image items
-    ) AS answer,
-    cq.challenge_id
-FROM challenge_question cq
-JOIN challenge c ON cq.challenge_id = c.challenge_id
-JOIN module m ON c.module_id = m.module_id
-LEFT JOIN text_item ti ON cq.text_item_id = ti.text_item_id
-LEFT JOIN password_item pi ON cq.password_item_id = pi.password_item_id
-LEFT JOIN image_item ii ON cq.image_item_id = ii.image_item_id
-WHERE m.code = $1
-  AND c.display_order = $2
-ORDER BY cq.display_order;
+		SELECT
+		cq.display_order AS question_order,
+		COALESCE(ti.text_content, pi.password_text, ii.content_url) AS content,
+		c.points_max,
+		COALESCE(
+			ti.label_real_ai::text,     -- text items
+			pi.strength_label::text,    -- password items
+			CASE WHEN ii.is_ai THEN 'ai' ELSE 'real' END  -- image items
+		) AS answer,
+		cq.challenge_id
+		FROM challenge_question cq
+		JOIN challenge c ON cq.challenge_id = c.challenge_id
+		JOIN module m ON c.module_id = m.module_id
+		LEFT JOIN text_item ti ON cq.text_item_id = ti.text_item_id
+		LEFT JOIN password_item pi ON cq.password_item_id = pi.password_item_id
+		LEFT JOIN image_item ii ON cq.image_item_id = ii.image_item_id
+		WHERE m.code = $1
+		AND c.display_order = $2
+		ORDER BY cq.display_order;
     `
 
 	rows, err := db.Query(query, module, challengeID)
@@ -381,9 +376,9 @@ ORDER BY cq.display_order;
 	}
 
 	return questions, nil
-}
+}*/
 
-func GetTotalPoints(db *sql.DB, childID int, challengeID int) (int, error) {
+/*func GetTotalPoints(db *sql.DB, childID int, challengeID int) (int, error) {
 	var total int
 	query := `
 		SELECT COALESCE(SUM(points_awarded), 0)
@@ -392,9 +387,9 @@ func GetTotalPoints(db *sql.DB, childID int, challengeID int) (int, error) {
 	`
 	err := db.QueryRow(query, childID, challengeID).Scan(&total)
 	return total, err
-}
+}*/
 
-func SaveQuestionResponse(db *sql.DB, childID int, challengeID int, cqID int, selectedLabel string, isCorrect bool, points int) error {
+/*func SaveQuestionResponse(db *sql.DB, childID int, challengeID int, cqID int, selectedLabel string, isCorrect bool, points int) error {
 	// Step 1: Check if there's already a correct response for this child and question
 	var existingCorrect bool
 	queryCheck := `
@@ -423,9 +418,9 @@ func SaveQuestionResponse(db *sql.DB, childID int, challengeID int, cqID int, se
     `
 	_, err = db.Exec(queryInsert, childID, challengeID, cqID, selectedLabel, isCorrect, points)
 	return err
-}
+}*/
 
-func UpdateProgress(db *sql.DB, childID int, moduleCode string, challengeID int, questionIndex int, isComplete bool) error {
+/*func UpdateProgress(db *sql.DB, childID int, moduleCode string, challengeID int, questionIndex int, isComplete bool) error {
 	// Step 1: Look up numeric module_id from code
 	var moduleID int64
 	err := db.QueryRow("SELECT module_id FROM module WHERE code=$1", moduleCode).Scan(&moduleID)
@@ -470,20 +465,20 @@ func UpdateProgress(db *sql.DB, childID int, moduleCode string, challengeID int,
     `
 	_, err = db.Exec(queryUpdate, questionIndex, status, challengeID, childID, moduleID)
 	return err
-}
+}*/
 
-func FetchModules(db *sql.DB, childID int64) ([]Module, error) {
+/*func FetchModules(db *sql.DB, childID int64) ([]Module, error) {
 	rows, err := db.Query(`
-        SELECT 
+        SELECT
             m.code,
             m.name,
             m.description,
-            CASE 
+            CASE
                 WHEN mu.child_id IS NOT NULL OR m.is_default_unlocked THEN 'unlocked'
                 ELSE 'locked'
             END AS status
         FROM module m
-        LEFT JOIN module_unlock mu 
+        LEFT JOIN module_unlock mu
                ON m.module_id = mu.module_id AND mu.child_id = $1
         ORDER BY m.display_order`, childID)
 	if err != nil {
@@ -526,10 +521,10 @@ func FetchModules(db *sql.DB, childID int64) ([]Module, error) {
 	}
 
 	return modules, nil
-}
+}*/
 
 // FetchChallenges fetches all challenges for a given module code
-func FetchChallenges(db *sql.DB, moduleCode string) ([]ChallengeResponse, error) {
+/*func FetchChallenges(db *sql.DB, moduleCode string) ([]ChallengeResponse, error) {
 	// 1. Get module_id for the given code
 	var moduleID int64
 	err := db.QueryRow(`SELECT module_id FROM module WHERE code = $1`, moduleCode).Scan(&moduleID)
@@ -541,10 +536,10 @@ func FetchChallenges(db *sql.DB, moduleCode string) ([]ChallengeResponse, error)
 
 	// 2. Get all challenges for that module, ordered by display_order
 	rows, err := db.Query(`
-        SELECT 
-            challenge_id, 
-            display_order, 
-            challenge_type, 
+        SELECT
+            challenge_id,
+            display_order,
+            challenge_type,
             difficulty
         FROM challenge
         WHERE module_id = $1
@@ -628,10 +623,10 @@ func FetchChallenges(db *sql.DB, moduleCode string) ([]ChallengeResponse, error)
 	}
 
 	return challenges, nil
-}
+}*/
 
 // FetchLatestChallenges queries the DB and returns a slice of challenges
-func FetchLatestChallenges(db *sql.DB) ([]LatestChallenge, error) {
+/*func FetchLatestChallenges(db *sql.DB) ([]LatestChallenge, error) {
 	rows, err := db.Query(`
         SELECT c.challenge_id, m.code as module_code, c.challenge_type, c.difficulty, c.display_order
         FROM challenge c
@@ -657,9 +652,9 @@ func FetchLatestChallenges(db *sql.DB) ([]LatestChallenge, error) {
 	}
 
 	return challenges, nil
-}
+}*/
 
-func FetchLeaderboard(db *sql.DB, currentChildID int64) ([]LeaderboardEntry, error) {
+/*func FetchLeaderboard(db *sql.DB, currentChildID int64) ([]LeaderboardEntry, error) {
 	// 1. Get leaderboard with correct answers % and ranks
 	query := `
 	WITH session_scores AS (
@@ -687,7 +682,7 @@ func FetchLeaderboard(db *sql.DB, currentChildID int64) ([]LeaderboardEntry, err
 		rank,
 		correct_answers,
 		total_questions,
-		CASE 
+		CASE
 			WHEN total_questions > 0 THEN (correct_answers::float / total_questions) * 100
 			ELSE 0
 		END AS accuracy
@@ -725,4 +720,4 @@ func FetchLeaderboard(db *sql.DB, currentChildID int64) ([]LeaderboardEntry, err
 	}
 
 	return leaderboard, nil
-}
+}*/
