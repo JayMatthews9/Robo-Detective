@@ -15,11 +15,12 @@ import (
 const rowScanFail = "row scan failed: %w"
 const rowIterFail = "rows iteration error: %w"*/
 
-func connectToDB() *sql.DB {
+func connectToDB() (*sql.DB, error) {
 	fmt.Println("Initiating connection with Postgres Db")
 	err := godotenv.Load("../../.env")
 	if err != nil {
 		log.Fatalf("Error loading .env file: %v", err)
+		return nil, err
 	}
 
 	user := os.Getenv("POSTGRES_USER")
@@ -35,15 +36,17 @@ func connectToDB() *sql.DB {
 	db, err := sql.Open("postgres", connStr)
 	if err != nil {
 		log.Fatal("Error opening database: ", err)
+		return nil, err
 	}
 
 	err = db.Ping()
 	if err != nil {
 		log.Fatal("Error connecting to database: ", err)
+		return nil, err
 	}
 
 	fmt.Println("Successfully connected!")
-	return db
+	return db, nil
 }
 
 /*func FetchCombinedStats(db *sql.DB, startYear, endYear int) ([]YearlyInternetStats, error) {
