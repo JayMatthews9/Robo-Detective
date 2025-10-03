@@ -1,17 +1,16 @@
-// src/app/challenge/[module]/[difficulty]/page.tsx
-
 "use client";
 
 import { Container, Group, Text, Title } from "@mantine/core";
 import classes from "../../../css/HeroTitle.module.css";
-import mainStyle from "../../../css/ModuleMainStyle.module.css"
+import mainStyle from "../../../css/ModuleMainStyle.module.css";
 import { useParams } from "next/navigation";
 import { TextGamePanel } from "@/app/components/TextGame";
 import { Jua } from "next/font/google";
 import BackNavButton from "@/app/components/lessonButtons/backNavButton";
+import { PasswordGamePanel } from "@/app/components/PasswordGame";
+import { IconHome, IconInfoSquare } from "@tabler/icons-react";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
-
 
 export default function ChallengeDifficultyPage() {
   const params = useParams();
@@ -27,7 +26,7 @@ export default function ChallengeDifficultyPage() {
     : difficultyParam;
 
   // Validate
-  const allowedModules = ["M-TEXT", "M-IMAGES", "M-PASSWORD"];
+  const allowedModules = ["M-TEXT", "M-IMAGES", "M-PASS"];
   const allowedDifficulties = ["easy", "medium", "hard"];
 
   const safeModule: string = allowedModules.includes(module ?? "")
@@ -37,12 +36,19 @@ export default function ChallengeDifficultyPage() {
     ? difficulty!
     : "easy";
 
-  // Remove "M-" and capitalize properly
-  const formattedModule = safeModule.replace(/^M-/, "").replace(/_/g, " ");
-  const displayModule = formattedModule
-    .split(" ")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(" ");
+  // Format module name for display
+  const displayModule = (() => {
+    switch (safeModule) {
+      case "M-PASS":
+        return "Password Strength";
+      case "M-TEXT":
+        return "Text";
+      case "M-IMAGES":
+        return "Images";
+      default:
+        return "Module";
+    }
+  })();
 
   const displayDifficulty =
     safeDifficulty.charAt(0).toUpperCase() + safeDifficulty.slice(1);
@@ -51,29 +57,63 @@ export default function ChallengeDifficultyPage() {
     <div style={{ display: "flex", flex: 1 }}>
       <main className={mainStyle.mainModule}>
         <Container size={1400} className={classes.inner}>
-          <Group justify="space-between" align="center" mb="sm">
-            <BackNavButton color="roboTurquoise.4"/>
+          <Group
+            justify="flex-start"
+            align="center"
+            m={10}
+            mx={50}
+            p="md"
+            mb="lg"
+          >
+            <BackNavButton
+              navigateTo="/modulePage"
+              label="Module"
+              color="blue"
+              leftIcon={<IconHome size={24} stroke={2} />}
+              size="xl"
+            />
+            <BackNavButton
+              label="Challenges"
+              leftIcon={<IconInfoSquare size={24} stroke={2} />}
+              size="xl"
+            />
           </Group>
-            <Title
-              order={1}
-              className={jua.className}
-              style={{
-                fontSize: "2.75rem",
-                fontWeight: 400,
-                color: "var(--mantine-color-roboBlue-6, #1c7ed6)",
-                flexGrow: 1,
-                textAlign: "center",
-                marginRight: "3rem",
-              }}
-            >
-              {displayModule} - {displayDifficulty}
-            </Title>
-            <Text className={classes.description} c="dimmed" style={{textAlign: "center"}}>
-              You're working on the {displayDifficulty} challenges for the{" "}
-              {displayModule} module.
-            </Text>
 
-          <TextGamePanel module={safeModule} difficulty={safeDifficulty} />
+          <Title
+            order={1}
+            className={jua.className}
+            style={{
+              fontSize: "2.75rem",
+              fontWeight: 400,
+              color: "var(--mantine-color-roboBlue-6, #1c7ed6)",
+              flexGrow: 1,
+              textAlign: "center",
+              marginRight: "3rem",
+            }}
+          >
+            {displayModule} - {displayDifficulty}
+          </Title>
+
+          <Text
+            className={classes.description}
+            c="dimmed"
+            style={{ textAlign: "center" }}
+          >
+            You're working on the {displayDifficulty} challenges for the{" "}
+            {displayModule} module.
+          </Text>
+
+          {/* Conditionally render game panels */}
+          {(safeModule === "M-TEXT" || safeModule === "M-IMAGES") && (
+            <TextGamePanel module={safeModule} difficulty={safeDifficulty} />
+          )}
+
+          {safeModule === "M-PASS" && (
+            <PasswordGamePanel
+              module={safeModule}
+              difficulty={safeDifficulty}
+            />
+          )}
         </Container>
       </main>
     </div>

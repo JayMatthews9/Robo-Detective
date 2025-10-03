@@ -6,7 +6,16 @@ import type { EmblaCarouselType } from "embla-carousel";
 import "@mantine/core/styles.css";
 import "@mantine/carousel/styles.css";
 
-import { Button, Paper, Text, useMantineTheme, Group } from "@mantine/core";
+import {
+  Button,
+  Paper,
+  Text,
+  useMantineTheme,
+  Group,
+  Stack,
+  Title,
+  Badge,
+} from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { TextGameCard } from "./TextGameCard";
 import classes from "../css/CarouselCard.module.css";
@@ -40,7 +49,7 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
 
   const slides = slidesData.map((item) => (
     <Carousel.Slide key={item.QuestionOrder}>
-      <Paper shadow="sm" p="md" withBorder>
+      <Paper p={mobile ? "sm" : "lg"}>
         <TextGameCard imageOrText={item.TextContent} />
       </Paper>
     </Carousel.Slide>
@@ -159,31 +168,62 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
   }, []);
 
   return (
-    <Paper shadow="md" radius="md" p="xl">
+    <Paper
+      shadow="xl"
+      radius="xl"
+      p={mobile ? "md" : "xl"}
+      style={{
+        background: "linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)",
+        minHeight: "500px",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+      }}
+    >
       {!started ? (
         <Group justify="center">
           <Text>Loading Game...</Text>
         </Group>
       ) : !finished ? (
         <>
-          <Group justify="center" mb="md">
-            <Text size="lg" fw={500}>
-              Current Score: {score}
-            </Text>
+          <Group
+            justify="center"
+            align="center"
+            my={20}
+            px={mobile ? "xs" : "md"}
+          >
+            <Title
+              order={3}
+              c="black"
+              style={{ fontWeight: 700, letterSpacing: 1 }}
+            >
+              Score:{" "}
+              <Badge
+                color="yellow"
+                variant="filled"
+                size="xl"
+                style={{ color: "red" }}
+              >
+                {score}
+              </Badge>
+            </Title>
           </Group>
 
           <Carousel
             getEmblaApi={setEmbla}
-            slideSize="100%"
-            slideGap="md"
-            emblaOptions={{ align: "center", slidesToScroll: 1, loop: false }}
+            slideGap={mobile ? "sm" : "md"}
+            emblaOptions={{
+              align: "center",
+              dragFree: false,
+              slidesToScroll: 1,
+              loop: false,
+            }}
             withControls={false}
-            withIndicators
           >
             {slides}
           </Carousel>
 
-          <Group justify="space-around" className={classes.footer}>
+          <Group justify="space-around" mt={20} className={classes.footer}>
             <Button
               className={classes.button}
               onClick={() => {
@@ -228,21 +268,32 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
           </Group>
         </>
       ) : (
-        // direction="column"
-        <Group align="center">
-          <Text size="xl" fw={700}>
-            Module Complete!
+        <Stack
+          gap="xl"
+          align="center"
+          justify="center"
+          style={{ flexGrow: 1, color: "white" }}
+        >
+          <Title order={2}>🎉 Challenge Complete! 🎉</Title>
+          <Text component="div" ta="center" size="lg" w={600}>
+            Well done! You scored:{" "}
+            <Badge size="lg" color="yellow">
+              {score} points
+            </Badge>
           </Text>
-          <Text>Well done! You scored: {score} points!</Text>
+
           <Button
             className={classes.button}
             onClick={returnToMenu}
-            color="blue"
-            radius="md"
+            size={mobile ? "md" : "lg"}
+            radius="xl"
+            color="dark"
+            variant="filled"
+            style={{ minWidth: 220 }}
           >
-            Return To Game Selection
+            Return To Challenge Selection
           </Button>
-        </Group>
+        </Stack>
       )}
     </Paper>
   );
