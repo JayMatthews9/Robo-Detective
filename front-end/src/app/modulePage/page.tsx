@@ -8,7 +8,9 @@ import { Jua } from "next/font/google";
 import { ArticlesCardsGrid } from "../components/module-challenege-cards/cards";
 import { useChild } from "../context/ChildContext";
 import BackNavButton from "../components/lessonButtons/backNavButton";
-import classes from "../css/ModuleMainStyle.module.css"
+import classes from "../css/ModuleMainStyle.module.css";
+import GuessButton from "../components/lessonButtons/guessButton";
+import NextNavButton from "../components/lessonButtons/nextNavButton";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
@@ -44,12 +46,15 @@ export default function ModulesPage() {
   }, [childId]);
 
   return (
-    <main
-      className={classes.mainModule}
-    >
+    <main className={classes.mainModule}>
       <Container size={1400} py="xs">
         <Group justify="space-between" align="center" mb="lg">
-          <BackNavButton color="roboTurquoise.4" label="Dashboard"/>
+          <BackNavButton
+            label="Dashboard"
+            navigateTo="/dashBoard"
+            color="roboTurquoise.4"
+            size="xl"
+          />
         </Group>
 
         <Title

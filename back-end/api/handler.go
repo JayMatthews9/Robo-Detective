@@ -123,6 +123,19 @@ Errors:
 - 500 if the guest parent does not exist in the database
 - 500 if a unique display name cannot be generated
 - 500 if there is any other database failure
+
+run the following on pgadmin beforehand so that this endpoint works
+
+INSERT INTO parent_user (username, password_hash)
+VALUES ('guest_parent', 'dummy_hash')  -- password is irrelevant here
+ON CONFLICT (username) DO NOTHING;
+
+INSERT INTO child_profile (parent_id, display_name)
+SELECT parent_id, 'TestChild'
+FROM parent_user
+WHERE username = 'guest_parent'
+ON CONFLICT (parent_id, display_name) DO NOTHING;
+
 */
 
 func startSession(db *sql.DB) gin.HandlerFunc {

@@ -3,11 +3,13 @@
 import { useState, useEffect } from "react";
 import { Container, Group, Text, Title } from "@mantine/core";
 import classes from "../../css/HeroTitle.module.css";
-import mainStyle from "../../css/ModuleMainStyle.module.css"
+import mainStyle from "../../css/ModuleMainStyle.module.css";
 import { ArticlesCardsGrid } from "../../components/module-challenege-cards/cards";
 import { useParams } from "next/navigation";
 import { Jua } from "next/font/google";
 import BackNavButton from "@/app/components/lessonButtons/backNavButton";
+import NextNavButton from "@/app/components/lessonButtons/nextNavButton";
+import { IconHome } from "@tabler/icons-react";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
@@ -83,24 +85,43 @@ export default function ChallengePage() {
     <div style={{ display: "flex", flex: 1 }}>
       <main className={mainStyle.mainModule}>
         <Container size={1400} className={classes.inner}>
-           <Group justify="space-between" align="center" mb="lg">
-              <BackNavButton color="roboTurquoise.4"/>
-            </Group>
-    
-            <Title
-              order={1}
-              className={jua.className}
-              style={{
-                fontSize: "2.75rem",
-                fontWeight: 400,
-                color: "var(--mantine-color-roboBlue-6, #1c7ed6)",
-                flexGrow: 1,
-                textAlign: "center",
-                marginRight: "3rem",
-              }}
-            >
-              Challenges
-            </Title>
+          <Group
+            justify="flex-start"
+            align="center"
+            m={10}
+            mx={50}
+            p="md"
+            mb="lg"
+          >
+            <BackNavButton
+              navigateTo="/dashBoard"
+              label="Dashboard"
+              color="blue"
+              leftIcon={<IconHome size={24} stroke={2} />}
+              size="xl"
+            />
+            <BackNavButton
+              label="Modules"
+              navigateTo="/modulePage"
+              color="roboTurquoise.4"
+              size="xl"
+            />
+          </Group>
+
+          <Title
+            order={1}
+            className={jua.className}
+            style={{
+              fontSize: "2.75rem",
+              fontWeight: 400,
+              color: "var(--mantine-color-roboBlue-6, #1c7ed6)",
+              flexGrow: 1,
+              textAlign: "center",
+              marginRight: "3rem",
+            }}
+          >
+            Challenges
+          </Title>
           <ArticlesCardsGrid data={data} />
         </Container>
       </main>
