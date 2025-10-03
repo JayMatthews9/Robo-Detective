@@ -344,7 +344,7 @@ func FetchChallengeQuestions(db *sql.DB, challengeID int , module string) ([]Gam
     COALESCE(
         ti.label_real_ai::text,     -- text items
         pi.strength_label::text,    -- password items
-        CASE WHEN ii.is_ai THEN 'ai' ELSE 'real' END  -- image items
+        ii.label_real_ai::text      -- image items (fixed)
     ) AS answer,
     cq.challenge_id
 FROM challenge_question cq
@@ -356,6 +356,7 @@ LEFT JOIN image_item ii ON cq.image_item_id = ii.image_item_id
 WHERE m.code = $1
   AND c.display_order = $2
 ORDER BY cq.display_order;
+;
     `
 
 	rows, err := db.Query(query, module, challengeID)
@@ -496,7 +497,7 @@ func FetchModules(db *sql.DB, childID int64) ([]Module, error) {
     moduleMeta := map[string]map[string]string{
         "M-PASS": {
             "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNYCa7NFdnN3h1t9otxc2jU9fhUfQP4Iwpug&s",
-            "href":  "/modulePage",
+            "href":  "/challenges/M-PASS",
         },
         "M-TEXT": {
             "image": "https://helios-i.mashable.com/imagery/articles/05ysPoZ4XsaTphnWgwY0g4v/hero-image.fill.size_1248x702.v1729539125.jpg",

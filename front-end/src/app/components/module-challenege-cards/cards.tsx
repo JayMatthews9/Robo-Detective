@@ -2,7 +2,6 @@
 
 import {
   AspectRatio,
-  Badge,
   Button,
   Card,
   Container,
@@ -21,7 +20,6 @@ type Article = {
   image: string;
   desc: string;
   href: string;
-  wip?: boolean; // optional flag for WIP / disabled button
 };
 
 type ArticlesCardsGridProps = {
@@ -29,52 +27,39 @@ type ArticlesCardsGridProps = {
 };
 
 export function ArticlesCardsGrid({ data }: ArticlesCardsGridProps) {
-  const cards = data.map((article) => {
-    const isWip =
-      article.wip || article.title.toLowerCase().includes("password");
+  const cards = data.map((article) => (
+    <Card
+      key={article.title}
+      p="md"
+      radius="xl"
+      className={classes.card}
+      withBorder
+      shadow="sm"
+    >
+      <AspectRatio ratio={1920 / 1080} className={classes.media}>
+        <Image src={article.image} alt={article.title} radius="md" />
+      </AspectRatio>
 
-    return (
-      <Card
-        key={article.title}
-        p="md"
+      <Group justify="space-between" mt="sm" mb={4}>
+        <Text className={`${jua.className} ${classes.title}`} component="h3">
+          {article.title}
+        </Text>
+      </Group>
+
+      <Text className={classes.desc}>{article.desc}</Text>
+
+      <Button
+        component="a"
+        href={article.href}
+        fullWidth
+        mt="md"
         radius="xl"
-        className={classes.card}
-        withBorder
-        shadow="sm"
+        className={`${jua.className} ${classes.cta}`}
       >
-        {/* WIP ribbon */}
-        {isWip && (
-          <Badge className={classes.ribbon} variant="filled" size="sm">
-            WIP
-          </Badge>
-        )}
-
-        <AspectRatio ratio={1920 / 1080} className={classes.media}>
-          <Image src={article.image} alt={article.title} radius="md" />
-        </AspectRatio>
-
-        <Group justify="space-between" mt="sm" mb={4}>
-          <Text className={`${jua.className} ${classes.title}`} component="h3">
-            {isWip ? `WIP: ${article.title}` : article.title}
-          </Text>
-        </Group>
-
-        <Text className={classes.desc}>{article.desc}</Text>
-
-        <Button
-          component="a"
-          href={article.href}
-          fullWidth
-          mt="md"
-          radius="xl"
-          className={`${jua.className} ${classes.cta}`}
-          disabled={isWip}
-        >
-          {isWip ? "Coming Soon" : "Let’s go!"}
-        </Button>
-      </Card>
-    );
-  });
+        Let’s go!
+      </Button>
+    </Card>
+  ));
 
   return (
     <Container py="xl">
