@@ -91,7 +91,6 @@ export default function Analytics() {
                 >
                   For Parents of Children Aged 7-11
                 </Badge>
-
                 <Title
                   className={jua.className}
                   style={{
@@ -105,6 +104,7 @@ export default function Analytics() {
                 >
                   Analytics Dashboard
                 </Title>
+      
 
                 <Text
                   size="xl"
