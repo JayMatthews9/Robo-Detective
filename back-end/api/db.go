@@ -170,18 +170,18 @@ func FetchChildrenInternetUsageData(db *sql.DB) (map[string][]ChildrenScreenTime
 	return results, nil
 }
 
-func FetchChildrenMobileAccessByCategory(db *sql.DB) (map[int][]ChildrenMobileAccessEntry, error) {
+func FetchChildrenMobileAccessByCategory(db *sql.DB) (map[string]map[int][]ChildrenMobileAccessEntry, error) {
     query := `
-        SELECT 
-            ia."Year",
-            s."State_id",
-            s."State_Name",
-            ia."With_Internet",
-            ia."Total_Households",
-            ia."With_Internet_Percentage"
-        FROM "Internet_Access" ia
-        JOIN "State" s ON ia."State_id" = s."State_id"
-        ORDER BY ia."Year", s."State_Name";
+        SELECT
+            c."Category_id",
+            c."Category_Type",
+            c."Category_Value",
+            a."Year",
+            a."Access_Percentage"
+        FROM "Children_Mobile_Access" AS a
+        INNER JOIN "Category" AS c
+            ON c."Category_id" = a."Category_id"
+        ORDER BY a."Year", c."Category_Type", c."Category_Value";
     `
 
     rows, err := db.Query(query)
@@ -190,25 +190,32 @@ func FetchChildrenMobileAccessByCategory(db *sql.DB) (map[int][]ChildrenMobileAc
     }
     defer rows.Close()
 
-    // Change from [] to map[int][]ChildrenMobileAccessEntry
-    groupedResults := make(map[int][]ChildrenMobileAccessEntry)
+    // Group by CategoryType -> Year -> []Entry
+    groupedResults := make(map[string]map[int][]ChildrenMobileAccessEntry)
 
     for rows.Next() {
         var entry ChildrenMobileAccessEntry
         err := rows.Scan(
+            &entry.CategoryID,
+            &entry.CategoryType,
+            &entry.CategoryValue,
             &entry.Year,
-            &entry.StateID,
-            &entry.StateName,
-            &entry.WithInternet,
-            &entry.TotalHouseholds,
-            &entry.WithInternetPercentage,
+            &entry.AccessPercentage,
         )
         if err != nil {
             return nil, fmt.Errorf("row scan failed: %w", err)
         }
 
-        // Append entry into map under the correct year
-        groupedResults[entry.Year] = append(groupedResults[entry.Year], entry)
+        // Initialize maps if needed
+        if groupedResults[entry.CategoryType] == nil {
+            groupedResults[entry.CategoryType] = make(map[int][]ChildrenMobileAccessEntry)
+        }
+
+        // Append entry
+        groupedResults[entry.CategoryType][entry.Year] = append(
+            groupedResults[entry.CategoryType][entry.Year],
+            entry,
+        )
     }
 
     if err = rows.Err(); err != nil {
@@ -217,7 +224,6 @@ func FetchChildrenMobileAccessByCategory(db *sql.DB) (map[int][]ChildrenMobileAc
 
     return groupedResults, nil
 }
-
 
 func FetchChildrenMobileUsageByCategory(db *sql.DB) ([]ChildrenMobileUsageEntry, error) {
 	query := `
