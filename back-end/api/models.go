@@ -85,21 +85,20 @@ type ChildrenScreenTimeEntry struct {
 // Children Mobile Usage
 
 type ChildrenMobileUsageEntry struct {
-  CategoryType   string 
-  CategoryValue  string  
-  Year           int
-  Activity       string
-  UsagePercent   float64
+	CategoryType  string  `json:"categoryType"`
+	CategoryValue string  `json:"categoryValue"`
+	Year          int     `json:"year"`
+	Activity      string  `json:"activity"`
+	UsagePercent  float64 `json:"usagePercent"`
 }
 
 // Children Mobile Access ByCategory
 type ChildrenMobileAccessEntry struct {
-    Year                   int
-    StateID                int
-    StateName              string
-    WithInternet           int
-    TotalHouseholds        int
-    WithInternetPercentage float64
+    CategoryID         int     `json:"categoryId"`
+    CategoryType       string  `json:"categoryType"`
+    CategoryValue      string  `json:"categoryValue"`
+    Year               int     `json:"year"`
+    AccessPercentage   float64 `json:"accessPercentage"`
 }
 
 
