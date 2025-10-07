@@ -20,6 +20,7 @@ import {
   Container,
   Transition,
   Slider,
+  RingProgress,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { TextGameCard } from "./TextGameCard";
@@ -32,6 +33,7 @@ import {
   IconSparkles,
   IconShieldX,
   IconShieldHalf,
+  IconAlertCircle,
 } from "@tabler/icons-react";
 
 interface SlideData {
@@ -71,6 +73,31 @@ export function PasswordGamePanel({
   const [currentSlide, setCurrentSlide] = useState(0);
   const [selectedStrength, setSelectedStrength] = useState(3);
   const [showFeedback, setShowFeedback] = useState(false);
+  const [error, setError] = useState(false);
+  const [countdown, setCountdown] = useState(10);
+
+  const params = useParams();
+
+  const game_module = Array.isArray(params.module)
+    ? params.module[0]
+    : params.module ?? "";
+
+  const game_param = Array.isArray(params.difficulty)
+    ? params.difficulty[0]
+    : params.difficulty ?? "";
+  const gameID = game_param.split("-")[1]
+    ? Number(game_param.split("-")[1])
+    : 1;
+
+  // Countdown timer for error state
+  useEffect(() => {
+    if (error && countdown > 0) {
+      const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+      return () => clearTimeout(timer);
+    } else if (error && countdown === 0) {
+      router.push(`/challenges/${game_module}`);
+    }
+  }, [error, countdown, router, game_module]);
 
   const slides = slidesData.map((item) => (
     <Carousel.Slide key={item.QuestionOrder}>
@@ -162,19 +189,6 @@ export function PasswordGamePanel({
     }
   }
 
-  const params = useParams();
-
-  const game_module = Array.isArray(params.module)
-    ? params.module[0]
-    : params.module ?? "";
-
-  const game_param = Array.isArray(params.difficulty)
-    ? params.difficulty[0]
-    : params.difficulty ?? "";
-  const gameID = game_param.split("-")[1]
-    ? Number(game_param.split("-")[1])
-    : 1;
-
   async function getPasswordGame() {
     try {
       const res = await fetch("http://localhost:8080/api/game", {
@@ -190,6 +204,12 @@ export function PasswordGamePanel({
 
       const result = await res.json();
 
+      // Check if we got valid data
+      if (!result || !Array.isArray(result) || result.length === 0) {
+        setError(true);
+        return;
+      }
+
       setSlidesData(result);
       setScore(result.score || 0);
       setFinished(result.finished || false);
@@ -197,6 +217,7 @@ export function PasswordGamePanel({
       setStarted(true);
     } catch (err) {
       console.error("Error fetching game:", err);
+      setError(true);
     }
   }
 
@@ -217,6 +238,86 @@ export function PasswordGamePanel({
 
   const currentStrengthData = strengthLabels[selectedStrength - 1];
   const StrengthIcon = currentStrengthData.icon;
+
+  // Error state
+  if (error) {
+    return (
+      <Container size="md" px={mobile ? "md" : "lg"} py={mobile ? "md" : "lg"}>
+        <Paper
+          shadow="md"
+          radius="xl"
+          p={mobile ? "lg" : 40}
+          style={{
+            background:
+              "linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 50%, #FFF7ED 100%)",
+            border: "1px solid rgba(255, 255, 255, 0.8)",
+          }}
+        >
+          <Stack
+            align="center"
+            justify="center"
+            gap="xl"
+            style={{ minHeight: "400px" }}
+          >
+            <IconAlertCircle size={80} color="#F59E0B" />
+
+            <Stack align="center" gap="md">
+              <Title order={2} ta="center" c="gray.8">
+                No Challenge Available
+              </Title>
+              <Text size="lg" c="gray.6" ta="center" maw={400}>
+                We couldn't find any passwords for this challenge right now.
+              </Text>
+            </Stack>
+
+            <Box style={{ position: "relative" }}>
+              <RingProgress
+                size={120}
+                thickness={8}
+                sections={[{ value: (countdown / 10) * 100, color: "#F97316" }]}
+                label={
+                  <Text size="xl" fw={700} ta="center" c="gray.8">
+                    {countdown}
+                  </Text>
+                }
+              />
+            </Box>
+
+            <Text size="sm" c="gray.5" ta="center">
+              Redirecting in {countdown} seconds...
+            </Text>
+
+            <Button
+              onClick={returnToMenu}
+              size="lg"
+              radius="xl"
+              style={{
+                background: "linear-gradient(135deg, #F97316 0%, #EA580C 100%)",
+                minWidth: 240,
+                height: 56,
+                fontSize: "1.1rem",
+                fontWeight: 600,
+                boxShadow: "0 4px 12px rgba(249, 115, 22, 0.3)",
+                transition: "all 0.2s ease",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = "translateY(-2px)";
+                e.currentTarget.style.boxShadow =
+                  "0 6px 20px rgba(249, 115, 22, 0.4)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = "translateY(0)";
+                e.currentTarget.style.boxShadow =
+                  "0 4px 12px rgba(249, 115, 22, 0.3)";
+              }}
+            >
+              Go Back Now
+            </Button>
+          </Stack>
+        </Paper>
+      </Container>
+    );
+  }
 
   return (
     <Container size="md" px={mobile ? "md" : "lg"} py={mobile ? "md" : "lg"}>
