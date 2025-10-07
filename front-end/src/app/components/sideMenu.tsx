@@ -1,40 +1,16 @@
 "use client";
+
 import React, { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
-  IconCalendarStats,
   IconDeviceDesktopAnalytics,
-  IconFingerprint,
   IconGauge,
   IconHome2,
-  IconLogout,
-  IconSettings,
-  IconSwitchHorizontal,
-  IconUser,
-  IconDeviceGamepad2,
   IconUserHeart,
-  IconPencil,
-  IconTrash,
+  IconDeviceGamepad2,
 } from "@tabler/icons-react";
-import {
-  Center,
-  Stack,
-  Tooltip,
-  UnstyledButton,
-  Modal,
-  Avatar,
-  Button,
-  Text,
-  ActionIcon,
-  Anchor,
-  Badge,
-  Group,
-  Table,
-} from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
-import { MantineLogo } from "@mantinex/mantine-logo";
+import { Center, Stack, Tooltip, UnstyledButton, Box } from "@mantine/core";
 import classes from "../css/NavbarMinimal.module.css";
-import Image from "next/image";
 import { SideBarLogo } from "./sideBarLogo";
 
 interface NavbarLinkProps {
@@ -46,83 +22,81 @@ interface NavbarLinkProps {
 
 function NavbarLink({ icon: Icon, label, active, onClick }: NavbarLinkProps) {
   return (
-    <Tooltip label={label} position="right" transitionProps={{ duration: 0 }}>
-      {active ? (
-        <UnstyledButton
-          onClick={onClick}
-          className={classes.linkActive} // different class for active
-          aria-current="page"
-        >
-          <Icon size={20} stroke={1.5} color="#406ca3" />
-        </UnstyledButton>
-      ) : (
-        <UnstyledButton onClick={onClick} className={classes.link}>
-          <Icon size={20} stroke={1.5} color="whitesmoke" />
-        </UnstyledButton>
-      )}
+    <Tooltip
+      label={label}
+      position="right"
+      transitionProps={{ duration: 200 }}
+      withArrow
+      arrowSize={8}
+      styles={{
+        tooltip: {
+          backgroundColor: "#0F172A",
+          color: "white",
+          fontWeight: 600,
+          fontSize: "14px",
+          padding: "8px 12px",
+          borderRadius: "8px",
+        },
+      }}
+    >
+      <UnstyledButton
+        onClick={onClick}
+        style={{
+          width: 56,
+          height: 56,
+          borderRadius: "16px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: active ? "#0891B2" : "#64748B",
+          backgroundColor: active ? "rgba(6, 182, 212, 0.12)" : "transparent",
+          border: "2px solid transparent",
+          transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+          position: "relative",
+        }}
+        onMouseEnter={(e) => {
+          if (!active) {
+            e.currentTarget.style.backgroundColor = "rgba(139, 92, 246, 0.08)";
+            e.currentTarget.style.color = "#5a01ffff";
+            e.currentTarget.style.transform = "translateX(4px)";
+          }
+        }}
+        onMouseLeave={(e) => {
+          if (!active) {
+            e.currentTarget.style.backgroundColor = "transparent";
+            e.currentTarget.style.color = "#64748B";
+            e.currentTarget.style.transform = "translateX(0)";
+          }
+        }}
+      >
+        <Icon size={24} stroke={2} />
+        {active && (
+          <Box
+            style={{
+              position: "absolute",
+              left: -2,
+              top: "50%",
+              transform: "translateY(-50%)",
+              width: 4,
+              height: 32,
+              backgroundColor: "#0891B2",
+              borderRadius: "0 4px 4px 0",
+              boxShadow: "0 0 12px rgba(6, 182, 212, 0.4)",
+            }}
+          />
+        )}
+      </UnstyledButton>
     </Tooltip>
   );
 }
 
 const mockdata = [
   { icon: IconHome2, label: "Home", path: "/" },
-  { icon: IconUserHeart, label: "Parents", path: "/forParents" },
+  { icon: IconUserHeart, label: "For Parents", path: "/forParents" },
   { icon: IconGauge, label: "Dashboard", path: "/dashBoard" },
   { icon: IconDeviceDesktopAnalytics, label: "Analytics", path: "/analytics" },
   { icon: IconDeviceGamepad2, label: "Modules", path: "/modulePage" },
-  // { icon: IconFingerprint, label: "Security", path: "/security" },
-  // { icon: IconSettings, label: "Settings", path: "/settings" },
-  // { icon: IconUser, label: "Account", path: "/account" },
 ];
-
-const data = [
-  {
-    avatar:
-      "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-1.png",
-    name: "Robert Wolfkisser",
-  },
-  {
-    avatar:
-      "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-7.png",
-    name: "Jill Jailbreaker",
-  },
-  {
-    avatar:
-      "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-2.png",
-    name: "Henry Silkeater",
-  },
-  {
-    avatar:
-      "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-3.png",
-    name: "Bill Horsefighter",
-  },
-  {
-    avatar:
-      "https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-10.png",
-    name: "Jeremy Footviewer",
-  },
-];
-
-function UsersTable() {
-  return (
-    <Table withRowBorders={false} verticalSpacing="sm" highlightOnHover>
-      <Table.Tbody>
-        {data.map((item) => (
-          <Table.Tr key={item.name}>
-            <Table.Td>
-              <Group gap="sm" justify="center">
-                <Avatar size={30} src={item.avatar} radius={30} />
-                <Button radius="md" variant="transparent" color="gray">
-                  <Text fz="sm">{item.name}</Text>
-                </Button>
-              </Group>
-            </Table.Td>
-          </Table.Tr>
-        ))}
-      </Table.Tbody>
-    </Table>
-  );
-}
 
 export function SideBar() {
   const router = useRouter();
@@ -145,45 +119,39 @@ export function SideBar() {
     />
   ));
 
-  const [opened, { open, close }] = useDisclosure(false);
-
   return (
-    <nav className={classes.navbar} style={{ height: "100vh" }}>
+    <nav
+      className={classes.navbar}
+      style={{
+        height: "100vh",
+        width: 88,
+        background: "linear-gradient(180deg, #ECFEFF 0%, #CFFAFE 100%)",
+        borderRight: "1px solid #67E8F9",
+        padding: "24px 16px",
+        display: "flex",
+        flexDirection: "column",
+        gap: "32px",
+        boxShadow: "4px 0 16px rgba(6, 182, 212, 0.08)",
+      }}
+    >
       <Center>
         <SideBarLogo />
       </Center>
 
-      <div className={classes.navbarMain}>
-        <Stack justify="center" gap={0}>
-          {links}
-        </Stack>
-      </div>
+      <Stack justify="flex-start" gap={12} style={{ flex: 1 }}>
+        {links}
+      </Stack>
 
-      {/* <Modal
-        opened={opened}
-        onClose={close}
-        title="Change Profile"
-        overlayProps={{ backgroundOpacity: 0.55, blur: 3 }}
-        centered
-        size="lg"
-      >
-        <Table.ScrollContainer minWidth={200}>
-          <UsersTable />
-        </Table.ScrollContainer>
-      </Modal> */}
-
-      {/* <Stack justify="center" gap={0}>
-        <NavbarLink
-          icon={IconSwitchHorizontal}
-          label="Change Profiles"
-          onClick={open}
+      <Center>
+        <Box
+          style={{
+            width: 40,
+            height: 4,
+            background: "linear-gradient(90deg, #06B6D4 0%, #0891B2 100%)",
+            borderRadius: "2px",
+          }}
         />
-        <NavbarLink
-          icon={IconLogout}
-          label="Logout"
-          onClick={() => alert("Logout clicked")}
-        />
-      </Stack> */}
+      </Center>
     </nav>
   );
 }

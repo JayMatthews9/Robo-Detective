@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Group, Text, Box } from "@mantine/core";
 import { Jua } from "next/font/google";
-import classes from "../css/BrandButton.module.css"
+import classes from "../css/BrandButton.module.css";
 
 const jua = Jua({
   subsets: ["latin"],
@@ -35,20 +35,14 @@ export function BrandButton() {
           }}
         >
           <Image
-            src='/RoboDetectiveLogo.png'
+            src="/RoboDetectiveLogo.png"
             alt="Robo Detective Logo"
             width={56}
             height={56}
             style={{ display: "block" }}
           />
         </Box>
-        <Text
-          span
-          fz="40"
-          className={jua.className}
-          c="white"
-          visibleFrom="sm"
-        >
+        <Text span fz="40" className={jua.className} c="blue" visibleFrom="sm">
           Robo Detective
         </Text>
       </Group>
