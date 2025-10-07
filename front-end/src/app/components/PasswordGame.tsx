@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Carousel } from "@mantine/carousel";
-import type { EmblaCarouselType, EmblaOptionsType } from "embla-carousel";
+import type { EmblaCarouselType } from "embla-carousel";
 import "@mantine/core/styles.css";
 import "@mantine/carousel/styles.css";
 
@@ -13,18 +13,26 @@ import {
   useMantineTheme,
   Group,
   Stack,
-  Center,
   Title,
   Badge,
-  Space,
+  Progress,
+  Box,
+  Container,
+  Transition,
   Slider,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { TextGameCard } from "./TextGameCard";
-import classes from "../css/CarouselCard.module.css";
 import { useParams, useRouter } from "next/navigation";
 import { useChild } from "../context/ChildContext";
-import { IconKey, IconKeyOff } from "@tabler/icons-react";
+import {
+  IconKey,
+  IconShieldCheck,
+  IconTrophy,
+  IconSparkles,
+  IconShieldX,
+  IconShieldHalf,
+} from "@tabler/icons-react";
 
 interface SlideData {
   QuestionOrder: number;
@@ -32,12 +40,23 @@ interface SlideData {
   ChallengeID: number;
 }
 
-interface TextGamePanelProps {
+interface PasswordGamePanelProps {
   module: string;
   difficulty: string;
 }
 
-export function PasswordGamePanel({ module, difficulty }: TextGamePanelProps) {
+const strengthLabels = [
+  { value: 1, label: "Very Weak", icon: IconShieldX, color: "#EF4444" },
+  { value: 2, label: "Weak", icon: IconShieldX, color: "#F97316" },
+  { value: 3, label: "Okay", icon: IconShieldHalf, color: "#F59E0B" },
+  { value: 4, label: "Strong", icon: IconShieldCheck, color: "#10B981" },
+  { value: 5, label: "Very Strong", icon: IconShieldCheck, color: "#059669" },
+];
+
+export function PasswordGamePanel({
+  module,
+  difficulty,
+}: PasswordGamePanelProps) {
   const theme = useMantineTheme();
   const mobile = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
   const router = useRouter();
@@ -50,25 +69,50 @@ export function PasswordGamePanel({ module, difficulty }: TextGamePanelProps) {
   const [score, setScore] = useState(0);
   const [embla, setEmbla] = useState<EmblaCarouselType | null>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
-
-  const [value, setValue] = useState(2);
+  const [selectedStrength, setSelectedStrength] = useState(3);
+  const [showFeedback, setShowFeedback] = useState(false);
 
   const slides = slidesData.map((item) => (
     <Carousel.Slide key={item.QuestionOrder}>
-      <Paper p={mobile ? "sm" : "lg"}>
-        <TextGameCard imageOrText={item.TextContent} />
+      <Paper
+        p="md"
+        radius="lg"
+        style={{
+          backgroundColor: "white",
+          border: "2px solid #FFEDD5",
+          minHeight: mobile ? "180px" : "200px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Box
+          style={{
+            fontSize: mobile ? "1.5rem" : "1.75rem",
+            fontWeight: 600,
+            color: "#1e293b",
+            textAlign: "center",
+            padding: "0 16px",
+          }}
+        >
+          <TextGameCard imageOrText={item.TextContent} />
+        </Box>
       </Paper>
     </Carousel.Slide>
   ));
 
   async function handleGuess(
-    ai: boolean,
+    strengthValue: number,
     child_id: number,
     challenge_id: number,
     module_id: string,
     question_number: number
   ) {
     try {
+      setShowFeedback(true);
+
+      const ai = strengthValue <= 2;
+
       const res = await fetch("http://localhost:8080/api/game/guess", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -84,50 +128,54 @@ export function PasswordGamePanel({ module, difficulty }: TextGamePanelProps) {
       const result = await res.json();
       setScore(result.totalPoints || result.score || 0);
 
-      if (embla) {
-        const lastIndex = slidesData.length - 1;
-        const hasNext = embla.canScrollNext();
+      setTimeout(() => {
+        setShowFeedback(false);
 
-        if (!result.finished) {
-          if (hasNext) {
-            const nextIndex = currentSlide + 1;
-            embla.scrollTo(nextIndex);
-            setCurrentSlide(nextIndex);
-          }
-          setFinished(false);
-        } else {
-          if (currentSlide === lastIndex) {
-            setFinished(true);
+        if (embla) {
+          const lastIndex = slidesData.length - 1;
+          const hasNext = embla.canScrollNext();
+
+          if (!result.finished) {
+            if (hasNext) {
+              const nextIndex = currentSlide + 1;
+              embla.scrollTo(nextIndex);
+              setCurrentSlide(nextIndex);
+              setSelectedStrength(3);
+            }
+            setFinished(false);
           } else {
-            embla.scrollTo(lastIndex);
-            setCurrentSlide(lastIndex);
-            setFinished(true);
+            if (currentSlide === lastIndex) {
+              setFinished(true);
+            } else {
+              embla.scrollTo(lastIndex);
+              setCurrentSlide(lastIndex);
+              setFinished(true);
+            }
           }
+        } else {
+          setFinished(result.finished);
         }
-      } else {
-        setFinished(result.finished);
-      }
+      }, 800);
     } catch (err) {
       console.error(err);
+      setShowFeedback(false);
     }
   }
 
   const params = useParams();
 
-  // Normalize module
   const game_module = Array.isArray(params.module)
     ? params.module[0]
     : params.module ?? "";
 
-  // Normalize difficulty param (optional, only for displayOrder/game_id)
   const game_param = Array.isArray(params.difficulty)
     ? params.difficulty[0]
     : params.difficulty ?? "";
   const gameID = game_param.split("-")[1]
     ? Number(game_param.split("-")[1])
-    : 1; // fallback to 1
+    : 1;
 
-  async function getTextGame() {
+  async function getPasswordGame() {
     try {
       const res = await fetch("http://localhost:8080/api/game", {
         method: "POST",
@@ -160,143 +208,326 @@ export function PasswordGamePanel({ module, difficulty }: TextGamePanelProps) {
     }
   }
 
-  const marks = [
-    { value: 1, label: "1" },
-    { value: 2, label: "2" },
-    { value: 3, label: "3" },
-    { value: 4, label: "4" },
-    { value: 5, label: "5" },
-  ];
-
-  // Auto start the game on mount
   useEffect(() => {
-    getTextGame();
+    getPasswordGame();
   }, []);
 
+  const progressPercent =
+    slidesData.length > 0 ? ((currentSlide + 1) / slidesData.length) * 100 : 0;
+
+  const currentStrengthData = strengthLabels[selectedStrength - 1];
+  const StrengthIcon = currentStrengthData.icon;
+
   return (
-    <Paper
-      shadow="xl"
-      radius="xl"
-      p={mobile ? "md" : "xl"}
-      style={{
-        background: "linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)",
-        minHeight: "500px",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-      }}
-    >
-      {!started ? (
-        <Center style={{ flexGrow: 1 }}>
-          <Text size="lg" w={500} c="white">
-            Loading Game...
-          </Text>
-        </Center>
-      ) : !finished ? (
-        <Stack gap="md" style={{ flexGrow: 1 }}>
-          <Group
-            p="apart"
-            justify="center"
-            align="center"
-            px={mobile ? "xs" : "md"}
-          >
-            <Title
-              order={3}
-              c="black"
-              style={{ fontWeight: 700, letterSpacing: 1 }}
-            >
-              Score:{" "}
+    <Container size="md" px={mobile ? "md" : "lg"} py={mobile ? "md" : "lg"}>
+      <Paper
+        shadow="md"
+        radius="xl"
+        p={mobile ? "lg" : 24}
+        style={{
+          background:
+            "linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 50%, #FFF7ED 100%)",
+          border: "1px solid rgba(255, 255, 255, 0.8)",
+        }}
+      >
+        {!started ? (
+          <Stack align="center" justify="center" style={{ minHeight: "400px" }}>
+            <IconSparkles size={48} color="#F97316" />
+            <Text size="lg" fw={500} c="#475569">
+              Loading your challenge...
+            </Text>
+          </Stack>
+        ) : !finished ? (
+          <Stack gap="md">
+            {/* Progress Section */}
+            <Group justify="space-between" mb="xs">
+              <Text size="sm" fw={600} c="#64748B">
+                Password {currentSlide + 1} of {slidesData.length}
+              </Text>
               <Badge
-                color="yellow"
-                variant="filled"
-                size="xl"
-                style={{ color: "red" }}
+                size="md"
+                radius="md"
+                variant="gradient"
+                gradient={{ from: "#FCD34D", to: "#F59E0B", deg: 135 }}
+                leftSection={<IconTrophy size={14} />}
+                style={{
+                  paddingLeft: 10,
+                  paddingRight: 12,
+                }}
               >
-                {score}
+                {score} points
               </Badge>
-            </Title>
-          </Group>
-
-          <Carousel
-            getEmblaApi={setEmbla}
-            slideGap={mobile ? "sm" : "md"}
-            emblaOptions={{
-              align: "center",
-              dragFree: false,
-              slidesToScroll: 1,
-              loop: false,
-            }}
-            withControls={false}
-          >
-            {slides}
-          </Carousel>
-
-          <Group
-            grow
-            justify="center"
-            maw={800}
-            mx={250}
-            preventGrowOverflow={false}
-            wrap="nowrap"
-          >
-            <Slider
-              color="violet"
-              size="xl"
-              value={value}
-              onChange={setValue}
-              marks={marks}
-              step={1}
-              thumbSize={32}
-              min={1}
-              max={5}
-              thumbChildren={<IconKey size={16} />}
-            />
-            <Button
-              size={mobile ? "md" : "lg"}
+            </Group>
+            <Progress
+              value={progressPercent}
+              size="md"
               radius="xl"
-              color="dark"
-              variant="filled"
+              color="#F97316"
+              style={{ backgroundColor: "#FFEDD5" }}
+            />
+
+            {/* Question Carousel */}
+            <Box my="xs">
+              <Carousel
+                getEmblaApi={setEmbla}
+                slideGap="md"
+                emblaOptions={{
+                  align: "center",
+                  dragFree: false,
+                  slidesToScroll: 1,
+                  loop: false,
+                }}
+                withControls={false}
+                style={{ cursor: "default" }}
+              >
+                {slides}
+              </Carousel>
+            </Box>
+
+            {/* Instruction Text */}
+            <Text ta="center" size="lg" fw={600} c="#1e293b" mt="xs">
+              How strong is this password?
+            </Text>
+
+            {/* Compact Strength Indicator */}
+            <Paper
+              p="md"
+              radius="lg"
+              style={{
+                backgroundColor: "white",
+                border: `2px solid ${currentStrengthData.color}`,
+                boxShadow: `0 4px 12px ${currentStrengthData.color}30`,
+                transition: "all 0.3s ease",
+              }}
+            >
+              <Group justify="center" gap="sm">
+                <StrengthIcon size={32} color={currentStrengthData.color} />
+                <Text
+                  size="xl"
+                  fw={700}
+                  style={{ color: currentStrengthData.color }}
+                >
+                  {currentStrengthData.label}
+                </Text>
+              </Group>
+            </Paper>
+
+            {/* Compact Slider Section */}
+            <Paper
+              p="lg"
+              radius="lg"
+              style={{
+                backgroundColor: "white",
+                border: "2px solid #FFEDD5",
+              }}
+            >
+              <Stack gap="md">
+                <Text size="sm" fw={600} c="#475569" ta="center">
+                  Drag the slider to rate password strength
+                </Text>
+
+                <Box px="md">
+                  <Slider
+                    value={selectedStrength}
+                    onChange={setSelectedStrength}
+                    min={1}
+                    max={5}
+                    step={1}
+                    marks={strengthLabels.map((s) => ({
+                      value: s.value,
+                      label: s.value.toString(),
+                    }))}
+                    size="lg"
+                    color={currentStrengthData.color}
+                    styles={{
+                      track: { height: 10 },
+                      thumb: {
+                        width: 28,
+                        height: 28,
+                        borderWidth: 3,
+                        boxShadow: `0 2px 8px ${currentStrengthData.color}60`,
+                      },
+                      mark: {
+                        width: 6,
+                        height: 6,
+                        borderWidth: 2,
+                      },
+                      markLabel: {
+                        fontSize: "14px",
+                        fontWeight: 600,
+                        marginTop: 8,
+                      },
+                    }}
+                  />
+                </Box>
+
+                {/* Compact Strength Labels */}
+                <Group justify="space-between" gap="xs">
+                  {strengthLabels.map((strength) => {
+                    const Icon = strength.icon;
+                    const isSelected = selectedStrength === strength.value;
+
+                    return (
+                      <Stack
+                        key={strength.value}
+                        align="center"
+                        gap={2}
+                        style={{
+                          opacity: isSelected ? 1 : 0.4,
+                          transition: "opacity 0.2s ease",
+                          flex: 1,
+                        }}
+                      >
+                        <Icon size={16} color={strength.color} />
+                        <Text
+                          size="xs"
+                          fw={isSelected ? 700 : 500}
+                          c={strength.color}
+                          ta="center"
+                          style={{ lineHeight: 1.2 }}
+                        >
+                          {strength.label}
+                        </Text>
+                      </Stack>
+                    );
+                  })}
+                </Group>
+              </Stack>
+            </Paper>
+
+            {/* Submit Button */}
+            <Button
               onClick={() => {
-                if (!embla) return;
-                if (embla.canScrollNext()) {
-                  embla.scrollNext();
-                  setCurrentSlide(currentSlide + 1);
+                if (childId != null) {
+                  const currentData = slidesData[currentSlide];
+                  handleGuess(
+                    selectedStrength,
+                    childId,
+                    gameID,
+                    game_module,
+                    currentData.QuestionOrder
+                  );
                 }
               }}
-              disabled={currentSlide >= slidesData.length - 1}
-              style={{ flex: 1, maxWidth: 200 }}
+              size="lg"
+              radius="xl"
+              fullWidth
+              leftSection={<IconKey size={20} />}
+              disabled={finished || childId == null || showFeedback}
+              style={{
+                background: "linear-gradient(135deg, #F97316 0%, #EA580C 100%)",
+                height: 50,
+                fontSize: "1.1rem",
+                fontWeight: 600,
+                boxShadow: "0 4px 12px rgba(249, 115, 22, 0.3)",
+                transition: "all 0.2s ease",
+                border: "none",
+                marginTop: 8,
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = "translateY(-2px)";
+                e.currentTarget.style.boxShadow =
+                  "0 6px 16px rgba(249, 115, 22, 0.4)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = "translateY(0)";
+                e.currentTarget.style.boxShadow =
+                  "0 4px 12px rgba(249, 115, 22, 0.3)";
+              }}
             >
-              Submit
+              Submit Answer
             </Button>
-          </Group>
-        </Stack>
-      ) : (
-        <Stack
-          gap="xl"
-          align="center"
-          justify="center"
-          style={{ flexGrow: 1, color: "white" }}
-        >
-          <Title order={2}>🎉 Challenge Complete! 🎉</Title>
-          <Text size="lg" w={600}>
-            Well done! You scored:{" "}
-            <Badge size="lg" color="yellow">
-              {score} points
-            </Badge>
-          </Text>
-          <Button
-            className={classes.button}
-            onClick={returnToMenu}
-            size={mobile ? "md" : "lg"}
-            radius="xl"
-            color="dark"
-            variant="filled"
-            style={{ minWidth: 220 }}
+
+            {/* Feedback Animation */}
+            <Transition mounted={showFeedback} transition="fade" duration={300}>
+              {(styles) => (
+                <Text style={styles} ta="center" size="md" fw={600} c="#F97316">
+                  Great thinking! ✨
+                </Text>
+              )}
+            </Transition>
+          </Stack>
+        ) : (
+          <Stack
+            gap="lg"
+            align="center"
+            justify="center"
+            style={{ minHeight: "400px" }}
           >
-            Return To Module Selection
-          </Button>
-        </Stack>
-      )}
-    </Paper>
+            <IconTrophy size={64} color="#F59E0B" />
+
+            <Title
+              order={2}
+              ta="center"
+              style={{
+                background: "linear-gradient(135deg, #F97316 0%, #EA580C 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                fontSize: "2rem",
+                fontWeight: 700,
+              }}
+            >
+              Fantastic Job!
+            </Title>
+
+            <Paper
+              p="lg"
+              radius="xl"
+              style={{
+                backgroundColor: "white",
+                border: "2px solid #FFEDD5",
+                boxShadow: "0 4px 16px rgba(0, 0, 0, 0.08)",
+              }}
+            >
+              <Stack align="center" gap="sm">
+                <Text size="md" c="#64748B" fw={500}>
+                  You earned
+                </Text>
+                <Badge
+                  size="xl"
+                  radius="md"
+                  variant="gradient"
+                  gradient={{ from: "#FCD34D", to: "#F59E0B", deg: 135 }}
+                  style={{
+                    fontSize: "1.8rem",
+                    fontWeight: 700,
+                    padding: "16px 28px",
+                  }}
+                >
+                  {score} points
+                </Badge>
+              </Stack>
+            </Paper>
+
+            <Button
+              onClick={returnToMenu}
+              size="lg"
+              radius="xl"
+              style={{
+                background: "linear-gradient(135deg, #F97316 0%, #EA580C 100%)",
+                minWidth: 240,
+                height: 56,
+                fontSize: "1.1rem",
+                fontWeight: 600,
+                boxShadow: "0 4px 12px rgba(249, 115, 22, 0.3)",
+                transition: "all 0.2s ease",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = "translateY(-2px)";
+                e.currentTarget.style.boxShadow =
+                  "0 6px 20px rgba(249, 115, 22, 0.4)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = "translateY(0)";
+                e.currentTarget.style.boxShadow =
+                  "0 4px 12px rgba(249, 115, 22, 0.3)";
+              }}
+            >
+              Choose Another Challenge
+            </Button>
+          </Stack>
+        )}
+      </Paper>
+    </Container>
   );
 }

@@ -10,11 +10,25 @@ export function TextGameCard({ imageOrText }: CardProps) {
   const isUrl = imageOrText.startsWith("http");
 
   return (
-    <Center pt={120}>
+    <Center style={{ width: "100%", padding: "16px" }}>
       {isUrl ? (
         <Image src={imageOrText} height={400} fit="contain" />
       ) : (
-        <Text fz="lg" style={{ minHeight: 150 }}>
+        <Text
+          size="xl"
+          fw={700}
+          c="#1e293b"
+          ta="center"
+          style={{
+            fontSize: "clamp(1.5rem, 4vw, 2rem)",
+            lineHeight: 1.4,
+            letterSpacing: "0.5px",
+            minHeight: 80,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
           {imageOrText}
         </Text>
       )}
