@@ -1,15 +1,14 @@
+// src/app/challenges/[module]/page.tsx
 "use client";
 
 import { useState, useEffect } from "react";
-import { Container, Group, Text, Title } from "@mantine/core";
-import classes from "../../css/HeroTitle.module.css";
-import mainStyle from "../../css/ModuleMainStyle.module.css";
+import { Container, Group, Text, Title, Stack } from "@mantine/core";
 import { ArticlesCardsGrid } from "../../components/module-challenege-cards/cards";
 import { useParams } from "next/navigation";
 import { Jua } from "next/font/google";
 import BackNavButton from "@/app/components/lessonButtons/backNavButton";
-import NextNavButton from "@/app/components/lessonButtons/nextNavButton";
-import { IconHome } from "@tabler/icons-react";
+import { IconHome, IconTarget } from "@tabler/icons-react";
+import { useMediaQuery } from "@mantine/hooks";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
@@ -22,6 +21,8 @@ type ChallengeItem = {
 
 export default function ChallengePage() {
   const params = useParams();
+  const mobile = useMediaQuery("(max-width: 768px)");
+
   let module = params.module;
 
   if (Array.isArray(module)) {
@@ -37,6 +38,20 @@ export default function ChallengePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Get friendly module name
+  const getModuleName = (moduleCode: string) => {
+    switch (moduleCode) {
+      case "M-TEXT":
+        return "Text Detection";
+      case "M-IMAGES":
+        return "Image Detection";
+      case "M-PASS":
+        return "Password Strength";
+      default:
+        return "Module";
+    }
+  };
+
   useEffect(() => {
     async function fetchChallenges() {
       setLoading(true);
@@ -48,13 +63,10 @@ export default function ChallengePage() {
         );
 
         if (!res.ok) {
-          console.log(res.body);
           throw new Error(`Failed to fetch challenges: ${res.statusText}`);
         }
 
         const json = await res.json();
-
-        // If backend sends a raw array (not wrapped in `challenges: [...]`)
         const challenges = Array.isArray(json) ? json : json.challenges;
 
         if (!Array.isArray(challenges)) {
@@ -74,57 +86,106 @@ export default function ChallengePage() {
   }, [module]);
 
   if (loading) {
-    return <p>Loading challenges...</p>;
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          background:
+            "linear-gradient(180deg, #F0F9FF 0%, #E0F2FE 50%, #F0FEFF 100%)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Text size="xl" fw={500} c="#64748B">
+          Loading challenges...
+        </Text>
+      </div>
+    );
   }
 
   if (error) {
-    return <p>Error loading challenges: {error}</p>;
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          background:
+            "linear-gradient(180deg, #F0F9FF 0%, #E0F2FE 50%, #F0FEFF 100%)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Stack align="center" gap="md">
+          <Text size="xl" fw={500} c="#EF4444">
+            Oops! Something went wrong
+          </Text>
+          <Text size="md" c="#64748B">
+            {error}
+          </Text>
+        </Stack>
+      </div>
+    );
   }
 
   return (
-    <div style={{ display: "flex", flex: 1 }}>
-      <main className={mainStyle.mainModule}>
-        <Container size={1400} className={classes.inner}>
-          <Group
-            justify="flex-start"
-            align="center"
-            m={10}
-            mx={50}
-            p="md"
-            mb="lg"
-          >
-            <BackNavButton
-              navigateTo="/dashBoard"
-              label="Dashboard"
-              color="blue"
-              leftIcon={<IconHome size={24} stroke={2} />}
-              size="xl"
-            />
-            <BackNavButton
-              label="Modules"
-              navigateTo="/modulePage"
-              color="roboTurquoise.4"
-              size="xl"
-            />
+    <main
+      style={{
+        minHeight: "100vh",
+        background:
+          "linear-gradient(180deg, #F0F9FF 0%, #E0F2FE 50%, #F0FEFF 100%)",
+        paddingTop: "2rem",
+        paddingBottom: "4rem",
+      }}
+    >
+      <Container size={1400} px="xl">
+        <Group justify="flex-start" gap={mobile ? "sm" : "md"} mb="xl" mt="md">
+          <BackNavButton
+            navigateTo="/dashBoard"
+            label="Dashboard"
+            color="#3B82F6"
+            leftIcon={<IconHome size={24} stroke={2} />}
+            size="xl"
+          />
+          <BackNavButton
+            label="Modules"
+            navigateTo="/modulePage"
+            color="#8B5CF6"
+            size="xl"
+          />
+        </Group>
+
+        <Stack align="center" gap="md" mb="xl">
+          <Group gap="sm">
+            <IconTarget size={42} color="#3B82F6" />
+            <Title
+              order={1}
+              className={jua.className}
+              style={{
+                fontSize: mobile ? "2.2rem" : "3rem",
+                fontWeight: 400,
+                background: "linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+              }}
+            >
+              {getModuleName(module || "")}
+            </Title>
           </Group>
 
-          <Title
-            order={1}
-            className={jua.className}
-            style={{
-              fontSize: "2.75rem",
-              fontWeight: 400,
-              color: "var(--mantine-color-roboBlue-6, #1c7ed6)",
-              flexGrow: 1,
-              textAlign: "center",
-              marginRight: "3rem",
-            }}
+          <Text
+            size={mobile ? "lg" : "xl"}
+            c="#64748B"
+            fw={500}
+            ta="center"
+            maw={600}
           >
-            Challenges
-          </Title>
-          <ArticlesCardsGrid data={data} />
-        </Container>
-      </main>
-    </div>
+            Pick a challenge level and test your skills!
+          </Text>
+        </Stack>
+
+        <ArticlesCardsGrid data={data} />
+      </Container>
+    </main>
   );
 }

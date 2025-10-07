@@ -1,3 +1,5 @@
+// /src/app/components/module-challenege-cards/cards.tsx
+
 "use client";
 
 import {
@@ -9,9 +11,12 @@ import {
   Image,
   SimpleGrid,
   Text,
+  Box,
 } from "@mantine/core";
 import { Jua } from "next/font/google";
-import classes from "../../css/ArticlesCardsGrid.module.css";
+import { IconArrowRight, IconCheck } from "@tabler/icons-react";
+import { useMediaQuery } from "@mantine/hooks";
+import { useRouter } from "next/navigation";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
@@ -20,6 +25,7 @@ type Article = {
   image: string;
   desc: string;
   href: string;
+  status?: string;
 };
 
 type ArticlesCardsGridProps = {
@@ -27,43 +33,155 @@ type ArticlesCardsGridProps = {
 };
 
 export function ArticlesCardsGrid({ data }: ArticlesCardsGridProps) {
-  const cards = data.map((article) => (
-    <Card
-      key={article.title}
-      p="md"
-      radius="xl"
-      className={classes.card}
-      withBorder
-      shadow="sm"
-    >
-      <AspectRatio ratio={1920 / 1080} className={classes.media}>
-        <Image src={article.image} alt={article.title} radius="md" />
-      </AspectRatio>
+  const mobile = useMediaQuery("(max-width: 768px)");
+  const router = useRouter();
 
-      <Group justify="space-between" mt="sm" mb={4}>
-        <Text className={`${jua.className} ${classes.title}`} component="h3">
+  const cards = data.map((article) => {
+    const isCompleted = article.status === "completed";
+
+    const handleCardClick = () => {
+      router.push(article.href);
+    };
+
+    return (
+      <Card
+        key={article.title}
+        p={mobile ? "xl" : 32}
+        radius="xl"
+        withBorder
+        shadow="lg"
+        onClick={handleCardClick}
+        style={{
+          backgroundColor: "white",
+          border: "3px solid #E0F2FE",
+          transition: "all 0.3s ease",
+          cursor: "pointer",
+          position: "relative",
+          overflow: "visible",
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.transform = "translateY(-8px)";
+          e.currentTarget.style.boxShadow =
+            "0 16px 40px rgba(59, 130, 246, 0.25)";
+          e.currentTarget.style.borderColor = "#3B82F6";
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.transform = "translateY(0)";
+          e.currentTarget.style.boxShadow = "0 8px 24px rgba(0, 0, 0, 0.1)";
+          e.currentTarget.style.borderColor = "#E0F2FE";
+        }}
+      >
+        {isCompleted && (
+          <Box
+            style={{
+              position: "absolute",
+              top: 20,
+              right: 20,
+              zIndex: 10,
+              backgroundColor: "#10B981",
+              borderRadius: "50%",
+              padding: 12,
+              boxShadow: "0 4px 12px rgba(16, 185, 129, 0.4)",
+            }}
+          >
+            <IconCheck size={32} color="white" stroke={3} />
+          </Box>
+        )}
+
+        <AspectRatio
+          ratio={16 / 9}
+          style={{
+            borderRadius: 16,
+            overflow: "hidden",
+            marginBottom: 20,
+          }}
+        >
+          <Image
+            src={article.image}
+            alt={article.title}
+            style={{
+              objectFit: "cover",
+              filter: isCompleted ? "none" : "brightness(1.05)",
+            }}
+          />
+        </AspectRatio>
+
+        <Text
+          className={jua.className}
+          component="h3"
+          style={{
+            fontSize: mobile ? "1.8rem" : "2rem",
+            fontWeight: 400,
+            color: "#1E293B",
+            margin: 0,
+            marginBottom: 16,
+            lineHeight: 1.3,
+          }}
+        >
           {article.title}
         </Text>
-      </Group>
 
-      <Text className={classes.desc}>{article.desc}</Text>
+        <Text
+          size={mobile ? "md" : "lg"}
+          c="#64748B"
+          style={{
+            lineHeight: 1.7,
+            marginBottom: "1.5rem",
+            fontSize: mobile ? "1rem" : "1.1rem",
+          }}
+        >
+          {article.desc}
+        </Text>
 
-      <Button
-        component="a"
-        href={article.href}
-        fullWidth
-        mt="md"
-        radius="xl"
-        className={`${jua.className} ${classes.cta}`}
-      >
-        Let’s go!
-      </Button>
-    </Card>
-  ));
+        <Button
+          fullWidth
+          mt="md"
+          radius="xl"
+          size="xl"
+          rightSection={<IconArrowRight size={24} />}
+          className={jua.className}
+          onClick={(e) => {
+            e.stopPropagation();
+            router.push(article.href);
+          }}
+          style={{
+            background: isCompleted
+              ? "linear-gradient(135deg, #10B981 0%, #059669 100%)"
+              : "linear-gradient(135deg, #3B82F6 0%, #2563EB 100%)",
+            fontSize: mobile ? "1.2rem" : "1.3rem",
+            fontWeight: 400,
+            height: mobile ? 56 : 64,
+            boxShadow: isCompleted
+              ? "0 6px 16px rgba(16, 185, 129, 0.35)"
+              : "0 6px 16px rgba(59, 130, 246, 0.35)",
+            transition: "all 0.2s ease",
+            border: "none",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = "translateY(-2px)";
+            e.currentTarget.style.boxShadow = isCompleted
+              ? "0 8px 24px rgba(16, 185, 129, 0.5)"
+              : "0 8px 24px rgba(59, 130, 246, 0.5)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = "translateY(0)";
+            e.currentTarget.style.boxShadow = isCompleted
+              ? "0 6px 16px rgba(16, 185, 129, 0.35)"
+              : "0 6px 16px rgba(59, 130, 246, 0.35)";
+          }}
+        >
+          {isCompleted ? "Play Again" : "Let's Go!"}
+        </Button>
+      </Card>
+    );
+  });
 
   return (
-    <Container py="xl">
-      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={{ base: "md", sm: "lg" }}>
+    <Container py="xl" px={mobile ? "md" : 0} size="100%">
+      <SimpleGrid
+        cols={{ base: 1, sm: 2, lg: 3 }}
+        spacing={{ base: "xl", sm: 32, lg: 40 }}
+      >
         {cards}
       </SimpleGrid>
     </Container>
