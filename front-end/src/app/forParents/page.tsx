@@ -162,10 +162,6 @@ export default function ForParents() {
               marginBottom: "1rem",
               boxShadow: "0 2px 8px rgba(0, 0, 0, 0.05)",
               transition: "all 0.2s ease",
-              "&[data-active]": {
-                boxShadow: "0 8px 24px rgba(59, 130, 246, 0.15)",
-                borderColor: "#3B82F6",
-              },
             },
             control: {
               padding: mobile ? "1.5rem" : "2rem",
@@ -206,7 +202,12 @@ export default function ForParents() {
                 >
                   You've most likely heard of <strong>ChatGPT</strong> and{" "}
                   <strong>Copilot</strong> — examples of what's known as{" "}
-                  <Badge size="lg" variant="light" color="blue">
+                  <Badge
+                    size="lg"
+                    variant="light"
+                    color="blue"
+                    component="span"
+                  >
                     Generative AI
                   </Badge>
                   . These are applications that predict the next word to
