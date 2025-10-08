@@ -17,6 +17,7 @@ type ChallengeItem = {
   image: string;
   desc: string;
   href: string;
+  status?: string;
 };
 
 export default function ChallengePage() {
@@ -50,6 +51,15 @@ export default function ChallengePage() {
       default:
         return "Module";
     }
+  };
+
+  // TUTORIAL CARD - Always shows first
+  const tutorialCard: ChallengeItem = {
+    title: "🎓 Tutorial",
+    image: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800",
+    desc: "New to this? Learn the basics with 10 practice questions. Perfect for beginners!",
+    href: `/challenges/${module}/tutorial`,
+    status: "tutorial",
   };
 
   useEffect(() => {
@@ -128,6 +138,9 @@ export default function ChallengePage() {
     );
   }
 
+  // Add tutorial card at the beginning
+  const allChallenges = [tutorialCard, ...data];
+
   return (
     <main
       style={{
@@ -184,7 +197,7 @@ export default function ChallengePage() {
           </Text>
         </Stack>
 
-        <ArticlesCardsGrid data={data} />
+        <ArticlesCardsGrid data={allChallenges} />
       </Container>
     </main>
   );
