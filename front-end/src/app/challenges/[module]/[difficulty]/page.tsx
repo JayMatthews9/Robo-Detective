@@ -152,7 +152,7 @@ export default function ChallengeDifficultyPage() {
             }}
           >
             {displayModule}
-          </Title>
+          </Title> 
 
           <Text
             size={mobile ? "md" : "lg"}
