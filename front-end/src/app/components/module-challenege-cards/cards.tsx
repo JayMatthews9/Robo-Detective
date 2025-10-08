@@ -12,6 +12,7 @@ import {
   SimpleGrid,
   Text,
   Box,
+  Badge,
 } from "@mantine/core";
 import { Jua } from "next/font/google";
 import { IconArrowRight, IconCheck } from "@tabler/icons-react";
@@ -120,6 +121,25 @@ export function ArticlesCardsGrid({ data }: ArticlesCardsGridProps) {
         >
           {article.title}
         </Text>
+
+        {article.title === "Text: Real vs AI" && (
+          <Badge
+            size="lg" // bigger size
+            radius="xl"
+            variant="gradient"
+            gradient={{ from: "#EF4444", to: "#B91C1C", deg: 135 }} // red gradient
+            style={{
+              paddingLeft: 16,
+              paddingRight: 16,
+              fontWeight: 700, // bold text
+              fontSize: 12, // bigger font
+              paddingBottom: 2,
+              textTransform: "uppercase", // optional: to make it more "important"
+            }}
+          >
+            ⚠️ Advanced Module
+          </Badge>
+        )}
 
         <Text
           size={mobile ? "md" : "lg"}

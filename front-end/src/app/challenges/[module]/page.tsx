@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Container, Group, Text, Title, Stack } from "@mantine/core";
+import { Container, Group, Text, Title, Stack, Badge } from "@mantine/core";
 import { ArticlesCardsGrid } from "../../components/module-challenege-cards/cards";
 import { useParams } from "next/navigation";
 import { Jua } from "next/font/google";
@@ -185,6 +185,25 @@ export default function ChallengePage() {
               {getModuleName(module || "")}
             </Title>
           </Group>
+
+          {getModuleName(module || "") === "Text Detection" && (
+            <Badge
+              size="xl" // bigger size
+              radius="xl"
+              variant="gradient"
+              gradient={{ from: "#EF4444", to: "#B91C1C", deg: 135 }} // red gradient
+              style={{
+                paddingLeft: 16,
+                paddingRight: 16,
+                fontWeight: 700, // bold text
+                fontSize: 16, // bigger font
+                paddingBottom: 5,
+                textTransform: "uppercase", // optional: to make it more "important"
+              }}
+            >
+              ⚠️ Advanced Module – Experts Only
+            </Badge>
+          )}
 
           <Text
             size={mobile ? "lg" : "xl"}
