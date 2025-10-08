@@ -35,6 +35,7 @@ import {
   IconShieldHalf,
   IconAlertCircle,
 } from "@tabler/icons-react";
+import { TUTORIAL_QUESTIONS } from "../mockData/tutorialQuestions";
 
 interface SlideData {
   QuestionOrder: number;
@@ -76,6 +77,12 @@ export function PasswordGamePanel({
   const [error, setError] = useState(false);
   const [countdown, setCountdown] = useState(10);
 
+  // Tutorial mode states
+  const [isTutorialMode, setIsTutorialMode] = useState(false);
+  const [tutorialAnswers, setTutorialAnswers] = useState<{
+    [key: number]: boolean;
+  }>({});
+
   const params = useParams();
 
   const game_module = Array.isArray(params.module)
@@ -88,6 +95,9 @@ export function PasswordGamePanel({
   const gameID = game_param.split("-")[1]
     ? Number(game_param.split("-")[1])
     : 1;
+
+  // USE PROPS difficulty, not URL params!
+  const isTutorial = difficulty === "tutorial";
 
   // Countdown timer for error state
   useEffect(() => {
@@ -140,6 +150,39 @@ export function PasswordGamePanel({
 
       const ai = strengthValue <= 2;
 
+      // TUTORIAL MODE - Handle locally without API
+      if (isTutorialMode) {
+        const correctAnswer = tutorialAnswers[question_number];
+        const isCorrect = ai === correctAnswer;
+
+        // Award points for correct answers (10 points per question)
+        if (isCorrect) {
+          setScore((prevScore) => prevScore + 10);
+        }
+
+        setTimeout(() => {
+          setShowFeedback(false);
+
+          if (embla) {
+            const lastIndex = slidesData.length - 1;
+            const hasNext = embla.canScrollNext();
+
+            // Check if we're on the last question
+            if (currentSlide === lastIndex) {
+              setFinished(true);
+            } else if (hasNext) {
+              const nextIndex = currentSlide + 1;
+              embla.scrollTo(nextIndex);
+              setCurrentSlide(nextIndex);
+              setSelectedStrength(3); // Reset slider
+            }
+          }
+        }, 800);
+
+        return; // Don't call API in tutorial mode
+      }
+
+      // NORMAL MODE - Call API as usual
       const res = await fetch("http://localhost:8080/api/game/guess", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -191,6 +234,53 @@ export function PasswordGamePanel({
 
   async function getPasswordGame() {
     try {
+      console.log("=== PASSWORD TUTORIAL DEBUG ===");
+      console.log("difficulty prop:", difficulty);
+      console.log("isTutorial:", isTutorial);
+      console.log("game_module:", game_module);
+
+      // ===== TUTORIAL CHECK - USE PROPS! =====
+      if (isTutorial) {
+        console.log("Loading tutorial questions...");
+        const tutorialQuestions = TUTORIAL_QUESTIONS[game_module];
+        console.log("Tutorial questions found:", tutorialQuestions);
+
+        if (!tutorialQuestions || tutorialQuestions.length === 0) {
+          console.error("No tutorial questions found!");
+          setError(true);
+          return;
+        }
+
+        // Create answer map for validation
+        const answerMap: { [key: number]: boolean } = {};
+        tutorialQuestions.forEach((q) => {
+          answerMap[q.id] = q.isAI;
+        });
+
+        const formattedQuestions = tutorialQuestions.map((q) => ({
+          QuestionOrder: q.id,
+          TextContent: q.content,
+          ChallengeID: 0,
+        }));
+
+        console.log("Setting tutorial data:", formattedQuestions);
+
+        setSlidesData(formattedQuestions);
+        setTutorialAnswers(answerMap); // Store correct answers
+        setIsTutorialMode(true); // Set tutorial mode flag
+        setScore(0);
+        setFinished(false);
+        setCurrentSlide(0);
+        setStarted(true);
+        return;
+      }
+      // ===== END TUTORIAL CHECK =====
+
+      console.log("Loading from API...");
+
+      // Normal API call for regular challenges
+      setIsTutorialMode(false);
+
       const res = await fetch("http://localhost:8080/api/game", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -499,12 +589,13 @@ export function PasswordGamePanel({
             {/* Submit Button */}
             <Button
               onClick={() => {
-                if (childId != null) {
+                // In tutorial mode, childId can be null
+                if (isTutorialMode || childId != null) {
                   const currentData = slidesData[currentSlide];
                   handleGuess(
                     selectedStrength,
-                    childId,
-                    gameID,
+                    childId ?? 0,
+                    isTutorialMode ? 0 : gameID,
                     game_module,
                     currentData.QuestionOrder
                   );
@@ -514,7 +605,9 @@ export function PasswordGamePanel({
               radius="xl"
               fullWidth
               leftSection={<IconKey size={20} />}
-              disabled={finished || childId == null || showFeedback}
+              disabled={
+                (!isTutorialMode && childId == null) || finished || showFeedback
+              }
               style={{
                 background: "linear-gradient(135deg, #F97316 0%, #EA580C 100%)",
                 height: 50,

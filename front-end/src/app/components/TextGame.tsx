@@ -20,6 +20,8 @@ import {
   Container,
   Transition,
   RingProgress,
+  List,
+  ThemeIcon,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { TextGameCard } from "./TextGameCard";
@@ -31,12 +33,18 @@ import {
   IconSparkles,
   IconTrophy,
   IconAlertCircle,
+  IconCheck,
+  IconX,
+  IconBulb,
+  IconTarget,
 } from "@tabler/icons-react";
+import { TUTORIAL_QUESTIONS } from "../mockData/tutorialQuestions";
 
 interface SlideData {
   QuestionOrder: number;
   TextContent: string;
   ChallengeID: number;
+  questionData?: any;
 }
 
 interface TextGamePanelProps {
@@ -61,10 +69,19 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
   const [error, setError] = useState(false);
   const [countdown, setCountdown] = useState(10);
 
-  // Determine if module is image-based
+  // Tutorial mode states
+  const [isTutorialMode, setIsTutorialMode] = useState(false);
+  const [tutorialAnswers, setTutorialAnswers] = useState<{
+    [key: number]: boolean;
+  }>({});
+  const [showExplanation, setShowExplanation] = useState(false);
+  const [currentExplanation, setCurrentExplanation] = useState("");
+  const [correctAnswers, setCorrectAnswers] = useState(0);
+  const [totalAnswers, setTotalAnswers] = useState(0);
+  const [wasCorrect, setWasCorrect] = useState(false);
+
   const isImageModule = module.toLowerCase().includes("image");
 
-  // Set colors based on module type
   const bgGradient = isImageModule
     ? "linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 50%, #F0FDF4 100%)"
     : "linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 50%, #F5F3FF 100%)";
@@ -90,7 +107,9 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
     ? Number(game_param.split("-")[1])
     : 1;
 
-  // Countdown timer for error state
+  // USE PROPS difficulty, not URL params!
+  const isTutorial = difficulty === "tutorial";
+
   useEffect(() => {
     if (error && countdown > 0) {
       const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
@@ -114,7 +133,11 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
           justifyContent: "center",
         }}
       >
-        <TextGameCard imageOrText={item.TextContent} />
+        <TextGameCard
+          imageOrText={item.TextContent}
+          isTutorial={isTutorialMode}
+          tips={item.questionData?.tips || []}
+        />
       </Paper>
     </Carousel.Slide>
   ));
@@ -129,6 +152,54 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
     try {
       setShowFeedback(true);
 
+      // TUTORIAL MODE - Handle locally without API
+      if (isTutorialMode) {
+        const correctAnswer = tutorialAnswers[question_number];
+        const isCorrect = ai === correctAnswer;
+
+        setWasCorrect(isCorrect);
+        setTotalAnswers((prev) => prev + 1);
+
+        // Award points for correct answers (10 points per question)
+        if (isCorrect) {
+          setScore((prevScore) => prevScore + 10);
+          setCorrectAnswers((prev) => prev + 1);
+        }
+
+        // Get the full question data for explanation
+        const currentQuestionData = slidesData[currentSlide].questionData;
+        if (currentQuestionData) {
+          setCurrentExplanation(currentQuestionData.explanation);
+          setShowExplanation(true);
+        }
+
+        setTimeout(() => {
+          setShowFeedback(false);
+
+          // Keep explanation visible for 4 seconds
+          setTimeout(() => {
+            setShowExplanation(false);
+
+            if (embla) {
+              const lastIndex = slidesData.length - 1;
+              const hasNext = embla.canScrollNext();
+
+              // Check if we're on the last question
+              if (currentSlide === lastIndex) {
+                setFinished(true);
+              } else if (hasNext) {
+                const nextIndex = currentSlide + 1;
+                embla.scrollTo(nextIndex);
+                setCurrentSlide(nextIndex);
+              }
+            }
+          }, 4000);
+        }, 800);
+
+        return; // Don't call API in tutorial mode
+      }
+
+      // NORMAL MODE - Call API as usual
       const res = await fetch("http://localhost:8080/api/game/guess", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -179,6 +250,56 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
 
   async function getTextGame() {
     try {
+      console.log("=== TUTORIAL DEBUG ===");
+      console.log("difficulty prop:", difficulty);
+      console.log("isTutorial:", isTutorial);
+      console.log("game_module:", game_module);
+
+      // ===== TUTORIAL CHECK - USE PROPS! =====
+      if (isTutorial) {
+        console.log("Loading tutorial questions...");
+        const tutorialQuestions = TUTORIAL_QUESTIONS[game_module];
+        console.log("Tutorial questions found:", tutorialQuestions);
+
+        if (!tutorialQuestions || tutorialQuestions.length === 0) {
+          console.error("No tutorial questions found!");
+          setError(true);
+          return;
+        }
+
+        // Create answer map for validation
+        const answerMap: { [key: number]: boolean } = {};
+        tutorialQuestions.forEach((q) => {
+          answerMap[q.id] = q.isAI;
+        });
+
+        const formattedQuestions = tutorialQuestions.map((q) => ({
+          QuestionOrder: q.id,
+          TextContent: q.content,
+          ChallengeID: 0,
+          questionData: q, // Store full question data including tips and explanations
+        }));
+
+        console.log("Setting tutorial data:", formattedQuestions);
+
+        setSlidesData(formattedQuestions);
+        setTutorialAnswers(answerMap); // Store correct answers
+        setIsTutorialMode(true); // Set tutorial mode flag
+        setScore(0);
+        setCorrectAnswers(0);
+        setTotalAnswers(0);
+        setFinished(false);
+        setCurrentSlide(0);
+        setStarted(true);
+        return;
+      }
+      // ===== END TUTORIAL CHECK =====
+
+      console.log("Loading from API...");
+
+      // Normal API call for regular challenges
+      setIsTutorialMode(false);
+
       const res = await fetch("http://localhost:8080/api/game", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -192,7 +313,6 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
 
       const result = await res.json();
 
-      // Check if we got valid data
       if (!result || !Array.isArray(result) || result.length === 0) {
         setError(true);
         return;
@@ -224,7 +344,9 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
   const progressPercent =
     slidesData.length > 0 ? ((currentSlide + 1) / slidesData.length) * 100 : 0;
 
-  // Error state
+  const accuracyPercent =
+    totalAnswers > 0 ? Math.round((correctAnswers / totalAnswers) * 100) : 0;
+
   if (error) {
     return (
       <Container size="md" px={mobile ? "md" : "lg"} py={mobile ? "md" : "lg"}>
@@ -317,7 +439,6 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
           </Stack>
         ) : !finished ? (
           <Stack gap="md">
-            {/* Progress Section */}
             <Group justify="space-between" mb="xs">
               <Text size="sm" fw={600} c="#64748B">
                 Question {currentSlide + 1} of {slidesData.length}
@@ -344,7 +465,6 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
               style={{ backgroundColor: progressBg }}
             />
 
-            {/* Question Carousel */}
             <Box my="xs">
               <Carousel
                 getEmblaApi={setEmbla}
@@ -362,21 +482,20 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
               </Carousel>
             </Box>
 
-            {/* Instruction Text */}
             <Text ta="center" size="lg" fw={600} c="#1e293b" mt="xs">
               Was this made by AI or by a human?
             </Text>
 
-            {/* Answer Buttons */}
             <Group justify="center" gap={mobile ? "sm" : "md"}>
               <Button
                 onClick={() => {
-                  if (childId != null) {
+                  // In tutorial mode, childId can be null
+                  if (isTutorialMode || childId != null) {
                     const currentData = slidesData[currentSlide];
                     handleGuess(
                       true,
-                      childId,
-                      gameID,
+                      childId ?? 0,
+                      isTutorialMode ? 0 : gameID,
                       game_module,
                       currentData.QuestionOrder
                     );
@@ -385,7 +504,12 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
                 size="lg"
                 radius="xl"
                 leftSection={<IconRobot size={20} />}
-                disabled={finished || childId == null || showFeedback}
+                disabled={
+                  (!isTutorialMode && childId == null) ||
+                  finished ||
+                  showFeedback ||
+                  showExplanation
+                }
                 style={{
                   background:
                     "linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)",
@@ -413,12 +537,13 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
 
               <Button
                 onClick={() => {
-                  if (childId != null) {
+                  // In tutorial mode, childId can be null
+                  if (isTutorialMode || childId != null) {
                     const currentData = slidesData[currentSlide];
                     handleGuess(
                       false,
-                      childId,
-                      gameID,
+                      childId ?? 0,
+                      isTutorialMode ? 0 : gameID,
                       game_module,
                       currentData.QuestionOrder
                     );
@@ -427,7 +552,12 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
                 size="lg"
                 radius="xl"
                 leftSection={<IconUser size={20} />}
-                disabled={finished || childId == null || showFeedback}
+                disabled={
+                  (!isTutorialMode && childId == null) ||
+                  finished ||
+                  showFeedback ||
+                  showExplanation
+                }
                 style={{
                   background:
                     "linear-gradient(135deg, #10B981 0%, #059669 100%)",
@@ -454,7 +584,6 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
               </Button>
             </Group>
 
-            {/* Feedback Animation */}
             <Transition mounted={showFeedback} transition="fade" duration={300}>
               {(styles) => (
                 <Text
@@ -464,12 +593,217 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
                   fw={600}
                   c={feedbackColor}
                 >
-                  Great choice! ✨
+                  {wasCorrect ? "Correct! ✨" : "Not quite! 💭"}
                 </Text>
               )}
             </Transition>
+
+            {showExplanation && (
+              <Paper
+                p="lg"
+                radius="lg"
+                style={{
+                  backgroundColor: wasCorrect ? "#F0FDF4" : "#FEF3C7",
+                  border: `2px solid ${wasCorrect ? "#10B981" : "#F59E0B"}`,
+                  marginTop: "8px",
+                }}
+              >
+                <Stack gap="sm">
+                  <Group gap="xs">
+                    <IconBulb
+                      size={24}
+                      color={wasCorrect ? "#059669" : "#D97706"}
+                    />
+                    <Text
+                      size="lg"
+                      fw={700}
+                      c={wasCorrect ? "#059669" : "#D97706"}
+                    >
+                      {wasCorrect ? "Great job!" : "Learning opportunity!"}
+                    </Text>
+                  </Group>
+                  <Text size="md" c="#1e293b" style={{ lineHeight: 1.6 }}>
+                    {currentExplanation}
+                  </Text>
+                </Stack>
+              </Paper>
+            )}
+          </Stack>
+        ) : isTutorialMode ? (
+          // Tutorial Summary Screen
+          <Stack
+            gap="lg"
+            align="center"
+            justify="center"
+            style={{ minHeight: "400px" }}
+          >
+            <IconTrophy size={64} color="#F59E0B" />
+
+            <Title
+              order={2}
+              ta="center"
+              style={{
+                background: `linear-gradient(135deg, ${gradientFrom} 0%, ${gradientTo} 100%)`,
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                fontSize: "2rem",
+                fontWeight: 700,
+              }}
+            >
+              Well Done! You're Getting Better! 🎉
+            </Title>
+
+            <Paper
+              p="xl"
+              radius="xl"
+              style={{
+                backgroundColor: "white",
+                border: `2px solid ${borderColor}`,
+                boxShadow: "0 4px 16px rgba(0, 0, 0, 0.08)",
+                width: "100%",
+                maxWidth: 500,
+              }}
+            >
+              <Stack align="center" gap="lg">
+                <Text size="md" c="#64748B" fw={500} ta="center">
+                  Your Tutorial Results
+                </Text>
+
+                <Group gap="xl" justify="center">
+                  <Stack align="center" gap="xs">
+                    <RingProgress
+                      size={120}
+                      thickness={12}
+                      sections={[
+                        { value: accuracyPercent, color: gradientFrom },
+                      ]}
+                      label={
+                        <Text size="xl" fw={700} ta="center" c={gradientFrom}>
+                          {accuracyPercent}%
+                        </Text>
+                      }
+                    />
+                    <Text size="sm" c="#64748B" fw={500}>
+                      Accuracy
+                    </Text>
+                  </Stack>
+
+                  <Stack align="center" gap="xs">
+                    <Badge
+                      size="xl"
+                      radius="md"
+                      variant="gradient"
+                      gradient={{ from: "#FCD34D", to: "#F59E0B", deg: 135 }}
+                      style={{
+                        fontSize: "1.8rem",
+                        fontWeight: 700,
+                        padding: "16px 28px",
+                      }}
+                    >
+                      {score}
+                    </Badge>
+                    <Text size="sm" c="#64748B" fw={500}>
+                      Points Earned
+                    </Text>
+                  </Stack>
+                </Group>
+
+                <Stack gap="xs" style={{ width: "100%" }}>
+                  <Group gap="xs">
+                    <ThemeIcon size="sm" radius="xl" color="green">
+                      <IconCheck size={14} />
+                    </ThemeIcon>
+                    <Text size="sm" c="#1e293b">
+                      {correctAnswers} correct out of {totalAnswers}
+                    </Text>
+                  </Group>
+                  {totalAnswers - correctAnswers > 0 && (
+                    <Group gap="xs">
+                      <ThemeIcon size="sm" radius="xl" color="orange">
+                        <IconX size={14} />
+                      </ThemeIcon>
+                      <Text size="sm" c="#1e293b">
+                        {totalAnswers - correctAnswers} to review
+                      </Text>
+                    </Group>
+                  )}
+                </Stack>
+              </Stack>
+            </Paper>
+
+            <Paper
+              p="lg"
+              radius="lg"
+              style={{
+                backgroundColor: "#EFF6FF",
+                border: "2px solid #3B82F6",
+                width: "100%",
+                maxWidth: 500,
+              }}
+            >
+              <Stack gap="md">
+                <Group gap="xs">
+                  <IconTarget size={24} color="#3B82F6" />
+                  <Text size="md" fw={700} c="#1e293b">
+                    Key Takeaways:
+                  </Text>
+                </Group>
+                <List spacing="xs" size="sm" c="#475569">
+                  <List.Item>
+                    Look for repetitive or overly formal language
+                  </List.Item>
+                  <List.Item>
+                    Check if the content has personality and specific details
+                  </List.Item>
+                  <List.Item>
+                    Notice generic phrases vs. unique human expressions
+                  </List.Item>
+                  <List.Item>
+                    Practice makes perfect - keep challenging yourself!
+                  </List.Item>
+                </List>
+              </Stack>
+            </Paper>
+
+            <Text size="md" c="#64748B" ta="center" maw={400}>
+              Ready for more? Try our other modules to see how good you can get!
+            </Text>
+
+            <Button
+              onClick={returnToMenu}
+              size="lg"
+              radius="xl"
+              style={{
+                background: `linear-gradient(135deg, ${gradientFrom} 0%, ${gradientTo} 100%)`,
+                minWidth: 240,
+                height: 56,
+                fontSize: "1.1rem",
+                fontWeight: 600,
+                boxShadow: `0 4px 12px ${
+                  isImageModule
+                    ? "rgba(16, 185, 129, 0.3)"
+                    : "rgba(139, 92, 246, 0.3)"
+                }`,
+                transition: "all 0.2s ease",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = "translateY(-2px)";
+                e.currentTarget.style.boxShadow = isImageModule
+                  ? "0 6px 20px rgba(16, 185, 129, 0.4)"
+                  : "0 6px 20px rgba(139, 92, 246, 0.4)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = "translateY(0)";
+                e.currentTarget.style.boxShadow = isImageModule
+                  ? "0 4px 12px rgba(16, 185, 129, 0.3)"
+                  : "0 4px 12px rgba(139, 92, 246, 0.3)";
+              }}
+            >
+              Choose Another Challenge
+            </Button>
           </Stack>
         ) : (
+          // Normal Mode Finish Screen
           <Stack
             gap="lg"
             align="center"
