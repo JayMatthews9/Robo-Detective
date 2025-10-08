@@ -50,5 +50,7 @@ func main() {
 
 	r.GET("/api/dashboard/leaderboard", getLeaderBoard(sqlDB))
 
+	r.POST("/api/passwordEstimate", estimatePassword())
+
 	r.Run(":8080")
 }
