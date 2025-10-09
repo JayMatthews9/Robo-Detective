@@ -137,7 +137,6 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
           imageOrText={item.TextContent}
           isTutorial={isTutorialMode}
           tips={item.questionData?.tips || []}
-          gameModule={game_module} // Changed to gameModule
         />
       </Paper>
     </Carousel.Slide>
@@ -200,7 +199,6 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
         return; // Don't call API in tutorial mode
       }
 
-      // NORMAL MODE - Call API as usual
       const res = await fetch("http://localhost:8080/api/game/guess", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -214,34 +212,57 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
       });
 
       const result = await res.json();
-      setScore(result.totalPoints || result.score || 0);
+
+      // Check correctness based on points_awarded
+      const isCorrect = result.points_awarded > 0;
+      setWasCorrect(isCorrect);
+
+      // Update score with totalPoints from API
+      setScore(result.totalPoints || 0);
+
+      // Prepare feedback message
+
+      // Use explanation from API or fallback to slide data explanation
+      const explanationText =
+        result.explanation ||
+        slidesData[currentSlide]?.questionData?.explanation ||
+        "";
+
+      // Combine feedback and explanation
+
+      setCurrentExplanation(explanationText);
+      setShowExplanation(true);
 
       setTimeout(() => {
         setShowFeedback(false);
 
-        if (embla) {
-          const lastIndex = slidesData.length - 1;
-          const hasNext = embla.canScrollNext();
+        setTimeout(() => {
+          setShowExplanation(false);
 
-          if (!result.finished) {
-            if (hasNext) {
-              const nextIndex = currentSlide + 1;
-              embla.scrollTo(nextIndex);
-              setCurrentSlide(nextIndex);
-            }
-            setFinished(false);
-          } else {
-            if (currentSlide === lastIndex) {
-              setFinished(true);
+          if (embla) {
+            const lastIndex = slidesData.length - 1;
+            const hasNext = embla.canScrollNext();
+
+            if (!result.finished) {
+              if (hasNext) {
+                const nextIndex = currentSlide + 1;
+                embla.scrollTo(nextIndex);
+                setCurrentSlide(nextIndex);
+              }
+              setFinished(false);
             } else {
-              embla.scrollTo(lastIndex);
-              setCurrentSlide(lastIndex);
-              setFinished(true);
+              if (currentSlide === lastIndex) {
+                setFinished(true);
+              } else {
+                embla.scrollTo(lastIndex);
+                setCurrentSlide(lastIndex);
+                setFinished(true);
+              }
             }
+          } else {
+            setFinished(result.finished);
           }
-        } else {
-          setFinished(result.finished);
-        }
+        }, 4000);
       }, 800);
     } catch (err) {
       console.error(err);
@@ -319,10 +340,28 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
         return;
       }
 
-      setSlidesData(result);
-      setScore(result.score || 0);
-      setFinished(result.finished || false);
-      setCurrentSlide(result.slide || 0);
+      const formattedQuestions = result.map((q: any) => ({
+        QuestionOrder: q.question_order,
+        TextContent: q.text_content,
+        ChallengeID: q.challenge_id,
+        questionData: {
+          tips: q.tips || [],
+          explanation: q.explanation,
+        },
+      }));
+
+      setSlidesData(formattedQuestions);
+
+      // You don't have score, finished, or slide in this response — remove these lines:
+      // setScore(result.score || 0);
+      // setFinished(result.finished || false);
+      // setCurrentSlide(result.slide || 0);
+
+      // You may want to reset these manually or keep their previous values
+      setScore(0);
+      setFinished(false);
+      setCurrentSlide(0);
+
       setStarted(true);
     } catch (err) {
       console.error("Error fetching game:", err);
@@ -475,7 +514,7 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
                   dragFree: false,
                   slidesToScroll: 1,
                   loop: false,
-                  watchDrag: false, // Add this - disables mouse/touch dragging
+                  watchDrag: false, // Disables mouse/touch dragging
                 }}
                 withControls={false}
                 style={{ cursor: "default" }}

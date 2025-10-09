@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"log"
 	"os"
@@ -341,94 +342,124 @@ func FetchOnlineSafetyStats(db *sql.DB) (*OnlineSafetyStats, error) {
 	}, nil
 }
 
-func FetchChallengeQuestions(db *sql.DB, challengeID int , module string) ([]GameQuestion, error) {
-	 query := `
+func FetchChallengeQuestions(db *sql.DB, challengeID int, module string) ([]GameQuestion, error) {
+    query := `
     SELECT
-    cq.display_order AS question_order,
-    COALESCE(ti.text_content, pi.password_text, ii.content_url) AS content,
-    c.points_max,
-    COALESCE(
-        ti.label_real_ai::text,     -- text items
-        pi.strength_label::text,    -- password items
-        ii.label_real_ai::text      -- image items (fixed)
-    ) AS answer,
-    cq.challenge_id
-FROM challenge_question cq
-JOIN challenge c ON cq.challenge_id = c.challenge_id
-JOIN module m ON c.module_id = m.module_id
-LEFT JOIN text_item ti ON cq.text_item_id = ti.text_item_id
-LEFT JOIN password_item pi ON cq.password_item_id = pi.password_item_id
-LEFT JOIN image_item ii ON cq.image_item_id = ii.image_item_id
-WHERE m.code = $1
-  AND c.display_order = $2
-ORDER BY cq.display_order;
-;
+        cq.display_order AS question_order,
+        COALESCE(ti.text_content, pi.password_text, ii.content_url) AS content,
+        c.points_max,
+        COALESCE(
+            ti.label_real_ai::text,
+            pi.strength_label::text,
+            ii.label_real_ai::text
+        ) AS answer,
+        cq.challenge_id,
+        COALESCE(pi.explanation, ti.explanation, ii.explanation) AS explanation,
+        COALESCE(pi.tips, ti.tips, ii.tips) AS tips
+    FROM challenge_question cq
+    JOIN challenge c ON cq.challenge_id = c.challenge_id
+    JOIN module m ON c.module_id = m.module_id
+    LEFT JOIN text_item ti ON cq.text_item_id = ti.text_item_id
+    LEFT JOIN password_item pi ON cq.password_item_id = pi.password_item_id
+    LEFT JOIN image_item ii ON cq.image_item_id = ii.image_item_id
+    WHERE m.code = $1
+      AND c.display_order = $2
+    ORDER BY cq.display_order;
     `
 
-	rows, err := db.Query(query, module, challengeID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
+    rows, err := db.Query(query, module, challengeID)
+    if err != nil {
+        return nil, err
+    }
+    defer rows.Close()
 
-	var questions []GameQuestion
+    var questions []GameQuestion
 
-	for rows.Next() {
-		var q GameQuestion
-		if err := rows.Scan(&q.QuestionOrder, &q.Content, &q.PointsMax, &q.Answer, &q.ChallengeID); err != nil {
+    for rows.Next() {
+        var q GameQuestion
+        var explanation, tipsJSON sql.NullString
+        
+        if err := rows.Scan(
+            &q.QuestionOrder, 
+            &q.Content, 
+            &q.PointsMax, 
+            &q.Answer, 
+            &q.ChallengeID,
+            &explanation,
+            &tipsJSON,
+        ); err != nil {
             return nil, err
         }
-		questions = append(questions, q)
-	}
+        
+        // Handle explanation
+        if explanation.Valid {
+            q.Explanation = explanation.String
+        }
+        
+        // Parse tips JSON string into []Tip
+        if tipsJSON.Valid && tipsJSON.String != "" {
+            var tips []Tip
+            if err := json.Unmarshal([]byte(tipsJSON.String), &tips); err != nil {
+                // If parsing fails, set empty array
+                q.Tips = []Tip{}
+            } else {
+                q.Tips = tips
+            }
+        } else {
+            q.Tips = []Tip{} // Empty array if no tips
+        }
+        
+        questions = append(questions, q)
+    }
 
-	if err = rows.Err(); err != nil {
-		return nil, err
-	}
+    if err = rows.Err(); err != nil {
+        return nil, err
+    }
 
-	return questions, nil
+    return questions, nil
 }
 
-func GetTotalPoints(db *sql.DB, childID int, challengeID int) (int, error) {
+func GetTotalPoints(db *sql.DB, childID int) (int, error) {
 	var total int
 	query := `
 		SELECT COALESCE(SUM(points_awarded), 0)
 		FROM question_response
-		WHERE child_id = $1 AND challenge_id = $2
+		WHERE child_id = $1;
 	`
-	err := db.QueryRow(query, childID, challengeID).Scan(&total)
+	err := db.QueryRow(query, childID).Scan(&total)
 	return total, err
 }
 
-func SaveQuestionResponse(db *sql.DB, childID int, challengeID int, cqID int, selectedLabel string, isCorrect bool, points int) error {
-	// Step 1: Check if there's already a correct response for this child and question
-	var existingCorrect bool
-	queryCheck := `
+func SaveQuestionResponse(db *sql.DB, childID int, challengeID int, cqID int, selectedLabel string, isCorrect bool, points int, moduleCode string) error {
+    // Step 1: Check if there's already a correct response for this child, question, AND module
+    var existingCorrect bool
+    queryCheck := `
         SELECT EXISTS (
             SELECT 1
             FROM question_response
-            WHERE child_id = $1 AND challenge_id = $2 AND cq_id = $3 AND is_correct = TRUE
+            WHERE child_id = $1 AND challenge_id = $2 AND cq_id = $3 AND module_code = $4 AND is_correct = TRUE
         )
     `
-	err := db.QueryRow(queryCheck, childID, challengeID, cqID).Scan(&existingCorrect)
-	if err != nil {
-		return err
-	}
+    err := db.QueryRow(queryCheck, childID, challengeID, cqID, moduleCode).Scan(&existingCorrect)
+    if err != nil {
+        return err
+    }
 
-	// Step 2: If already answered correctly, do NOT save new points or response
-	if existingCorrect {
-		// Optional: you might want to save the attempt but with zero points or skip entirely
-		// For now, just skip saving to prevent point inflation
-		return nil
-	}
+    // Step 2: If already answered correctly for this module, skip saving new response
+    if existingCorrect {
+        return nil
+    }
 
-	// Step 3: Otherwise, insert the response as usual
-	queryInsert := `
-        INSERT INTO question_response (child_id, challenge_id, cq_id, selected_label, is_correct, points_awarded)
-        VALUES ($1, $2, $3, $4, $5, $6)
+    // Step 3: Insert the response including module_code
+    queryInsert := `
+        INSERT INTO question_response (child_id, challenge_id, cq_id, selected_label, is_correct, points_awarded, module_code)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
     `
-	_, err = db.Exec(queryInsert, childID, challengeID, cqID, selectedLabel, isCorrect, points)
-	return err
+    _, err = db.Exec(queryInsert, childID, challengeID, cqID, selectedLabel, isCorrect, points, moduleCode)
+    return err
 }
+
+
 
 func UpdateProgress(db *sql.DB, childID int, moduleCode string, challengeID int, questionIndex int, isComplete bool) error {
     // Step 1: Look up numeric module_id from code

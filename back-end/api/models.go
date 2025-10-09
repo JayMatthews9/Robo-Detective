@@ -42,18 +42,27 @@ type GameQuery struct {
 	Module string `json:"module" binding:"required"` 
 }
 
-type PublicQuestion struct {
-	QuestionOrder int
-	TextContent   string
-	ChallengeID   int
+type Tip struct {
+    Text      string `json:"text"`
+    Highlight string `json:"highlight,omitempty"`
 }
 
 type GameQuestion struct {
-	QuestionOrder int    `json:"question_order"`
-	Content       string `json:"content"`      // text, password, or image URL
-	PointsMax     int    `json:"points_max"`
-	Answer        string `json:"answer"`       // label (real/ai/weak/medium/strong)
-	ChallengeID   int  `json:"challenge_id"`
+    QuestionOrder int    `json:"question_order"`
+    Content       string `json:"content"`
+    PointsMax     int    `json:"points_max"`
+    Answer        string `json:"answer"`
+    ChallengeID   int    `json:"challenge_id"`
+    Explanation   string `json:"explanation"`
+    Tips          []Tip  `json:"tips"` // Changed from string to []Tip
+}
+
+type PublicQuestion struct {
+    QuestionOrder int    `json:"question_order"`
+    TextContent   string `json:"text_content"`
+    ChallengeID   int    `json:"challenge_id"`
+    Explanation   string `json:"explanation"`
+    Tips          []Tip  `json:"tips"` // Changed from string to []Tip
 }
 
 
@@ -64,6 +73,15 @@ type TextGameGuess struct {
 	QuestionNumber int  `json:"question_number"`
 	IsAI           bool `json:"ai"` // "ai" maps to IsAI field
 }
+
+type TextPwdGameGuess struct {
+	ChildID        int  `json:"child_id"`
+	ChallengeID    int  `json:"challenge_id"`
+	ModuleID       string  `json:"module_id"`
+	QuestionNumber int  `json:"question_number"`
+	PwdStrength           int `json:"strength_value"` // "ai" maps to IsAI field
+}
+
 
 // Challenge Information
 

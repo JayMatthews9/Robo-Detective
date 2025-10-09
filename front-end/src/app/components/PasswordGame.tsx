@@ -47,7 +47,8 @@ interface SlideData {
   QuestionOrder: number;
   TextContent: string;
   ChallengeID: number;
-  questionData?: any;
+  explanation?: string;
+  tips?: Array<{ text: string; highlight?: string }>;
 }
 
 interface PasswordGamePanelProps {
@@ -108,10 +109,8 @@ export function PasswordGamePanel({
     ? Number(game_param.split("-")[1])
     : 1;
 
-  // USE PROPS difficulty, not URL params!
   const isTutorial = difficulty === "tutorial";
 
-  // Countdown timer for error state
   useEffect(() => {
     if (error && countdown > 0) {
       const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
@@ -133,15 +132,25 @@ export function PasswordGamePanel({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          position: "relative",
         }}
       >
-        <TextGameCard
-          imageOrText={item.TextContent}
-          isTutorial={isTutorialMode}
-          tips={item.questionData?.tips || []}
-          gameModule={game_module} // Changed to gameModule
-        />
+        <Box
+          style={{
+            fontSize: mobile ? "1.5rem" : "1.75rem",
+            fontWeight: 600,
+            color: "#1e293b",
+            textAlign: "center",
+            padding: "0 16px",
+            width: "100%",
+          }}
+        >
+          <TextGameCard
+            imageOrText={item.TextContent}
+            isTutorial={true}
+            tips={item.tips || []}
+            gameModule="M-PASS"
+          />
+        </Box>
       </Paper>
     </Carousel.Slide>
   ));
@@ -158,7 +167,7 @@ export function PasswordGamePanel({
 
       const ai = strengthValue <= 2;
 
-      // TUTORIAL MODE - Handle locally without API
+      // TUTORIAL MODE
       if (isTutorialMode) {
         const correctAnswer = tutorialAnswers[question_number];
         const isCorrect = ai === correctAnswer;
@@ -166,15 +175,13 @@ export function PasswordGamePanel({
         setWasCorrect(isCorrect);
         setTotalAnswers((prev) => prev + 1);
 
-        // Award points for correct answers (10 points per question)
         if (isCorrect) {
           setScore((prevScore) => prevScore + 10);
           setCorrectAnswers((prev) => prev + 1);
         }
 
-        // Get the full question data for explanation
-        const currentQuestionData = slidesData[currentSlide].questionData;
-        if (currentQuestionData) {
+        const currentQuestionData = slidesData[currentSlide];
+        if (currentQuestionData?.explanation) {
           setCurrentExplanation(currentQuestionData.explanation);
           setShowExplanation(true);
         }
@@ -182,7 +189,6 @@ export function PasswordGamePanel({
         setTimeout(() => {
           setShowFeedback(false);
 
-          // Keep explanation visible for 4 seconds
           setTimeout(() => {
             setShowExplanation(false);
 
@@ -190,28 +196,27 @@ export function PasswordGamePanel({
               const lastIndex = slidesData.length - 1;
               const hasNext = embla.canScrollNext();
 
-              // Check if we're on the last question
               if (currentSlide === lastIndex) {
                 setFinished(true);
               } else if (hasNext) {
                 const nextIndex = currentSlide + 1;
                 embla.scrollTo(nextIndex);
                 setCurrentSlide(nextIndex);
-                setSelectedStrength(3); // Reset slider
+                setSelectedStrength(3);
               }
             }
           }, 4000);
         }, 800);
 
-        return; // Don't call API in tutorial mode
+        return;
       }
 
-      // NORMAL MODE - Call API as usual
-      const res = await fetch("http://localhost:8080/api/game/guess", {
+      // NORMAL MODE - Call API
+      const res = await fetch("http://localhost:8080/api/game/pwd-guess", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ai,
+          strength_value: strengthValue, // send the number directly
           child_id,
           challenge_id,
           module_id,
@@ -222,33 +227,47 @@ export function PasswordGamePanel({
       const result = await res.json();
       setScore(result.totalPoints || result.score || 0);
 
+      console.log(result);
+
+      // Show explanation from current slide
+      const currentQuestionData = slidesData[currentSlide];
+      if (currentQuestionData?.explanation) {
+        setCurrentExplanation(currentQuestionData.explanation);
+        setShowExplanation(true);
+        setWasCorrect(result.correct || false);
+      }
+
       setTimeout(() => {
         setShowFeedback(false);
 
-        if (embla) {
-          const lastIndex = slidesData.length - 1;
-          const hasNext = embla.canScrollNext();
+        setTimeout(() => {
+          setShowExplanation(false);
 
-          if (!result.finished) {
-            if (hasNext) {
-              const nextIndex = currentSlide + 1;
-              embla.scrollTo(nextIndex);
-              setCurrentSlide(nextIndex);
-              setSelectedStrength(3);
-            }
-            setFinished(false);
-          } else {
-            if (currentSlide === lastIndex) {
-              setFinished(true);
+          if (embla) {
+            const lastIndex = slidesData.length - 1;
+            const hasNext = embla.canScrollNext();
+
+            if (!result.finished) {
+              if (hasNext) {
+                const nextIndex = currentSlide + 1;
+                embla.scrollTo(nextIndex);
+                setCurrentSlide(nextIndex);
+                setSelectedStrength(3);
+              }
+              setFinished(false);
             } else {
-              embla.scrollTo(lastIndex);
-              setCurrentSlide(lastIndex);
-              setFinished(true);
+              if (currentSlide === lastIndex) {
+                setFinished(true);
+              } else {
+                embla.scrollTo(lastIndex);
+                setCurrentSlide(lastIndex);
+                setFinished(true);
+              }
             }
+          } else {
+            setFinished(result.finished);
           }
-        } else {
-          setFinished(result.finished);
-        }
+        }, 3000);
       }, 800);
     } catch (err) {
       console.error(err);
@@ -258,41 +277,31 @@ export function PasswordGamePanel({
 
   async function getPasswordGame() {
     try {
-      console.log("=== PASSWORD TUTORIAL DEBUG ===");
-      console.log("difficulty prop:", difficulty);
-      console.log("isTutorial:", isTutorial);
-      console.log("game_module:", game_module);
-
-      // ===== TUTORIAL CHECK - USE PROPS! =====
+      // TUTORIAL MODE
       if (isTutorial) {
-        console.log("Loading tutorial questions...");
         const tutorialQuestions = TUTORIAL_QUESTIONS[game_module];
-        console.log("Tutorial questions found:", tutorialQuestions);
 
         if (!tutorialQuestions || tutorialQuestions.length === 0) {
-          console.error("No tutorial questions found!");
           setError(true);
           return;
         }
 
-        // Create answer map for validation
         const answerMap: { [key: number]: boolean } = {};
-        tutorialQuestions.forEach((q) => {
+        tutorialQuestions.forEach((q: any) => {
           answerMap[q.id] = q.isAI;
         });
 
-        const formattedQuestions = tutorialQuestions.map((q) => ({
+        const formattedQuestions = tutorialQuestions.map((q: any) => ({
           QuestionOrder: q.id,
           TextContent: q.content,
           ChallengeID: 0,
-          questionData: q, // Store full question data including tips and explanations
+          explanation: q.explanation,
+          tips: q.tips || [],
         }));
 
-        console.log("Setting tutorial data:", formattedQuestions);
-
         setSlidesData(formattedQuestions);
-        setTutorialAnswers(answerMap); // Store correct answers
-        setIsTutorialMode(true); // Set tutorial mode flag
+        setTutorialAnswers(answerMap);
+        setIsTutorialMode(true);
         setScore(0);
         setCorrectAnswers(0);
         setTotalAnswers(0);
@@ -301,11 +310,8 @@ export function PasswordGamePanel({
         setStarted(true);
         return;
       }
-      // ===== END TUTORIAL CHECK =====
 
-      console.log("Loading from API...");
-
-      // Normal API call for regular challenges
+      // NORMAL MODE - Fetch from API
       setIsTutorialMode(false);
 
       const res = await fetch("http://localhost:8080/api/game", {
@@ -321,16 +327,26 @@ export function PasswordGamePanel({
 
       const result = await res.json();
 
-      // Check if we got valid data
       if (!result || !Array.isArray(result) || result.length === 0) {
         setError(true);
         return;
       }
 
-      setSlidesData(result);
-      setScore(result.score || 0);
-      setFinished(result.finished || false);
-      setCurrentSlide(result.slide || 0);
+      // Transform API data - tips already come as array from API!
+      const formattedData = result.map((item: any) => ({
+        QuestionOrder: item.question_order,
+        TextContent: item.text_content,
+        ChallengeID: item.challenge_id,
+        explanation: item.explanation || "",
+        tips: item.tips || [], // API now returns proper array!
+      }));
+
+      console.log("Loaded questions:", formattedData); // Debug log
+
+      setSlidesData(formattedData);
+      setScore(0);
+      setFinished(false);
+      setCurrentSlide(0);
       setStarted(true);
     } catch (err) {
       console.error("Error fetching game:", err);
@@ -359,7 +375,6 @@ export function PasswordGamePanel({
   const accuracyPercent =
     totalAnswers > 0 ? Math.round((correctAnswers / totalAnswers) * 100) : 0;
 
-  // Error state
   if (error) {
     return (
       <Container size="md" px={mobile ? "md" : "lg"} py={mobile ? "md" : "lg"}>
@@ -380,7 +395,6 @@ export function PasswordGamePanel({
             style={{ minHeight: "400px" }}
           >
             <IconAlertCircle size={80} color="#F59E0B" />
-
             <Stack align="center" gap="md">
               <Title order={2} ta="center" c="gray.8">
                 No Challenge Available
@@ -389,7 +403,6 @@ export function PasswordGamePanel({
                 We couldn't find any passwords for this challenge right now.
               </Text>
             </Stack>
-
             <Box style={{ position: "relative" }}>
               <RingProgress
                 size={120}
@@ -402,11 +415,9 @@ export function PasswordGamePanel({
                 }
               />
             </Box>
-
             <Text size="sm" c="gray.5" ta="center">
               Redirecting in {countdown} seconds...
             </Text>
-
             <Button
               onClick={returnToMenu}
               size="lg"
@@ -419,16 +430,6 @@ export function PasswordGamePanel({
                 fontWeight: 600,
                 boxShadow: "0 4px 12px rgba(249, 115, 22, 0.3)",
                 transition: "all 0.2s ease",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow =
-                  "0 6px 20px rgba(249, 115, 22, 0.4)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow =
-                  "0 4px 12px rgba(249, 115, 22, 0.3)";
               }}
             >
               Go Back Now
@@ -460,7 +461,6 @@ export function PasswordGamePanel({
           </Stack>
         ) : !finished ? (
           <Stack gap="md">
-            {/* Progress Section */}
             <Group justify="space-between" mb="xs">
               <Text size="sm" fw={600} c="#64748B">
                 Password {currentSlide + 1} of {slidesData.length}
@@ -471,10 +471,7 @@ export function PasswordGamePanel({
                 variant="gradient"
                 gradient={{ from: "#FCD34D", to: "#F59E0B", deg: 135 }}
                 leftSection={<IconTrophy size={14} />}
-                style={{
-                  paddingLeft: 10,
-                  paddingRight: 12,
-                }}
+                style={{ paddingLeft: 10, paddingRight: 12 }}
               >
                 {score} points
               </Badge>
@@ -487,7 +484,6 @@ export function PasswordGamePanel({
               style={{ backgroundColor: "#FFEDD5" }}
             />
 
-            {/* Question Carousel */}
             <Box my="xs">
               <Carousel
                 getEmblaApi={setEmbla}
@@ -506,12 +502,10 @@ export function PasswordGamePanel({
               </Carousel>
             </Box>
 
-            {/* Instruction Text */}
             <Text ta="center" size="lg" fw={600} c="#1e293b" mt="xs">
               How strong is this password?
             </Text>
 
-            {/* Compact Strength Indicator */}
             <Paper
               p="md"
               radius="lg"
@@ -534,7 +528,6 @@ export function PasswordGamePanel({
               </Group>
             </Paper>
 
-            {/* Compact Slider Section */}
             <Paper
               p="lg"
               radius="lg"
@@ -583,7 +576,6 @@ export function PasswordGamePanel({
                   />
                 </Box>
 
-                {/* Compact Strength Labels */}
                 <Group justify="space-between" gap="xs">
                   {strengthLabels.map((strength) => {
                     const Icon = strength.icon;
@@ -617,10 +609,8 @@ export function PasswordGamePanel({
               </Stack>
             </Paper>
 
-            {/* Submit Button */}
             <Button
               onClick={() => {
-                // In tutorial mode, childId can be null
                 if (isTutorialMode || childId != null) {
                   const currentData = slidesData[currentSlide];
                   handleGuess(
@@ -652,37 +642,32 @@ export function PasswordGamePanel({
                 border: "none",
                 marginTop: 8,
               }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow =
-                  "0 6px 16px rgba(249, 115, 22, 0.4)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow =
-                  "0 4px 12px rgba(249, 115, 22, 0.3)";
-              }}
             >
               Submit Answer
             </Button>
 
-            {/* Feedback Animation */}
             <Transition mounted={showFeedback} transition="fade" duration={300}>
               {(styles) => (
                 <Text style={styles} ta="center" size="md" fw={600} c="#F97316">
-                  {wasCorrect ? "Correct! ✨" : "Not quite! 💭"}
+                  {isTutorialMode
+                    ? wasCorrect
+                      ? "Correct! ✨"
+                      : "Not quite! 💭"
+                    : "Answer submitted! ✨"}
                 </Text>
               )}
             </Transition>
 
-            {/* Explanation Display */}
             {showExplanation && (
               <Paper
                 p="lg"
                 radius="lg"
                 style={{
-                  backgroundColor: wasCorrect ? "#F0FDF4" : "#FEF3C7",
-                  border: `2px solid ${wasCorrect ? "#10B981" : "#F59E0B"}`,
+                  backgroundColor:
+                    wasCorrect || !isTutorialMode ? "#F0FDF4" : "#FEF3C7",
+                  border: `2px solid ${
+                    wasCorrect || !isTutorialMode ? "#10B981" : "#F59E0B"
+                  }`,
                   marginTop: "8px",
                 }}
               >
@@ -690,14 +675,20 @@ export function PasswordGamePanel({
                   <Group gap="xs">
                     <IconBulb
                       size={24}
-                      color={wasCorrect ? "#059669" : "#D97706"}
+                      color={
+                        wasCorrect || !isTutorialMode ? "#059669" : "#D97706"
+                      }
                     />
                     <Text
                       size="lg"
                       fw={700}
-                      c={wasCorrect ? "#059669" : "#D97706"}
+                      c={wasCorrect || !isTutorialMode ? "#059669" : "#D97706"}
                     >
-                      {wasCorrect ? "Great job!" : "Learning opportunity!"}
+                      {isTutorialMode
+                        ? wasCorrect
+                          ? "Great job!"
+                          : "Learning opportunity!"
+                        : "Explanation"}
                     </Text>
                   </Group>
                   <Text size="md" c="#1e293b" style={{ lineHeight: 1.6 }}>
@@ -708,7 +699,6 @@ export function PasswordGamePanel({
             )}
           </Stack>
         ) : isTutorialMode ? (
-          // Tutorial Summary Screen
           <Stack
             gap="lg"
             align="center"
@@ -716,7 +706,6 @@ export function PasswordGamePanel({
             style={{ minHeight: "400px" }}
           >
             <IconTrophy size={64} color="#F59E0B" />
-
             <Title
               order={2}
               ta="center"
@@ -730,7 +719,6 @@ export function PasswordGamePanel({
             >
               Fantastic Job! You're Learning! 🎉
             </Title>
-
             <Paper
               p="xl"
               radius="xl"
@@ -746,7 +734,6 @@ export function PasswordGamePanel({
                 <Text size="md" c="#64748B" fw={500} ta="center">
                   Your Tutorial Results
                 </Text>
-
                 <Group gap="xl" justify="center">
                   <Stack align="center" gap="xs">
                     <RingProgress
@@ -763,7 +750,6 @@ export function PasswordGamePanel({
                       Accuracy
                     </Text>
                   </Stack>
-
                   <Stack align="center" gap="xs">
                     <Badge
                       size="xl"
@@ -783,7 +769,6 @@ export function PasswordGamePanel({
                     </Text>
                   </Stack>
                 </Group>
-
                 <Stack gap="xs" style={{ width: "100%" }}>
                   <Group gap="xs">
                     <ThemeIcon size="sm" radius="xl" color="green">
@@ -806,45 +791,6 @@ export function PasswordGamePanel({
                 </Stack>
               </Stack>
             </Paper>
-
-            <Paper
-              p="lg"
-              radius="lg"
-              style={{
-                backgroundColor: "#FFF7ED",
-                border: "2px solid #F97316",
-                width: "100%",
-                maxWidth: 500,
-              }}
-            >
-              <Stack gap="md">
-                <Group gap="xs">
-                  <IconTarget size={24} color="#F97316" />
-                  <Text size="md" fw={700} c="#1e293b">
-                    Key Takeaways:
-                  </Text>
-                </Group>
-                <List spacing="xs" size="sm" c="#475569">
-                  <List.Item>
-                    Strong passwords use mixed cases, numbers, and symbols
-                  </List.Item>
-                  <List.Item>
-                    Avoid common words, names, and keyboard patterns
-                  </List.Item>
-                  <List.Item>
-                    Longer passwords (16+ characters) are much more secure
-                  </List.Item>
-                  <List.Item>
-                    Never use the same password for multiple accounts
-                  </List.Item>
-                </List>
-              </Stack>
-            </Paper>
-
-            <Text size="md" c="#64748B" ta="center" maw={400}>
-              Keep it up! Try our other modules to become a security expert!
-            </Text>
-
             <Button
               onClick={returnToMenu}
               size="lg"
@@ -858,22 +804,11 @@ export function PasswordGamePanel({
                 boxShadow: "0 4px 12px rgba(249, 115, 22, 0.3)",
                 transition: "all 0.2s ease",
               }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow =
-                  "0 6px 20px rgba(249, 115, 22, 0.4)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow =
-                  "0 4px 12px rgba(249, 115, 22, 0.3)";
-              }}
             >
               Choose Another Challenge
             </Button>
           </Stack>
         ) : (
-          // Normal Mode Finish Screen
           <Stack
             gap="lg"
             align="center"
@@ -881,7 +816,6 @@ export function PasswordGamePanel({
             style={{ minHeight: "400px" }}
           >
             <IconTrophy size={64} color="#F59E0B" />
-
             <Title
               order={2}
               ta="center"
@@ -895,7 +829,6 @@ export function PasswordGamePanel({
             >
               Fantastic Job!
             </Title>
-
             <Paper
               p="lg"
               radius="xl"
@@ -924,7 +857,6 @@ export function PasswordGamePanel({
                 </Badge>
               </Stack>
             </Paper>
-
             <Button
               onClick={returnToMenu}
               size="lg"
@@ -937,16 +869,6 @@ export function PasswordGamePanel({
                 fontWeight: 600,
                 boxShadow: "0 4px 12px rgba(249, 115, 22, 0.3)",
                 transition: "all 0.2s ease",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow =
-                  "0 6px 20px rgba(249, 115, 22, 0.4)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow =
-                  "0 4px 12px rgba(249, 115, 22, 0.3)";
               }}
             >
               Choose Another Challenge
