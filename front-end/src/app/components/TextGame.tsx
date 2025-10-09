@@ -137,6 +137,7 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
           imageOrText={item.TextContent}
           isTutorial={isTutorialMode}
           tips={item.questionData?.tips || []}
+          gameModule={game_module} // Changed to gameModule
         />
       </Paper>
     </Carousel.Slide>
@@ -474,6 +475,7 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
                   dragFree: false,
                   slidesToScroll: 1,
                   loop: false,
+                  watchDrag: false, // Add this - disables mouse/touch dragging
                 }}
                 withControls={false}
                 style={{ cursor: "default" }}
