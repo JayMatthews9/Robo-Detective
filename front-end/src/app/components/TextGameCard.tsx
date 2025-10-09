@@ -21,19 +21,23 @@ interface CardProps {
   imageOrText: string;
   isTutorial?: boolean;
   tips?: TipData[];
+  gameModule?: string;
 }
 
 export function TextGameCard({
   imageOrText,
   isTutorial = false,
   tips = [],
+  gameModule = "",
 }: CardProps) {
   const isUrl = imageOrText.startsWith("http");
   const [hoveredTip, setHoveredTip] = useState<number | null>(null);
+  const [showTips, setShowTips] = useState(false); // New state to control tip visibility
 
   // Function to highlight text with tips
   const renderTextWithTips = (text: string) => {
-    if (!isTutorial || tips.length === 0) {
+    // Only show highlights if showTips is true
+    if (!isTutorial || tips.length === 0 || !showTips) {
       return text;
     }
 
@@ -62,7 +66,7 @@ export function TextGameCard({
                     </Stack>
                   }
                   multiline
-                  width={220}
+                  w={220}
                   withArrow
                   position="top"
                   transitionProps={{ duration: 200 }}
@@ -108,6 +112,37 @@ export function TextGameCard({
 
   return (
     <Center style={{ width: "100%", padding: "16px", position: "relative" }}>
+      {/* Tips Badge - Always in top right corner */}
+      {isTutorial && tips.length > 0 && !isUrl && (
+        <Box
+          style={{
+            position: "absolute",
+            top: gameModule === "M-PASS" ? -25 : 4,
+            right: 8,
+            zIndex: 10,
+          }}
+        >
+          <Badge
+            size="sm"
+            radius="md"
+            variant="gradient"
+            gradient={{ from: "#3B82F6", to: "#8B5CF6", deg: 135 }}
+            leftSection={<IconInfoCircle size={14} />}
+            onClick={() => setShowTips(!showTips)} // Toggle tips on click
+            style={{
+              boxShadow: "0 2px 8px rgba(59, 130, 246, 0.3)",
+              cursor: "pointer",
+              opacity: showTips ? 1 : 0.8,
+              transition: "all 0.2s ease",
+            }}
+          >
+            {showTips
+              ? "Hide Tips"
+              : `${tips.length} ${tips.length === 1 ? "Tip" : "Tips"}`}
+          </Badge>
+        </Box>
+      )}
+
       {isUrl ? (
         <Box style={{ position: "relative", width: "100%" }}>
           <Image src={imageOrText} height={400} fit="contain" />
@@ -135,7 +170,7 @@ export function TextGameCard({
                     </Stack>
                   }
                   multiline
-                  width={220}
+                  w={220}
                   withArrow
                   transitionProps={{ duration: 200 }}
                   styles={{
@@ -183,30 +218,11 @@ export function TextGameCard({
               alignItems: "center",
               justifyContent: "center",
               flexDirection: "column",
+              paddingRight: isTutorial && tips.length > 0 ? "60px" : "0",
             }}
           >
             {renderTextWithTips(imageOrText)}
           </Text>
-
-          {isTutorial && tips.length > 0 && (
-            <Box
-              style={{
-                position: "absolute",
-                top: -8,
-                right: -8,
-              }}
-            >
-              <Badge
-                size="sm"
-                radius="md"
-                variant="gradient"
-                gradient={{ from: "#3B82F6", to: "#8B5CF6", deg: 135 }}
-                leftSection={<IconInfoCircle size={14} />}
-              >
-                {tips.length} {tips.length === 1 ? "Tip" : "Tips"} Available
-              </Badge>
-            </Box>
-          )}
         </Box>
       )}
     </Center>
