@@ -22,64 +22,37 @@ func getPong(c *gin.Context) {
 }
 
 func getGame(db *sql.DB) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		var params GameQuery
+    return func(c *gin.Context) {
+        var params GameQuery
 
-		// Bind JSON from POST body, not query params
-		if err := c.ShouldBindJSON(&params); err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Missing or invalid 'game_id' or 'module' field"})
-			return
-		}
+        if err := c.ShouldBindJSON(&params); err != nil {
+            c.JSON(http.StatusBadRequest, gin.H{"error": "Missing or invalid 'game_id' or 'module' field"})
+            return
+        }
 
-		challengeID := params.ID
-		module := params.Module
+        challengeID := params.ID
+        module := params.Module
 
-		results, err := FetchChallengeQuestions(db, challengeID,module)
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Opps some error on DB"})
-			return
-		}
+        results, err := FetchChallengeQuestions(db, challengeID, module)
+        if err != nil {
+            c.JSON(http.StatusInternalServerError, gin.H{"error": "Oops some error on DB"})
+            return
+        }
 
-		var publicResults []PublicQuestion
-		for _, q := range results {
-			publicResults = append(publicResults, PublicQuestion{
-				QuestionOrder: q.QuestionOrder,
-				TextContent:   q.Content,
-				ChallengeID:   q.ChallengeID,
-			})
-		}
+        var publicResults []PublicQuestion
+        for _, q := range results {
+            publicResults = append(publicResults, PublicQuestion{
+                QuestionOrder: q.QuestionOrder,
+                TextContent:   q.Content,
+                ChallengeID:   q.ChallengeID,
+                Explanation:   q.Explanation,
+                Tips:          q.Tips, // Now it's already []Tip
+            })
+        }
 
-		// Session Management
-		// game, ok := games.GetGame(challengeID)
-		// if !ok {
-		// 	newGame, err := games.StartGame()
-		// 	if err != nil {
-		// 		c.JSON(http.StatusInternalServerError, gin.H{
-		// 			"message": err.Error(),
-		// 		})
-		// 		return
-		// 	}
-		// 	games.SaveGame(challengeID, &newGame)
-		// 	game = &newGame
-		// }
-
-		// texts := make([]string, len(game.Texts))
-		// for i, entry := range game.Texts {
-		// 	texts[i] = entry.Text
-		// }
-
-		// c.JSON(http.StatusOK, gin.H{
-		// 	"message":  texts,
-		// 	"score":    game.GetScore(),
-		// 	"slide":    game.GetCurrent(),
-		// 	"finished": game.IsFinished(),
-		// })
-
-		c.JSON(http.StatusOK, publicResults)
-
-	}
+        c.JSON(http.StatusOK, publicResults)
+    }
 }
-
 var adjectives = []string{
     "Brave", "Clever", "Swift", "Happy", "Mighty",
     "Gentle", "Fierce", "Curious", "Lucky", "Sneaky",
@@ -213,7 +186,7 @@ func startSession(db *sql.DB) gin.HandlerFunc {
 // 	})
 // }
 
-func handleGuess(db *sql.DB) gin.HandlerFunc {
+func handleTextGuess(db *sql.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var params TextGameGuess
 		if err := c.ShouldBindJSON(&params); err != nil {
@@ -236,14 +209,14 @@ func handleGuess(db *sql.DB) gin.HandlerFunc {
 		}
 
 		// Save this question response
-		err = SaveQuestionResponse(db, params.ChildID, params.ChallengeID, q.QuestionOrder, map[bool]string{true: "ai", false: "real"}[params.IsAI], correct, points)
+		err = SaveQuestionResponse(db, params.ChildID, params.ChallengeID, q.QuestionOrder, map[bool]string{true: "ai", false: "real"}[params.IsAI], correct, points , params.ModuleID)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not save response"})
 			return
 		}
 
 		// Calculate total points so far
-		totalPoints, err := GetTotalPoints(db, params.ChildID, params.ChallengeID)
+		totalPoints, err := GetTotalPoints(db, params.ChildID)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not fetch total points"})
 			return
@@ -266,6 +239,73 @@ func handleGuess(db *sql.DB) gin.HandlerFunc {
 		c.JSON(http.StatusOK, result)
 	}
 
+}
+
+func handlePwdGuess(db *sql.DB) gin.HandlerFunc {
+    return func(c *gin.Context) {
+        var params TextPwdGameGuess
+        if err := c.ShouldBindJSON(&params); err != nil {
+            c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+            return
+        }
+
+        questions, err := FetchChallengeQuestions(db, params.ChallengeID, params.ModuleID)
+        if err != nil || params.QuestionNumber < 1 || params.QuestionNumber > len(questions) {
+            c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid question number"})
+            return
+        }
+
+        q := questions[params.QuestionNumber-1]
+
+        // Map numeric pwd_strength to string
+        strengthMap := map[int]string{
+            1: "very weak",
+            2: "weak",
+            3: "normal",
+            4: "strong",
+            5: "very strong",
+        }
+
+        userStrength, ok := strengthMap[params.PwdStrength]
+        if !ok {
+            c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid pwd_strength value"})
+            return
+        }
+
+        // Compare user's guess with correct answer from DB
+        correct := (q.Answer == userStrength)
+        points := 0
+        if correct {
+            points = q.PointsMax
+        }
+
+        // Save response (you can store the string version or number, your choice)
+		err = SaveQuestionResponse(db, params.ChildID, params.ChallengeID, q.QuestionOrder, userStrength, correct, points, params.ModuleID)
+        if err != nil {
+            c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not save response"})
+            return
+        }
+
+        totalPoints, err := GetTotalPoints(db, params.ChildID)
+        if err != nil {
+            c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not fetch total points"})
+            return
+        }
+
+        isLast := (params.QuestionNumber >= len(questions))
+        err = UpdateProgress(db, params.ChildID, params.ModuleID, params.ChallengeID, params.QuestionNumber+1, isLast)
+        if err != nil {
+            c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not update progress"})
+            return
+        }
+
+        c.JSON(http.StatusOK, gin.H{
+            "correct":        correct,
+            "points_awarded": points,
+            "totalPoints":    totalPoints,
+            "finished":       isLast,
+        })
+    }
 }
 
 func endGame(c *gin.Context) {

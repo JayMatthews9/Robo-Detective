@@ -8,7 +8,7 @@ import {
   Box,
   Stack,
 } from "@mantine/core";
-import { useState } from "react";
+import { JSX, useState } from "react";
 import { IconInfoCircle } from "@tabler/icons-react";
 
 interface TipData {
@@ -37,7 +37,7 @@ export function TextGameCard({
   // Function to highlight text with tips
   const renderTextWithTips = (text: string) => {
     // Only show highlights if showTips is true
-    if (!isTutorial || tips.length === 0 || !showTips) {
+    if (tips.length === 0 || !showTips) {
       return text;
     }
 
@@ -89,6 +89,8 @@ export function TextGameCard({
                       fontWeight: 700,
                       transition: "all 0.2s ease",
                       borderBottom: "2px dashed #F59E0B",
+                      fontSize: "inherit",
+                      lineHeight: "inherit",
                     }}
                     onMouseEnter={() => setHoveredTip(index)}
                     onMouseLeave={() => setHoveredTip(null)}
@@ -113,7 +115,7 @@ export function TextGameCard({
   return (
     <Center style={{ width: "100%", padding: "16px", position: "relative" }}>
       {/* Tips Badge - Always in top right corner */}
-      {isTutorial && tips.length > 0 && !isUrl && (
+      {tips.length > 0 && !isUrl && (
         <Box
           style={{
             position: "absolute",
@@ -213,12 +215,11 @@ export function TextGameCard({
               fontSize: "clamp(1.5rem, 4vw, 2rem)",
               lineHeight: 1.4,
               letterSpacing: "0.5px",
-              minHeight: 80,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexDirection: "column",
-              paddingRight: isTutorial && tips.length > 0 ? "60px" : "0",
+              minHeight: "120px",
+              maxWidth: "80%",
+              margin: "0 auto",
+              transition: "all 0.3s ease",
+              paddingRight: tips.length > 0 ? "60px" : "0",
             }}
           >
             {renderTextWithTips(imageOrText)}

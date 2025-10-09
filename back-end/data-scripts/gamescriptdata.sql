@@ -486,3 +486,57 @@ WHERE ii.dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='kaggle_
 ON CONFLICT (challenge_id, display_order) DO NOTHING;
 
 
+-- Add explanation and tips columns to text_item and image_item
+ALTER TABLE text_item ADD COLUMN IF NOT EXISTS explanation TEXT;
+ALTER TABLE text_item ADD COLUMN IF NOT EXISTS tips TEXT;
+
+ALTER TABLE image_item ADD COLUMN IF NOT EXISTS explanation TEXT;
+ALTER TABLE image_item ADD COLUMN IF NOT EXISTS tips TEXT;
+
+ALTER TABLE password_item ADD COLUMN IF NOT EXISTS tips TEXT;
+ALTER TABLE password_item ADD COLUMN IF NOT EXISTS explanation TEXT;
+
+ALTER TABLE question_response
+ADD COLUMN module_code TEXT;
+
+
+		-- Update existing password items to new tips format
+UPDATE password_item
+SET tips = '[{"text":"Starts with special character","highlight":"#"},{"text":"Repeating characters reduce complexity","highlight":"aabaissed"}]'
+WHERE password_text = '#aabaissed';
+
+UPDATE password_item
+SET tips = '[{"text":"Mixed case adds complexity","highlight":"R"},{"text":"Common word ''absinthian''"}]'
+WHERE password_text = 'absinthianR';
+
+UPDATE password_item
+SET tips = '[{"text":"Special character at start","highlight":";"},{"text":"Common word ''abundance''"}]'
+WHERE password_text = ';abundanceh';
+
+UPDATE password_item
+SET tips = '[{"text":"Mixed case letters add complexity","highlight":"AcinetaeU"}]'
+WHERE password_text = 'AcinetaeU';
+
+UPDATE password_item
+SET tips = '[{"text":"Common word ''accrescence''","highlight":"accrescence"},{"text":"Trailing special character","highlight":"."}]'
+WHERE password_text = 'accrescence.';
+
+UPDATE password_item
+SET tips = '[{"text":"Starts with ''x'' adds minor complexity","highlight":"x"},{"text":"Common word ''abounding''"}]'
+WHERE password_text = 'xabounding';
+
+UPDATE password_item
+SET tips = '[{"text":"Special character at end","highlight":"&"},{"text":"Common word ''abjunctive''"}]'
+WHERE password_text = 'abjunctiveq&';
+
+UPDATE password_item
+SET tips = '[{"text":"Mixed case letters add complexity","highlight":"D"},{"text":"Special character at end","highlight":"-"}]'
+WHERE password_text = 'acceptiveD-';
+
+UPDATE password_item
+SET tips = '[{"text":"Starts with uppercase letter","highlight":"N"},{"text":"Special character at end","highlight":"^"}]'
+WHERE password_text = 'Nacetylic^';
+
+UPDATE password_item
+SET tips = '[{"text":"Starts with special character","highlight":"&"},{"text":"Common word ''abdicator''"}]'
+WHERE password_text = '&Sabdicator';
