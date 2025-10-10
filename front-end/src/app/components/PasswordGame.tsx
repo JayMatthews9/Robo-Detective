@@ -548,11 +548,12 @@ export function PasswordGamePanel({
                     min={1}
                     max={5}
                     step={1}
+                    mb={10}
                     marks={strengthLabels.map((s) => ({
                       value: s.value,
                       label: s.value.toString(),
                     }))}
-                    size="lg"
+                    size="xl"
                     color={currentStrengthData.color}
                     styles={{
                       track: { height: 10 },
@@ -568,7 +569,7 @@ export function PasswordGamePanel({
                         borderWidth: 2,
                       },
                       markLabel: {
-                        fontSize: "14px",
+                        fontSize: "12px",
                         fontWeight: 600,
                         marginTop: 8,
                       },

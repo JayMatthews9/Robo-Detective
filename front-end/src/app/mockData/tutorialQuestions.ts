@@ -131,93 +131,109 @@ export const TUTORIAL_QUESTIONS: Record<string, TutorialQuestion[]> = {
   "M-IMAGES": [
     {
       id: 1,
-      content: "https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0",
+      content: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c",
       isAI: false,
-      explanation: "This is a real photograph! Real photos have natural lighting, proper proportions, and consistent details throughout. Everything in this image looks natural.",
+      explanation: "This is a REAL sports car! Real photos have consistent reflections, natural lighting, and proper wheel proportions. The background is clear and in focus.",
       tips: [
-        { text: "Natural lighting creates realistic shadows", position: "center" },
-        { text: "Proper proportions in all elements", position: "center" },
+        { text: "Wheels are perfectly round and symmetrical", position: "center" },
+        { text: "Natural reflections on the car body", position: "center" },
+        { text: "Sharp, clear details throughout", position: "center" },
       ]
     },
     {
       id: 2,
-      content: "https://images.unsplash.com/photo-1472214103451-9374bd1c798e",
+      content: "https://plus.unsplash.com/premium_photo-1664695368767-c42483a0bda1?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8dHJ1Y2t8ZW58MHx8MHx8fDA%3D",
       isAI: false,
-      explanation: "Real photo! Notice how everything looks natural and in proportion. The perspective is consistent throughout the image.",
+      explanation: "Real truck photo! Notice how the grill, lights, and bumper all look natural and symmetrical. The chrome is shiny and the logo is readable.",
       tips: [
-        { text: "Consistent perspective across the image", position: "center" },
+        { text: "Symmetrical front grill and headlights", position: "center" },
+        { text: "Chrome trim is sharp and realistic", position: "center" },
       ]
     },
     {
       id: 3,
-      content: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d",
-      isAI: false,
-      explanation: "This is a real photograph with natural features and lighting. Human faces have consistent details when photographed.",
+      content: "https://cdn.motor1.com/images/mgl/mMxxrj/s1/lamborghini---ai-designed-supercars-of-the-future.jpg",
+      isAI: true,
+      explanation: "This is AI-GENERATED! Look carefully at the wheels - they might be warped or have uneven spokes. AI often struggles with circular shapes and making both sides match.",
       tips: [
-        { text: "Natural facial features and proportions", position: "center" },
+        { text: "Check for warped or asymmetrical wheels", position: "center" },
+        { text: "Logo or text might be unreadable or gibberish", position: "center" },
+        { text: "One side might look different from the other", position: "center" },
       ]
     },
     {
       id: 4,
-      content: "https://images.unsplash.com/photo-1494790108377-be9c29b29330",
+      content: "https://images.unsplash.com/photo-1684627539737-2cf0198b5482?q=80&w=764&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       isAI: false,
-      explanation: "Real photo! The details and proportions are all natural. Look for consistency in lighting and features.",
+      explanation: "This is a REAL fighter jet! Real aircraft have straight panel lines, proper rivets, and clear military markings. Everything is symmetrical.",
       tips: [
-        { text: "All proportions look natural and realistic", position: "center" },
+        { text: "Panel lines are straight and consistent", position: "center" },
+        { text: "Wings and tail are perfectly symmetrical", position: "center" },
       ]
     },
     {
       id: 5,
-      content: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e",
-      isAI: false,
-      explanation: "This is a genuine photograph with realistic details. Real photos maintain consistent quality throughout.",
+      content: "https://media.meer.com/attachments/7042387ef6337a0280bb030dd5cea5454ba47d93/store/fill/1090/613/f3a661baa00a028761e64be046bbe318c53426d7c5d375551ab82b5d1668/The-Sky-Whale-aircraft-is-a-concept-that-focuses-on-the-green-aircraft-designs-of-the-future-for.jpg",
+      isAI: true,
+      explanation: "This is AI-GENERATED! Watch for weird details on the plane - windows might be different sizes, wings could look uneven, or the tail might be oddly shaped. AI struggles with aircraft symmetry.",
       tips: [
-        { text: "Consistent detail level across the image", position: "center" },
+        { text: "Windows might be uneven or strange size or blurred out", position: "center" },
+        { text: "Wings may not be symmetrical", position: "center" },
+        { text: "Cockpit or details might look blurry or merged", position: "center" },
       ]
     },
     {
       id: 6,
-      content: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80",
+      content: "https://www.boeing.com/content/theboeingcompany/us/en/commercial/747-8/_jcr_content/root/container/container_1204990377/hero_teaser.coreimg.jpeg/1705982128711/home.jpeg",
       isAI: false,
-      explanation: "Real photo! Everything looks natural and realistic. Pay attention to how lighting affects the whole scene.",
+      explanation: "Real airplane! Commercial aircraft have precise lines and perfect symmetry. All windows are evenly spaced and identical in size.",
       tips: [
-        { text: "Realistic lighting and features throughout", position: "center" },
+        { text: "Windows are evenly spaced and identical", position: "center" },
+        { text: "Wing shape is perfectly symmetrical", position: "center" },
+        { text: "Airline logos and text are clear", position: "center" },
       ]
     },
     {
       id: 7,
-      content: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e",
+      content: "https://cdn.mos.cms.futurecdn.net/U6oVMkuDGgrYS9sbeAd6wG.jpg",
       isAI: false,
-      explanation: "This is a real photograph with natural characteristics. Notice how all details are clear and consistent.",
+      explanation: "Real rocket launch! The smoke plume looks natural with realistic turbulence.",
       tips: [
-        { text: "Natural appearance with no distortions", position: "center" },
+        { text: "Smoke and fire look natural with real texture", position: "center" },
+        { text: "Structural details are clear and consistent", position: "center" },
       ]
     },
     {
       id: 8,
-      content: "https://images.unsplash.com/photo-1544005313-94ddf0286df2",
-      isAI: false,
-      explanation: "Real photo! Notice the natural lighting and details. Shadows and highlights look realistic.",
+      content: "https://i.ytimg.com/vi/DY1MDJzXxrA/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLC_CAeHAkqYWcQB5KqR95_rcNF42A",
+      isAI: true,
+      explanation: "This is AI-GENERATED! Military vehicles are complex, and AI often messes up details. Look for weapons that look weird, treads that don't line up, or armor that blurs together strangely.",
       tips: [
-        { text: "Natural lighting creates realistic effects", position: "center" },
+        { text: "Military equipment might have weird proportions", position: "center" },
+        { text: "Treads or wheels might look warped or uneven", position: "center" },
+        { text: "Small details like guns or antennas might blur together", position: "center" },
       ]
     },
     {
       id: 9,
-      content: "https://images.unsplash.com/photo-1517841905240-472988babdf9",
+      content: "https://cdn.shopify.com/s/files/1/0679/1584/1811/files/Won_and_Done_image_3_1.webp?v=1682423812",
       isAI: false,
-      explanation: "This is a genuine photograph with realistic features. Everything maintains proper proportions.",
+      explanation: "This is a REAL classic car! Look at the  details – they're sharp and reflective. The body panels line up perfectly, and the paint has natural depth. Plus, the person driving the car isn’t blurred out or covered in weird textures – everything looks clean and realistic.",
       tips: [
-        { text: "Realistic proportions in all parts", position: "center" },
+        { text: "Driver isn’t  blurred out or covered in weird textures", position: "center" },
+        { text: "Body panel gaps are consistent and even", position: "center" },
+        { text: "Paint reflections look natural", position: "center" },
       ]
     },
     {
       id: 10,
-      content: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d",
-      isAI: false,
-      explanation: "Real photo! Everything appears natural and well-proportioned. The composition looks professionally photographed.",
+      content: "https://img.freepik.com/premium-photo/concept-vehicle-future-oriented-electric-truck-operating-public-road_410516-2846.jpg",
+      isAI: true,
+      explanation: "This is AI-GENERATED! Check the background carefully - it might have weird distortions or impossible shapes. Also look at reflections - they might not match what should be reflected. AI can't always get physics right!",
       tips: [
-        { text: "Natural composition with good balance", position: "center" },
+        { text: "Background might have strange or impossible shapes", position: "center" },
+        { text: "Reflections on vehicle might not match surroundings", position: "center" },
+        { text: "Text on signs or vehicle might be gibberish", position: "center" },
       ]
     },
   ],

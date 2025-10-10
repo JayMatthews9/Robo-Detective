@@ -533,7 +533,7 @@ func FetchModules(db *sql.DB, childID int64) ([]Module, error) {
 
     moduleMeta := map[string]map[string]string{
         "M-PASS": {
-            "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNYCa7NFdnN3h1t9otxc2jU9fhUfQP4Iwpug&s",
+            "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIbyBzTSirfYrKd2xJN_rF37eK4ak4crhPMg&s",
             "href":  "/challenges/M-PASS",
         },
         "M-TEXT": {

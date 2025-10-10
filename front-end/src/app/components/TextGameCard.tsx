@@ -10,6 +10,7 @@ import {
 } from "@mantine/core";
 import { JSX, useState } from "react";
 import { IconInfoCircle } from "@tabler/icons-react";
+import { ImageMagnifier } from "./ImageMagnifier";
 
 interface TipData {
   text: string;
@@ -114,7 +115,7 @@ export function TextGameCard({
 
   return (
     <Center style={{ width: "100%", padding: "16px", position: "relative" }}>
-      {/* Tips Badge - Always in top right corner */}
+      {/* Tips Badge - Always in top right corner FOR TEXT ONLY */}
       {tips.length > 0 && !isUrl && (
         <Box
           style={{
@@ -147,61 +148,86 @@ export function TextGameCard({
 
       {isUrl ? (
         <Box style={{ position: "relative", width: "100%" }}>
-          <Image src={imageOrText} height={400} fit="contain" />
-          {isTutorial && tips.length > 0 && (
-            <Box
-              style={{
-                position: "absolute",
-                top: 8,
-                right: 8,
-                display: "flex",
-                gap: 8,
-                flexWrap: "wrap",
-                maxWidth: "200px",
-              }}
-            >
-              {tips.map((tip, index) => (
-                <Tooltip
-                  key={index}
-                  label={
-                    <Stack gap={4}>
-                      <Text size="sm" fw={600}>
-                        💡 Tip:
-                      </Text>
-                      <Text size="sm">{tip.text}</Text>
-                    </Stack>
-                  }
-                  multiline
-                  w={220}
-                  withArrow
-                  transitionProps={{ duration: 200 }}
-                  styles={{
-                    tooltip: {
-                      backgroundColor: "#1e293b",
-                      padding: "12px",
-                      borderRadius: "8px",
-                    },
+          {/* Only show magnifier for M-IMAGES module */}
+          {gameModule === "M-IMAGES" ? (
+            <ImageMagnifier
+              src={imageOrText}
+              magnifierSize={160}
+              zoomLevel={2.5}
+              isTutorial={isTutorial}
+              tips={tips}
+            />
+          ) : (
+            <>
+              <Image src={imageOrText} height={400} fit="contain" />
+
+              {/* Single Tips Badge for OTHER image modules (not M-IMAGES) */}
+              {isTutorial && tips.length > 0 && (
+                <Box
+                  style={{
+                    position: "absolute",
+                    top: 8,
+                    right: 8,
+                    zIndex: 10,
                   }}
                 >
-                  <Badge
-                    size="lg"
-                    radius="md"
-                    variant="filled"
-                    style={{
-                      backgroundColor:
-                        hoveredTip === index ? "#3B82F6" : "#60A5FA",
-                      cursor: "help",
-                      transition: "all 0.2s ease",
+                  <Tooltip
+                    label={
+                      <Stack gap={8}>
+                        {tips.map((tip, index) => (
+                          <Box key={index}>
+                            <Text size="sm" fw={600} c="#FCD34D">
+                              💡 Tip {index + 1}:
+                            </Text>
+                            <Text size="sm" style={{ marginTop: 4 }}>
+                              {tip.text}
+                            </Text>
+                            {index < tips.length - 1 && (
+                              <Box
+                                style={{
+                                  height: 1,
+                                  backgroundColor: "rgba(255,255,255,0.2)",
+                                  marginTop: 8,
+                                }}
+                              />
+                            )}
+                          </Box>
+                        ))}
+                      </Stack>
+                    }
+                    multiline
+                    w={280}
+                    withArrow
+                    position="left"
+                    transitionProps={{ duration: 200 }}
+                    styles={{
+                      tooltip: {
+                        backgroundColor: "#1e293b",
+                        padding: "16px",
+                        borderRadius: "8px",
+                      },
                     }}
-                    onMouseEnter={() => setHoveredTip(index)}
-                    onMouseLeave={() => setHoveredTip(null)}
-                    leftSection={<IconInfoCircle size={16} />}
                   >
-                    Tip {index + 1}
-                  </Badge>
-                </Tooltip>
-              ))}
-            </Box>
+                    <Badge
+                      size="lg"
+                      radius="md"
+                      variant="gradient"
+                      gradient={{ from: "#3B82F6", to: "#8B5CF6", deg: 135 }}
+                      leftSection={<IconInfoCircle size={16} />}
+                      style={{
+                        boxShadow: "0 2px 8px rgba(59, 130, 246, 0.3)",
+                        cursor: "help",
+                        transition: "all 0.2s ease",
+                      }}
+                      onMouseEnter={() => setHoveredTip(0)}
+                      onMouseLeave={() => setHoveredTip(null)}
+                    >
+                      {tips.length} {tips.length === 1 ? "Tip" : "Tips"}
+                    </Badge>
+                  </Tooltip>
+                </Box>
+              )}
+            </>
           )}
         </Box>
       ) : (
