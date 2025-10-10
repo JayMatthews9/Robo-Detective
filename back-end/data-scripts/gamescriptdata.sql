@@ -540,3 +540,135 @@ WHERE password_text = 'Nacetylic^';
 UPDATE password_item
 SET tips = '[{"text":"Starts with special character","highlight":"&"},{"text":"Common word ''abdicator''"}]'
 WHERE password_text = '&Sabdicator';
+
+
+
+-- PWD MODULE
+
+-- dataset entry
+INSERT INTO dataset_source (slug, name, license, homepage_url)
+VALUES ('pwlds','Password Strength (PWLDS)',NULL,'https://huggingface.co/datasets/InfinitodeLTD/PWLDS')
+ON CONFLICT (slug) DO NOTHING;
+
+-- Staging table
+DROP TABLE IF EXISTS staging_passwords;
+CREATE TABLE staging_passwords (
+  external_id    TEXT,
+  password_text  TEXT,
+  strength_num   INT,
+  difficulty     TEXT,
+  tips           TEXT,
+  dataset_source TEXT
+);
+----import dataset
+
+COPY staging_passwords (external_id, password_text, strength_num, difficulty, tips)
+FROM '/tmp/pwlds.csv'
+WITH (FORMAT csv, HEADER true);
+
+UPDATE staging_passwords
+SET dataset_source = 'https://huggingface.co/datasets/InfinitodeLTD/PWLDS';
+
+
+
+-- Insert or update password items
+
+ALTER TYPE strength_lvl ADD VALUE IF NOT EXISTS 'very_weak';
+ALTER TYPE strength_lvl ADD VALUE IF NOT EXISTS 'okay';
+ALTER TYPE strength_lvl ADD VALUE IF NOT EXISTS 'very_strong';
+
+
+ALTER TYPE response_label ADD VALUE IF NOT EXISTS 'very_weak';
+ALTER TYPE response_label ADD VALUE IF NOT EXISTS 'okay';
+ALTER TYPE response_label ADD VALUE IF NOT EXISTS 'very_strong';
+
+
+WITH src AS (
+  SELECT
+    s.external_id,
+    s.password_text,
+    s.strength_num,
+
+    CASE
+      WHEN s.strength_num IS NULL THEN NULL
+      WHEN s.strength_num = 0 THEN 'very_weak'::strength_lvl
+      WHEN s.strength_num = 1 THEN 'weak'::strength_lvl
+      WHEN s.strength_num = 2 THEN 'okay'::strength_lvl
+      WHEN s.strength_num = 3 THEN 'strong'::strength_lvl
+      WHEN s.strength_num >= 4 THEN 'very_strong'::strength_lvl
+      ELSE NULL
+    END AS strength_enum,
+
+    CASE
+      WHEN s.difficulty IS NULL OR s.difficulty='' THEN NULL
+		WHEN trim(lower(s.difficulty)) = 'easy' THEN 'easy'::difficulty_level
+		WHEN trim(lower(s.difficulty)) = 'medium' THEN 'medium'::difficulty_level
+		WHEN trim(lower(s.difficulty)) = 'hard' THEN 'hard'::difficulty_level
+      ELSE 'easy'::difficulty_level
+    END AS item_diff_enum,
+
+    NULLIF(s.tips,'') AS tips_clean
+  FROM staging_passwords s
+),
+ds AS (SELECT dataset_id FROM dataset_source WHERE slug='pwlds')
+INSERT INTO password_item (
+  dataset_id, external_id, meta_json, password_text,
+  strength_label, tips, item_difficulty
+)
+SELECT
+  (SELECT dataset_id FROM ds),
+  src.external_id,
+  jsonb_build_object('import_source','csv','strength_num', src.strength_num),
+  src.password_text,
+  src.strength_enum,
+  src.tips_clean,
+  src.item_diff_enum
+FROM src
+ON CONFLICT (dataset_id, external_id) DO UPDATE
+SET password_text   = EXCLUDED.password_text,
+    strength_label  = EXCLUDED.strength_label,
+    tips            = COALESCE(EXCLUDED.tips, password_item.tips),
+    item_difficulty = COALESCE(EXCLUDED.item_difficulty, password_item.item_difficulty);
+
+UPDATE password_item
+SET explanation = tips
+WHERE tips IS NOT NULL;
+
+ALTER TABLE challenge_question ALTER COLUMN tips TYPE text USING tips::text;
+
+-- Create module
+INSERT INTO module (code, name, description, is_default_unlocked, display_order)
+VALUES ('M-PASS','Password Strength','Judge password strength',TRUE,2)
+ON CONFLICT (code) DO NOTHING;
+
+-- Create three challenges and insert apporpate questions into them
+-- Insert questions into appropriate challenges based on difficulty
+INSERT INTO challenge_question (
+  challenge_id,
+  display_order,
+  password_item_id,
+  tips,
+  explanation
+)
+SELECT
+  c.challenge_id,
+  ROW_NUMBER() OVER (PARTITION BY pi.item_difficulty ORDER BY pi.password_item_id) AS display_order,
+  pi.password_item_id,
+  pi.tips,
+  pi.explanation
+FROM password_item pi
+JOIN challenge c ON c.module_id = (
+    SELECT module_id FROM module WHERE code = 'M-PASS'
+  )
+  AND (
+    (pi.item_difficulty = 'easy' AND c.display_order = 1) OR
+    (pi.item_difficulty = 'medium' AND c.display_order = 2) OR
+    (pi.item_difficulty = 'hard' AND c.display_order = 3)
+  )
+WHERE pi.dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='pwlds')
+ON CONFLICT (challenge_id, display_order) DO NOTHING;
+
+
+-- Sanity checks
+SELECT COUNT(*) AS total_passwords FROM password_item;
+SELECT strength_label, COUNT(*) FROM password_item GROUP BY strength_label ORDER BY strength_label;

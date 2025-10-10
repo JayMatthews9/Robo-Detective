@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"fmt"
+	"log"
 	"math/rand"
 	"net/http"
 	"strconv"
@@ -259,11 +260,11 @@ func handlePwdGuess(db *sql.DB) gin.HandlerFunc {
 
         // Map numeric pwd_strength to string
         strengthMap := map[int]string{
-            1: "very weak",
+            1: "very_weak",
             2: "weak",
-            3: "normal",
+            3: "okay",
             4: "strong",
-            5: "very strong",
+            5: "very_strong",
         }
 
         userStrength, ok := strengthMap[params.PwdStrength]
@@ -279,10 +280,11 @@ func handlePwdGuess(db *sql.DB) gin.HandlerFunc {
             points = q.PointsMax
         }
 
-        // Save response (you can store the string version or number, your choice)
-		err = SaveQuestionResponse(db, params.ChildID, params.ChallengeID, q.QuestionOrder, userStrength, correct, points, params.ModuleID)
+        // USE q.ChallengeID from the fetched question instead of params.ChallengeID
+        err = SaveQuestionResponse(db, params.ChildID, q.ChallengeID, q.QuestionOrder, userStrength, correct, points, params.ModuleID)
         if err != nil {
-            c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not save response"})
+            log.Printf("SaveQuestionResponse error: %v", err)
+            c.JSON(http.StatusInternalServerError, gin.H{"error": fmt.Sprintf("Could not save response: %v", err)})
             return
         }
 
@@ -293,7 +295,8 @@ func handlePwdGuess(db *sql.DB) gin.HandlerFunc {
         }
 
         isLast := (params.QuestionNumber >= len(questions))
-        err = UpdateProgress(db, params.ChildID, params.ModuleID, params.ChallengeID, params.QuestionNumber+1, isLast)
+        // Also use q.ChallengeID here
+        err = UpdateProgress(db, params.ChildID, params.ModuleID, q.ChallengeID, params.QuestionNumber+1, isLast)
         if err != nil {
             c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not update progress"})
             return

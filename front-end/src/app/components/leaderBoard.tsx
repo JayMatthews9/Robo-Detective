@@ -54,7 +54,14 @@ export function LeaderBoard() {
     return (
       <Table.Tr key={row.ChildID}>
         <Table.Td>
-          <Anchor component="button" fz="sm">
+          <Anchor
+            component="button"
+            fz="sm"
+            style={{
+              color: row.ChildID === childId ? "red" : undefined,
+              fontWeight: row.ChildID === childId ? "bold" : undefined,
+            }}
+          >
             {`Player ${row.ChildID} (Rank ${row.Rank})`}
           </Anchor>
         </Table.Td>
