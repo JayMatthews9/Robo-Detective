@@ -175,154 +175,177 @@ export default function DashBoard() {
         )}
 
         <Container size={1400} mb={80}>
-          <SimpleGrid cols={{ base: 1, lg: 2 }} spacing={40}>
-            <Stack gap={24}>
-              <Group gap={16} mb={8}>
-                <Badge
-                  size="lg"
-                  variant="light"
-                  color="green"
-                  style={{ fontSize: "14px", padding: "8px 16px" }}
+          <Paper
+            shadow="xl"
+            p={48}
+            radius="xl"
+            style={{
+              background: "linear-gradient(135deg, #fefce8 0%, #fef3c7 20000%)",
+              border: "3px solid #eab308",
+            }}
+          >
+            <SimpleGrid cols={{ base: 1, lg: 2 }} spacing={40}>
+              <Stack gap={24}>
+                <Group gap={16} mb={8}>
+                  <Badge
+                    size="lg"
+                    variant="light"
+                    color="green"
+                    style={{ fontSize: "14px", padding: "8px 16px" }}
+                  >
+                    Challenges
+                  </Badge>
+                </Group>
+                <Text
+                  size="32px"
+                  fw={800}
+                  c="gray.9"
+                  style={{ lineHeight: 1.2 }}
                 >
-                  Challenges
-                </Badge>
-              </Group>
-              <Text size="32px" fw={800} c="gray.9" style={{ lineHeight: 1.2 }}>
-                Available Adventures
-              </Text>
-              <Text size="md" c="gray.6" mb={16}>
-                Pick a challenge to start learning about online safety
-              </Text>
+                  Available Adventures
+                </Text>
+                <Text size="md" c="gray.6" mb={16}>
+                  Pick a challenge to start learning about online safety
+                </Text>
 
-              <Stack gap={20}>
-                {challenges.length === 0 ? (
+                <Stack gap={20}>
+                  {challenges.length === 0 ? (
+                    <Paper
+                      shadow="md"
+                      p={60}
+                      radius="xl"
+                      style={{
+                        background:
+                          "linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)",
+                        textAlign: "center",
+                        border: "2px dashed #cbd5e1",
+                      }}
+                    >
+                      <Stack align="center" gap={20}>
+                        <Box
+                          className={styles.pulseAnimation}
+                          style={{
+                            width: 80,
+                            height: 80,
+                            borderRadius: "50%",
+                            background:
+                              "linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <Text size="40px">🎮</Text>
+                        </Box>
+                        <Stack gap={8} align="center">
+                          <Text size="xl" fw={700} c="gray.8">
+                            Loading Adventures...
+                          </Text>
+                          <Text size="sm" c="gray.6">
+                            Getting the latest challenges ready for you
+                          </Text>
+                        </Stack>
+                      </Stack>
+                    </Paper>
+                  ) : (
+                    challenges.map((ch, index) => {
+                      const cleanedTitle = ch.module_code
+                        .replace(/^M-/, "")
+                        .replace(/[_-]/g, " ")
+                        .replace(/\b\w/g, (c) => c.toUpperCase());
+
+                      const cleanedDescription = ch.description
+                        .replace(/^M-/, "")
+                        .replace(/[_-]/g, " ")
+                        .replace(/\b\w/g, (c) => c.toUpperCase());
+
+                      return (
+                        <Box
+                          key={ch.challenge_id}
+                          className={styles.slideInAnimation}
+                          style={{
+                            animationDelay: `${index * 0.1}s`,
+                          }}
+                        >
+                          <ModuleCard
+                            title={cleanedTitle}
+                            description={cleanedDescription}
+                            badge={
+                              ch.difficulty.charAt(0).toUpperCase() +
+                              ch.difficulty.slice(1)
+                            }
+                            link={`/challenges/${ch.module_code}`}
+                          />
+                        </Box>
+                      );
+                    })
+                  )}
+                </Stack>
+              </Stack>
+
+              <Stack gap={24}>
+                <Group gap={16} mb={8}>
+                  <Badge
+                    size="lg"
+                    variant="light"
+                    color="orange"
+                    style={{ fontSize: "14px", padding: "8px 16px" }}
+                  >
+                    Leaderboard
+                  </Badge>
+                </Group>
+                <Text
+                  size="32px"
+                  fw={800}
+                  c="gray.9"
+                  style={{ lineHeight: 1.2 }}
+                >
+                  Top Players
+                </Text>
+                <Text size="md" c="gray.6" mb={16}>
+                  See how you compare to other learners
+                </Text>
+
+                <LeaderBoard />
+
+                {childId && (
                   <Paper
                     shadow="md"
-                    p={60}
+                    p={28}
                     radius="xl"
                     style={{
-                      background:
-                        "linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)",
-                      textAlign: "center",
-                      border: "2px dashed #cbd5e1",
+                      background: "#F0FDF4",
+                      border: "3px solid #10B981",
                     }}
                   >
-                    <Stack align="center" gap={20}>
-                      <Box
-                        className={styles.pulseAnimation}
-                        style={{
-                          width: 80,
-                          height: 80,
-                          borderRadius: "50%",
-                          background:
-                            "linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
+                    <Group gap={16}>
+                      <ThemeIcon
+                        size={48}
+                        radius="xl"
+                        color="orange"
+                        variant="light"
                       >
-                        <Text size="40px">🎮</Text>
+                        <Text size="24px">⭐</Text>
+                      </ThemeIcon>
+                      <Box style={{ flex: 1 }}>
+                        <Text size="lg" fw={700} c="orange.9" mb={4}>
+                          Keep Learning!
+                        </Text>
+                        <Text
+                          size="sm"
+                          c="orange.9"
+                          style={{ lineHeight: 1.6 }}
+                        >
+                          Complete more challenges to improve your rank and
+                          online safety skills
+                        </Text>
                       </Box>
-                      <Stack gap={8} align="center">
-                        <Text size="xl" fw={700} c="gray.8">
-                          Loading Adventures...
-                        </Text>
-                        <Text size="sm" c="gray.6">
-                          Getting the latest challenges ready for you
-                        </Text>
-                      </Stack>
-                    </Stack>
+                    </Group>
                   </Paper>
-                ) : (
-                  challenges.map((ch, index) => {
-                    const cleanedTitle = ch.module_code
-                      .replace(/^M-/, "")
-                      .replace(/[_-]/g, " ")
-                      .replace(/\b\w/g, (c) => c.toUpperCase());
-
-                    const cleanedDescription = ch.description
-                      .replace(/^M-/, "")
-                      .replace(/[_-]/g, " ")
-                      .replace(/\b\w/g, (c) => c.toUpperCase());
-
-                    return (
-                      <Box
-                        key={ch.challenge_id}
-                        className={styles.slideInAnimation}
-                        style={{
-                          animationDelay: `${index * 0.1}s`,
-                        }}
-                      >
-                        <ModuleCard
-                          title={cleanedTitle}
-                          description={cleanedDescription}
-                          badge={
-                            ch.difficulty.charAt(0).toUpperCase() +
-                            ch.difficulty.slice(1)
-                          }
-                          link={`/challenges/${ch.module_code}`}
-                        />
-                      </Box>
-                    );
-                  })
                 )}
               </Stack>
-            </Stack>
-
-            <Stack gap={24}>
-              <Group gap={16} mb={8}>
-                <Badge
-                  size="lg"
-                  variant="light"
-                  color="orange"
-                  style={{ fontSize: "14px", padding: "8px 16px" }}
-                >
-                  Leaderboard
-                </Badge>
-              </Group>
-              <Text size="32px" fw={800} c="gray.9" style={{ lineHeight: 1.2 }}>
-                Top Players
-              </Text>
-              <Text size="md" c="gray.6" mb={16}>
-                See how you compare to other learners
-              </Text>
-
-              <LeaderBoard />
-
-              {childId && (
-                <Paper
-                  shadow="md"
-                  p={28}
-                  radius="xl"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)",
-                    border: "2px solid #f59e0b",
-                  }}
-                >
-                  <Group gap={16}>
-                    <ThemeIcon
-                      size={48}
-                      radius="xl"
-                      color="orange"
-                      variant="light"
-                    >
-                      <Text size="24px">⭐</Text>
-                    </ThemeIcon>
-                    <Box style={{ flex: 1 }}>
-                      <Text size="lg" fw={700} c="orange.9" mb={4}>
-                        Keep Learning!
-                      </Text>
-                      <Text size="sm" c="orange.9" style={{ lineHeight: 1.6 }}>
-                        Complete more challenges to improve your rank and online
-                        safety skills
-                      </Text>
-                    </Box>
-                  </Group>
-                </Paper>
-              )}
-            </Stack>
-          </SimpleGrid>
+            </SimpleGrid>
+          </Paper>
 
           {/* Skills Radar Chart - Full Width Below */}
           <Box mt={40}>
