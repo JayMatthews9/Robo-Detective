@@ -212,16 +212,18 @@ export function PasswordGamePanel({
       }
 
       // NORMAL MODE - Call API
+      const body = {
+        strength_value: strengthValue, // number directly
+        child_id,
+        challenge_id,
+        module_id,
+        question_number,
+      };
+
       const res = await fetch("http://localhost:8080/api/game/pwd-guess", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          strength_value: strengthValue, // send the number directly
-          child_id,
-          challenge_id,
-          module_id,
-          question_number,
-        }),
+        body: JSON.stringify(body),
       });
 
       const result = await res.json();

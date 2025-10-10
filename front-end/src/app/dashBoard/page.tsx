@@ -20,6 +20,7 @@ import { useEffect, useState } from "react";
 import { useChild } from "../context/ChildContext";
 import { Jua } from "next/font/google";
 import styles from "../css/DashBoard.module.css";
+import { SkillsRadarChart } from "../components/skillRadarPlot";
 
 const jua = Jua({ subsets: ["latin"], weight: "400" });
 
@@ -322,6 +323,21 @@ export default function DashBoard() {
               )}
             </Stack>
           </SimpleGrid>
+
+          {/* Skills Radar Chart - Full Width Below */}
+          <Box mt={40}>
+            <Group gap={16} mb={24}>
+              <Badge
+                size="lg"
+                variant="light"
+                color="blue"
+                style={{ fontSize: "14px", padding: "8px 16px" }}
+              >
+                Your Progress
+              </Badge>
+            </Group>
+            <SkillsRadarChart childId={childId} />
+          </Box>
         </Container>
       </main>
     </div>

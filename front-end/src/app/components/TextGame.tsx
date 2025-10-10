@@ -200,16 +200,19 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
         return; // Don't call API in tutorial mode
       }
 
+      const body = {
+        ai,
+        child_id,
+        challenge_id,
+        module_id,
+        question_number,
+      };
+
+
       const res = await fetch("http://localhost:8080/api/game/guess", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ai,
-          child_id,
-          challenge_id,
-          module_id,
-          question_number,
-        }),
+        body: JSON.stringify(body),
       });
 
       const result = await res.json();
