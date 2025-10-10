@@ -137,6 +137,7 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
           imageOrText={item.TextContent}
           isTutorial={isTutorialMode}
           tips={item.questionData?.tips || []}
+          gameModule={game_module} // Make sure this is passed!
         />
       </Paper>
     </Carousel.Slide>
@@ -504,6 +505,19 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
               color={progressColor}
               style={{ backgroundColor: progressBg }}
             />
+
+            {/* Add hover hint for image module */}
+            {game_module === "M-IMAGES" && (
+              <Text
+                ta="center"
+                size="sm"
+                c="#3B82F6"
+                fw={500}
+                style={{ marginTop: "4px", marginBottom: "4px" }}
+              >
+                🔍 Hover to zoom in
+              </Text>
+            )}
 
             <Box my="xs">
               <Carousel
