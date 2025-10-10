@@ -208,6 +208,7 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
         question_number,
       };
 
+      console.log(body);
 
       const res = await fetch("http://localhost:8080/api/game/guess", {
         method: "POST",

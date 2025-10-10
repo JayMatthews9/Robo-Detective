@@ -708,10 +708,11 @@ href := fmt.Sprintf("/challenges/%s/%s-%d", moduleCode, strings.ToLower(difficul
 func FetchLatestChallenges(db *sql.DB) ([]LatestChallenge, error) {
     rows, err := db.Query(`
         SELECT c.challenge_id, m.code as module_code, c.challenge_type, c.difficulty, c.display_order
-        FROM challenge c
-        JOIN module m ON c.module_id = m.module_id
-        ORDER BY c.display_order ASC
-        LIMIT 20
+FROM challenge c
+JOIN module m ON c.module_id = m.module_id
+ORDER BY c.challenge_id  DESC  
+LIMIT 4;
+
     `)
     if err != nil {
         return nil, err
@@ -738,39 +739,60 @@ func FetchLeaderboard(db *sql.DB, currentChildID int64) ([]LeaderboardEntry, err
 	// 1. Get leaderboard with correct answers % and ranks
 	query := `
 	WITH session_scores AS (
-		SELECT
-			qr.child_id,
-			SUM(qr.points_awarded) AS total_points,
-			COUNT(DISTINCT qr.challenge_id) AS challenges_played,
-			MAX(qr.responded_at) AS last_activity_at,
-			COUNT(*) AS total_questions,
-			SUM(CASE WHEN qr.is_correct THEN 1 ELSE 0 END) AS correct_answers
-		FROM question_response qr
-		GROUP BY qr.child_id
-	),
-	ranked AS (
-		SELECT
-			*,
-			RANK() OVER (ORDER BY total_points DESC) AS rank
-		FROM session_scores
-	)
 	SELECT
-		child_id,
-		total_points,
-		challenges_played,
-		last_activity_at,
-		rank,
-		correct_answers,
-		total_questions,
-		CASE 
-			WHEN total_questions > 0 THEN (correct_answers::float / total_questions) * 100
-			ELSE 0
-		END AS accuracy
-	FROM ranked
-	ORDER BY rank;
+		qr.child_id,
+		SUM(qr.points_awarded) AS total_points,
+		COUNT(DISTINCT qr.challenge_id) AS challenges_played,
+		MAX(qr.responded_at) AS last_activity_at,
+		COUNT(*) AS total_questions,
+		SUM(CASE WHEN qr.is_correct THEN 1 ELSE 0 END) AS correct_answers
+	FROM question_response qr
+	GROUP BY qr.child_id
+),
+
+target_child_time AS (
+	SELECT last_activity_at AS target_time
+	FROM session_scores
+	WHERE child_id = $1
+),
+
+filtered AS (
+	SELECT 
+		ss.*
+	FROM session_scores ss
+	CROSS JOIN target_child_time t
+	WHERE 
+		ss.child_id = $1 OR
+		(ss.last_activity_at BETWEEN t.target_time - INTERVAL '1 hour' AND t.target_time + INTERVAL '1 hour')
+),
+
+ranked_filtered AS (
+	SELECT
+		*,
+		RANK() OVER (ORDER BY total_points DESC) AS rank
+	FROM filtered
+)
+
+SELECT
+	child_id,
+	total_points,
+	challenges_played,
+	last_activity_at,
+	rank,
+	correct_answers,
+	total_questions,
+	CASE 
+		WHEN total_questions > 0 THEN (correct_answers::float / total_questions) * 100
+		ELSE 0
+	END AS accuracy
+FROM ranked_filtered
+ORDER BY rank
+LIMIT 40;
+
+
 	`
 
-	rows, err := db.Query(query)
+	rows, err := db.Query(query , currentChildID)
 	if err != nil {
 		return nil, err
 	}

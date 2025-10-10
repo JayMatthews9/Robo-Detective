@@ -220,6 +220,8 @@ export function PasswordGamePanel({
         question_number,
       };
 
+      console.log(body);
+
       const res = await fetch("http://localhost:8080/api/game/pwd-guess", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

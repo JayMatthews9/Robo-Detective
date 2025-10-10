@@ -116,7 +116,10 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
 
   const allModules = ["M-PASS", "M-TEXT", "M-IMAGES"];
   const chartData = allModules.map((moduleCode) => {
-    const moduleData = data.find((d) => d.ModuleCode === moduleCode);
+    const moduleData = Array.isArray(data)
+      ? data.find((d) => d.ModuleCode === moduleCode)
+      : null;
+
     return {
       subject: getModuleName(moduleCode),
       score: moduleData ? Math.round(moduleData.AvgPointsPerQuestion) : 0,
@@ -127,11 +130,15 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
     };
   });
 
-  const totalScore = data.reduce((sum, item) => sum + item.TotalPoints, 0);
-  const totalQuestions = data.reduce(
+  const totalScore = (data ?? []).reduce(
+    (sum, item) => sum + item.TotalPoints,
+    0
+  );
+  const totalQuestions = (data ?? []).reduce(
     (sum, item) => sum + item.TotalQuestions,
     0
   );
+
   const overallAverage =
     totalQuestions > 0 ? Math.round(totalScore / totalQuestions) : 0;
 
@@ -297,15 +304,15 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
     );
   }
 
-  if (data.length === 0) {
+  if (!Array.isArray(data) || data.length === 0) {
     return (
       <Paper
         shadow="xl"
         p={60}
         radius="xl"
         style={{
-          background: "linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)",
-          border: "2px solid #f59e0b",
+          background: "linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)",
+          border: "3px solid #3b82f6",
         }}
       >
         <Stack align="center" gap={24}>
