@@ -321,6 +321,26 @@ func endGame(c *gin.Context) {
 	games.EndGame(gameID)
 }
 
+func getRadarPlotData(db *sql.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+        var requestParms RadarPlotParams
+        if err := c.ShouldBindQuery(&requestParms); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Incorrect format"})
+			return
+		}
+
+        childID := requestParms.ChildID
+
+        results, err := FetchRadarPlotStats(db, childID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Opps some error on DB"})
+			return
+		}
+
+		c.JSON(http.StatusOK, results)
+    }
+}
+
 func GetAnalyticsByYearRange(db *sql.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var statParams SearchForStats

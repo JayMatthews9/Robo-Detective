@@ -10,6 +10,18 @@ type SearchForStats struct {
 	EndYear   int `form:"end_year"`
 }
 
+type RadarPlotParams struct {
+	ChildID int `form:"child_id"`
+}
+
+type RadarStat struct {
+    ModuleCode          string
+    TotalPoints         int
+    TotalQuestions      int
+    AvgPointsPerQuestion float64
+}
+
+
 type StateInternetData struct {
 	State                  string  `json:"state"`
 	WithInternet           int     `json:"With_Internet"`

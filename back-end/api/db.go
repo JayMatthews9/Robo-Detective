@@ -48,6 +48,42 @@ func connectToDB() *sql.DB {
 	return db
 }
 
+func FetchRadarPlotStats(db *sql.DB, childID int) ([]RadarStat, error) {
+    query := `
+    SELECT
+      qr.module_code,
+      SUM(qr.points_awarded) AS total_points,
+      COUNT(*) AS total_questions,
+      ROUND(AVG(qr.points_awarded), 2) AS avg_points_per_question
+    FROM question_response qr
+    WHERE qr.child_id = $1
+    GROUP BY qr.module_code
+    ORDER BY qr.module_code;
+    `
+
+    rows, err := db.Query(query, childID)
+    if err != nil {
+        return nil, fmt.Errorf("query error: %w", err)
+    }
+    defer rows.Close()
+
+    var stats []RadarStat
+    for rows.Next() {
+        var stat RadarStat
+        err := rows.Scan(&stat.ModuleCode, &stat.TotalPoints, &stat.TotalQuestions, &stat.AvgPointsPerQuestion)
+        if err != nil {
+            return nil, fmt.Errorf("scan error: %w", err)
+        }
+        stats = append(stats, stat)
+    }
+
+    if err = rows.Err(); err != nil {
+        return nil, fmt.Errorf("rows error: %w", err)
+    }
+
+    return stats, nil
+}
+
 func FetchCombinedStats(db *sql.DB, startYear, endYear int) ([]YearlyInternetStats, error) {
 	query := `
         SELECT 

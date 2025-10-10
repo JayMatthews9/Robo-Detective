@@ -1,27 +1,45 @@
 import React from "react";
 import Link from "next/link";
-import { Card, Text, Badge, Button, Group, Box, Center, Stack } from "@mantine/core";
+import { Card, Text, Badge, Button, Group, Box, Stack } from "@mantine/core";
 import type { TablerIcon } from "@tabler/icons-react";
-import { Jua } from "next/font/google";
-import classes from "../css/CardGradient.module.css";
-
-const jua = Jua({ subsets: ["latin"], weight: "400" });
 
 interface ModuleCardProps {
   title: string;
   description: string;
-  badge: string;    // e.g., "Easy" | "Medium" | "Hard"
-  link: string;     // internal path like /challenges/m-abc
+  badge: string;
+  link: string;
   Icon?: TablerIcon;
   iconColor?: string;
 }
 
-const badgeColor = (level: string) => {
+const badgeConfig = (level: string) => {
   const key = level.toLowerCase();
-  if (key.startsWith("easy")) return { color: "lightgreen", variant: "light" as const };
-  if (key.startsWith("medium")) return { color: "yellow", variant: "light" as const };
-  if (key.startsWith("hard")) return { color: "grape", variant: "light" as const };
-  return { color: "pink", variant: "light" as const };
+  if (key.startsWith("easy")) {
+    return {
+      color: "#10B981",
+      bg: "#ECFDF5",
+      emoji: "⭐",
+    };
+  }
+  if (key.startsWith("medium")) {
+    return {
+      color: "#F59E0B",
+      bg: "#FFFBEB",
+      emoji: "🚀",
+    };
+  }
+  if (key.startsWith("hard")) {
+    return {
+      color: "#8B5CF6",
+      bg: "#F5F3FF",
+      emoji: "🏆",
+    };
+  }
+  return {
+    color: "#EC4899",
+    bg: "#FDF2F8",
+    emoji: "✨",
+  };
 };
 
 const ModuleCard: React.FC<ModuleCardProps> = ({
@@ -29,60 +47,76 @@ const ModuleCard: React.FC<ModuleCardProps> = ({
   description,
   badge,
   link,
-  Icon,
-  iconColor,
 }) => {
-  const { color, variant } = badgeColor(badge);
+  const config = badgeConfig(badge);
 
   return (
     <Card
-      padding="md"
+      padding="xl"
       radius="xl"
-      className={classes.card}
-      withBorder
       shadow="sm"
-      aria-label={`${title} challenge card`}
+      style={{
+        border: "2px solid #e2e8f0",
+        transition: "all 0.2s ease",
+        background: "white",
+      }}
+      component={Link}
+      href={link}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.transform = "translateY(-2px)";
+        e.currentTarget.style.boxShadow = "0 8px 24px rgba(0, 0, 0, 0.1)";
+        e.currentTarget.style.borderColor = config.color;
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.transform = "translateY(0)";
+        e.currentTarget.style.boxShadow = "0 1px 3px rgba(0, 0, 0, 0.1)";
+        e.currentTarget.style.borderColor = "#e2e8f0";
+      }}
     >
+      <Stack gap="md">
+        {/* Title and Badge */}
+        <Group justify="space-between" align="start">
+          <Group gap="xs">
+            <Text size="32px">{config.emoji}</Text>
+            <Text size="xl" fw={700} c="gray.9">
+              {title}
+            </Text>
+          </Group>
 
-      <Group justify="space-between" align="start" mb="xs">
-        <Group align="center" gap="sm">
-          {Icon && (
-            <Center className={classes.iconBubble} aria-hidden>
-              <Icon size={28} stroke={1.6} color={iconColor} />
-            </Center>
-          )}
-          <Text
-            className={`${jua.className} ${classes.title}`}
-            component="h3"
-            role="heading"
-            aria-level={3}
+          <Badge
+            size="lg"
+            radius="xl"
+            style={{
+              background: config.bg,
+              color: config.color,
+              fontWeight: 700,
+              fontSize: "14px",
+              padding: "8px 16px",
+            }}
           >
-            {title}
-          </Text>
+            {badge}
+          </Badge>
         </Group>
 
-        <Badge color={color} variant={variant} size="sm" radius="lg" className={classes.pulse}>
-          {badge}
-        </Badge>
-      </Group>
-
-      <Stack gap={6}>
-        <Text size="sm" c="dimmed" className={classes.desc} lineClamp={3}>
+        {/* Description */}
+        <Text size="md" c="gray.6" style={{ lineHeight: 1.6 }}>
           {description}
         </Text>
 
-        <Box>
-          <Button
-            component={Link}
-            href={link}
-            radius="xl"
-            size="md"
-            className={`${jua.className} ${classes.cta}`}
-            color="roboBlue.4"
-          >
-            Let’s go!
-          </Button>
-        </Box>
+        {/* Button */}
+        <Button
+          size="lg"
+          radius="xl"
+          style={{
+            background: `linear-gradient(135deg, ${config.color} 0%, ${config.color}dd 100%)`,
+            border: "none",
+            fontWeight: 600,
+            fontSize: "16px",
+            height: "48px",
+          }}
+        >
+          Start Challenge
+        </Button>
       </Stack>
     </Card>
   );
