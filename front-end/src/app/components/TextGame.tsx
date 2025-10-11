@@ -103,10 +103,12 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
   const game_param = Array.isArray(params.difficulty)
     ? params.difficulty[0]
     : params.difficulty ?? "";
-    
+
   const gameID = game_param.split("-")[1]
     ? Number(game_param.split("-")[1])
     : 1;
+
+  const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
   // USE PROPS difficulty, not URL params!
   const isTutorial = difficulty === "tutorial";
@@ -209,8 +211,7 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
         question_number,
       };
 
-
-      const res = await fetch("http://localhost:8080/api/game/guess", {
+      const res = await fetch(`${API_URL}/game/guess`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -277,8 +278,6 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
 
   async function getTextGame() {
     try {
-      
-
       // ===== TUTORIAL CHECK - USE PROPS! =====
       if (isTutorial) {
         const tutorialQuestions = TUTORIAL_QUESTIONS[game_module];
@@ -302,7 +301,6 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
           questionData: q, // Store full question data including tips and explanations
         }));
 
-
         setSlidesData(formattedQuestions);
         setTutorialAnswers(answerMap); // Store correct answers
         setIsTutorialMode(true); // Set tutorial mode flag
@@ -316,11 +314,10 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
       }
       // ===== END TUTORIAL CHECK =====
 
-
       // Normal API call for regular challenges
       setIsTutorialMode(false);
 
-      const res = await fetch("http://localhost:8080/api/game", {
+      const res = await fetch(`${API_URL}/game`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -492,8 +489,8 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
                   paddingRight: 12,
                 }}
               >
-                {score} points 
-              </Badge> 
+                {score} points
+              </Badge>
             </Group>
             <Progress
               value={progressPercent}

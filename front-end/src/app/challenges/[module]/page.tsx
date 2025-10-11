@@ -61,6 +61,7 @@ export default function ChallengePage() {
     href: `/challenges/${module}/tutorial`,
     status: "tutorial",
   };
+  const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
   useEffect(() => {
     async function fetchChallenges() {
@@ -68,9 +69,7 @@ export default function ChallengePage() {
       setError(null);
 
       try {
-        const res = await fetch(
-          `http://localhost:8080/api/challenges/${module}`
-        );
+        const res = await fetch(`${API_URL}/challenges/${module}`);
 
         if (!res.ok) {
           throw new Error(`Failed to fetch challenges: ${res.statusText}`);
