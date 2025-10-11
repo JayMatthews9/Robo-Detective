@@ -7,17 +7,17 @@ import {
   PasswordInput,
   TextInput,
   Title,
-} from '@mantine/core';
-import { useState } from 'react';
-import classes from '../css/AuthenticationTitle.module.css';
-import { HeaderMegaMenu } from '../components/navbar';
-import { FooterCentered } from '../components/footer';
-import { PasswordStrength } from '../components/passwordStrength';
+} from "@mantine/core";
+import { useState } from "react";
+import classes from "../css/AuthenticationTitle.module.css";
+import { HeaderMegaMenu } from "../components/navbar";
+import { FooterCentered } from "../components/footer";
+import { PasswordStrength } from "../components/passwordStrength";
 
 export default function AuthenticationTitle() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   // Simple email validation regex
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -29,9 +29,6 @@ export default function AuthenticationTitle() {
 
   const handleSubmit = () => {
     if (isFormValid) {
-      console.log('Email:', email);
-      console.log('Password:', password);
-      console.log('Confirm Password:', confirmPassword);
       // Add your submit logic here
     }
   };
@@ -54,7 +51,7 @@ export default function AuthenticationTitle() {
               radius="md"
               value={email}
               onChange={(event) => setEmail(event.currentTarget.value)}
-              error={email.length > 0 && !isEmailValid ? 'Invalid email' : null}
+              error={email.length > 0 && !isEmailValid ? "Invalid email" : null}
             />
 
             {/* PasswordStrength expects you to control password input in it or you can just pass password & onChange */}
@@ -67,10 +64,12 @@ export default function AuthenticationTitle() {
               mt="md"
               radius="md"
               value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.currentTarget.value)}
+              onChange={(event) =>
+                setConfirmPassword(event.currentTarget.value)
+              }
               error={
                 confirmPassword.length > 0 && !doPasswordsMatch
-                  ? 'Passwords do not match or are too short'
+                  ? "Passwords do not match or are too short"
                   : null
               }
             />

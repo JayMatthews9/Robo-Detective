@@ -249,16 +249,8 @@ export default function DashBoard() {
                     </Paper>
                   ) : (
                     challenges.map((ch, index) => {
-                      const cleanedTitle = ch.module_code
-                        .replace(/^M-/, "")
-                        .replace(/[_-]/g, " ")
-                        .replace(/\b\w/g, (c) => c.toUpperCase());
-
-                      const cleanedDescription = ch.description
-                        .replace(/^M-/, "")
-                        .replace(/[_-]/g, " ")
-                        .replace(/\b\w/g, (c) => c.toUpperCase());
-
+                      // ✅ USE THE BACKEND TITLE AND DESCRIPTION DIRECTLY
+                      // No more text transformations needed!
                       return (
                         <Box
                           key={ch.challenge_id}
@@ -268,8 +260,8 @@ export default function DashBoard() {
                           }}
                         >
                           <ModuleCard
-                            title={cleanedTitle}
-                            description={cleanedDescription}
+                            title={ch.title}
+                            description={ch.description}
                             badge={
                               ch.difficulty.charAt(0).toUpperCase() +
                               ch.difficulty.slice(1)

@@ -160,7 +160,7 @@ export function ImageMagnifier({
       )}
 
       {/* Single Tips Badge for M-IMAGES module */}
-      {isTutorial && tips.length > 0 && (
+      {tips.length > 0 && (
         <Box
           style={{
             position: "absolute",

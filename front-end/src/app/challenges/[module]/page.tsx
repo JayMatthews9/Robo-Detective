@@ -42,14 +42,14 @@ export default function ChallengePage() {
   // Get friendly module name
   const getModuleName = (moduleCode: string) => {
     switch (moduleCode) {
-      case "M-TEXT":
-        return "Text Detection";
-      case "M-IMAGES":
-        return "Image Detection";
       case "M-PASS":
-        return "Password Strength";
+        return "Password Power Challenge";
+      case "M-TEXT":
+        return "Real or Robot? (Text)";
+      case "M-IMAGES":
+        return "Spot the Bot! (Images)";
       default:
-        return "Module";
+        return "Fun with AI";
     }
   };
 
@@ -186,7 +186,7 @@ export default function ChallengePage() {
             </Title>
           </Group>
 
-          {getModuleName(module || "") === "Text Detection" && (
+          {getModuleName(module || "") === "Real or Robot? (Text)" && (
             <Badge
               size="xl" // bigger size
               radius="xl"

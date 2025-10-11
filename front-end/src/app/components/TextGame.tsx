@@ -103,6 +103,7 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
   const game_param = Array.isArray(params.difficulty)
     ? params.difficulty[0]
     : params.difficulty ?? "";
+    
   const gameID = game_param.split("-")[1]
     ? Number(game_param.split("-")[1])
     : 1;
@@ -208,7 +209,6 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
         question_number,
       };
 
-      console.log(body);
 
       const res = await fetch("http://localhost:8080/api/game/guess", {
         method: "POST",
@@ -277,16 +277,11 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
 
   async function getTextGame() {
     try {
-      console.log("=== TUTORIAL DEBUG ===");
-      console.log("difficulty prop:", difficulty);
-      console.log("isTutorial:", isTutorial);
-      console.log("game_module:", game_module);
+      
 
       // ===== TUTORIAL CHECK - USE PROPS! =====
       if (isTutorial) {
-        console.log("Loading tutorial questions...");
         const tutorialQuestions = TUTORIAL_QUESTIONS[game_module];
-        console.log("Tutorial questions found:", tutorialQuestions);
 
         if (!tutorialQuestions || tutorialQuestions.length === 0) {
           console.error("No tutorial questions found!");
@@ -307,7 +302,6 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
           questionData: q, // Store full question data including tips and explanations
         }));
 
-        console.log("Setting tutorial data:", formattedQuestions);
 
         setSlidesData(formattedQuestions);
         setTutorialAnswers(answerMap); // Store correct answers
@@ -322,7 +316,6 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
       }
       // ===== END TUTORIAL CHECK =====
 
-      console.log("Loading from API...");
 
       // Normal API call for regular challenges
       setIsTutorialMode(false);
@@ -499,8 +492,8 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
                   paddingRight: 12,
                 }}
               >
-                {score} points
-              </Badge>
+                {score} points 
+              </Badge> 
             </Group>
             <Progress
               value={progressPercent}
@@ -554,7 +547,7 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
                     handleGuess(
                       true,
                       childId ?? 0,
-                      isTutorialMode ? 0 : gameID,
+                      currentData.ChallengeID, // ← Use this instead of gameID!
                       game_module,
                       currentData.QuestionOrder
                     );
@@ -602,7 +595,8 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
                     handleGuess(
                       false,
                       childId ?? 0,
-                      isTutorialMode ? 0 : gameID,
+                      currentData.ChallengeID, // ← Use this instead of gameID!
+
                       game_module,
                       currentData.QuestionOrder
                     );
