@@ -79,14 +79,14 @@ export default function ChallengePage() {
    */
   const getModuleName = (moduleCode: string) => {
     switch (moduleCode) {
-      case "M-TEXT":
-        return "Text Detection";
-      case "M-IMAGES":
-        return "Image Detection";
       case "M-PASS":
-        return "Password Strength";
+        return "Password Power Challenge";
+      case "M-TEXT":
+        return "Real or Robot? (Text)";
+      case "M-IMAGES":
+        return "Spot the Bot! (Images)";
       default:
-        return "Module";
+        return "Fun with AI";
     }
   };
 
@@ -98,6 +98,7 @@ export default function ChallengePage() {
     href: `/challenges/${module}/tutorial`,
     status: "tutorial",
   };
+  const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
   /**
      * Fetches challenge items for the selected module and updates component state.
@@ -109,9 +110,7 @@ export default function ChallengePage() {
       setError(null);
 
       try {
-        const res = await fetch(
-          `http://localhost:8080/api/challenges/${module}`
-        );
+        const res = await fetch(`${API_URL}/challenges/${module}`);
 
         if (!res.ok) {
           throw new Error(`Failed to fetch challenges: ${res.statusText}`);
@@ -227,7 +226,7 @@ export default function ChallengePage() {
             </Title>
           </Group>
 
-          {getModuleName(module || "") === "Text Detection" && (
+          {getModuleName(module || "") === "Real or Robot? (Text)" && (
             <Badge
               size="xl" // bigger size
               radius="xl"

@@ -89,7 +89,6 @@ export function useAnalyticsData() {
         const mobileRes = await fetch(`${API_URL}/analytics/children_mobile_usage_by_category`);
         if (mobileRes.ok) {
           const rawData = await mobileRes.json();
-          console.log("Mobile usage raw data:", rawData);
           const normalizedData: ChildrenMobileUsageEntry[] = rawData.map((entry: any) => ({
             categoryType: entry.categoryType,
             categoryValue: entry.categoryValue,
@@ -97,7 +96,6 @@ export function useAnalyticsData() {
             activity: entry.activity,
             usagePercent: entry.usagePercent,
           }));
-          console.log("Mobile usage normalized:", normalizedData);
           setMobileUsageData(normalizedData);
         }
 

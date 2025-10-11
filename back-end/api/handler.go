@@ -325,22 +325,26 @@ func endGame(c *gin.Context) {
 }
 
 func getRadarPlotData(db *sql.DB) gin.HandlerFunc {
-	return func(c *gin.Context) {
-        var requestParms RadarPlotParams
-        if err := c.ShouldBindQuery(&requestParms); err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Incorrect format"})
-			return
-		}
+    return func(c *gin.Context) {
+        var requestParams RadarPlotParams
+        if err := c.ShouldBindQuery(&requestParams); err != nil {
+            c.JSON(http.StatusBadRequest, gin.H{"error": "child_id is required"})
+            return
+        }
 
-        childID := requestParms.ChildID
+        childID := requestParams.ChildID
 
         results, err := FetchRadarPlotStats(db, childID)
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Opps some error on DB"})
-			return
-		}
+        if err != nil {
+            log.Printf("Error fetching radar stats for child %d: %v", childID, err)
+            c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch radar data"})
+            return
+        }
 
-		c.JSON(http.StatusOK, results)
+        // Log the results for debugging
+        log.Printf("Radar data for child %d: %+v", childID, results)
+
+        c.JSON(http.StatusOK, results)
     }
 }
 

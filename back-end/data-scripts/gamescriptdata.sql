@@ -672,3 +672,191 @@ ON CONFLICT (challenge_id, display_order) DO NOTHING;
 -- Sanity checks
 SELECT COUNT(*) AS total_passwords FROM password_item;
 SELECT strength_label, COUNT(*) FROM password_item GROUP BY strength_label ORDER BY strength_label;
+
+
+
+
+-- IMAGE MODULE
+
+-- UPDATING STAGING IMAGE TABLE STURCT TO ADD TIPS AND EXPLANATION
+DROP TABLE IF EXISTS staging_images;
+CREATE TABLE staging_images (
+  image_id        BIGINT,
+  filename        TEXT,
+  url             TEXT,
+  label           TEXT,
+  dataset_source  TEXT,
+  difficulty      TEXT,
+  explanation     TEXT,
+  tips            TEXT
+);
+
+COPY staging_images (image_id, filename, url, label, dataset_source, difficulty, explanation ,tips)
+FROM '/tmp/combined_images_metadata.csv'
+WITH (FORMAT csv, HEADER true, DELIMITER ',');
+
+SELECT * FROM staging_images;
+
+INSERT INTO image_item (
+  dataset_id,
+  meta_json,
+  label_real_ai,
+  content_url,
+  external_id,
+  tips,
+  explanation,
+  item_difficulty
+)
+SELECT
+  ds.dataset_id,
+  jsonb_build_object(
+    'import_source', 'csv',
+    'filename', s.filename,
+    'image_id', s.image_id,
+    'dataset_source', s.dataset_source
+  )::jsonb,
+  LOWER(s.label)::real_ai,
+  s.url,  -- Will be NULL, update later with S3 URLs
+  s.filename,  -- external_id
+  s.tips,  -- tips from staging → tips in image_item
+  s.explanation,  -- explanation from staging → explanation in image_item
+  CASE 
+    WHEN s.difficulty IS NULL OR s.difficulty = '' THEN NULL
+    ELSE LOWER(s.difficulty)::difficulty_level
+  END
+FROM staging_images s
+CROSS JOIN (SELECT dataset_id FROM dataset_source WHERE slug = 'kaggle_ai_vs_real_images') ds
+ON CONFLICT (dataset_id, external_id) DO UPDATE
+SET 
+  tips = EXCLUDED.tips,
+  explanation = EXCLUDED.explanation,
+  content_url = COALESCE(EXCLUDED.content_url, image_item.content_url),
+  item_difficulty = COALESCE(EXCLUDED.item_difficulty, image_item.item_difficulty);
+
+
+  SELECT 
+*
+FROM image_item
+LIMIT 5;
+
+
+SELECT 
+  m.code as module_code,
+  m.name as module_name,
+  c.challenge_id,
+  c.display_order,
+  c.challenge_type,
+  c.difficulty,
+  c.points_max,
+  COUNT(cq.cq_id) as total_questions
+FROM module m
+JOIN challenge c ON c.module_id = m.module_id
+LEFT JOIN challenge_question cq ON cq.challenge_id = c.challenge_id
+WHERE m.code = 'M-IMAGES'
+GROUP BY m.code, m.name, c.challenge_id, c.display_order, c.challenge_type, c.difficulty, c.points_max
+ORDER BY c.display_order;
+
+DELETE FROM challenge_question 
+WHERE challenge_id IN (
+  SELECT c.challenge_id 
+  FROM challenge c 
+  JOIN module m ON m.module_id = c.module_id 
+  WHERE m.code = 'M-IMAGES'
+);
+
+DELETE FROM challenge 
+WHERE module_id = (SELECT module_id FROM module WHERE code = 'M-IMAGES');
+
+-- 2. Create three new challenges (easy, medium, hard)
+INSERT INTO challenge (module_id, display_order, challenge_type, difficulty, points_max)
+VALUES
+  ((SELECT module_id FROM module WHERE code='M-IMAGES'), 1, 'image_text_classify', 'easy', 100),
+  ((SELECT module_id FROM module WHERE code='M-IMAGES'), 2, 'image_text_classify', 'medium', 150),
+  ((SELECT module_id FROM module WHERE code='M-IMAGES'), 3, 'image_text_classify', 'hard', 200);
+
+-- 3. Populate easy challenge with easy questions
+INSERT INTO challenge_question (challenge_id, display_order, image_item_id)
+SELECT
+  (SELECT c.challenge_id FROM challenge c 
+   JOIN module m ON m.module_id = c.module_id 
+   WHERE m.code='M-IMAGES' AND c.difficulty='easy'),
+  ROW_NUMBER() OVER (ORDER BY ii.image_item_id),
+  ii.image_item_id
+FROM image_item ii
+WHERE ii.dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='kaggle_ai_vs_real_images')
+  AND ii.item_difficulty = 'easy'
+ORDER BY ii.image_item_id;
+
+-- 4. Populate medium challenge with medium questions
+INSERT INTO challenge_question (challenge_id, display_order, image_item_id)
+SELECT
+  (SELECT c.challenge_id FROM challenge c 
+   JOIN module m ON m.module_id = c.module_id 
+   WHERE m.code='M-IMAGES' AND c.difficulty='medium'),
+  ROW_NUMBER() OVER (ORDER BY ii.image_item_id),
+  ii.image_item_id
+FROM image_item ii
+WHERE ii.dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='kaggle_ai_vs_real_images')
+  AND ii.item_difficulty = 'medium'
+ORDER BY ii.image_item_id;
+
+-- 5. Populate hard challenge with hard questions
+INSERT INTO challenge_question (challenge_id, display_order, image_item_id)
+SELECT
+  (SELECT c.challenge_id FROM challenge c 
+   JOIN module m ON m.module_id = c.module_id 
+   WHERE m.code='M-IMAGES' AND c.difficulty='hard'),
+  ROW_NUMBER() OVER (ORDER BY ii.image_item_id),
+  ii.image_item_id
+FROM image_item ii
+WHERE ii.dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='kaggle_ai_vs_real_images')
+  AND ii.item_difficulty = 'hard'
+ORDER BY ii.image_item_id;
+
+
+-- 6. Verify the results
+SELECT 
+  c.challenge_id,
+  c.display_order,
+  c.difficulty,
+  c.points_max,
+  COUNT(cq.cq_id) as total_questions
+FROM challenge c
+JOIN module m ON m.module_id = c.module_id
+LEFT JOIN challenge_question cq ON cq.challenge_id = c.challenge_id
+WHERE m.code = 'M-IMAGES'
+GROUP BY c.challenge_id, c.display_order, c.difficulty, c.points_max
+ORDER BY c.display_order;
+
+-- Easy questions
+SELECT 'EASY' as difficulty, cq.display_order, ii.external_id, ii.label_real_ai, LEFT(ii.tips, 50) as tips
+FROM challenge_question cq
+JOIN image_item ii ON ii.image_item_id = cq.image_item_id
+WHERE cq.challenge_id = (
+  SELECT c.challenge_id FROM challenge c 
+  JOIN module m ON m.module_id = c.module_id 
+  WHERE m.code='M-IMAGES' AND c.difficulty='easy'
+)
+ORDER BY cq.display_order;
+
+-- Medium questions
+SELECT 'MEDIUM' as difficulty, cq.display_order, ii.external_id, ii.label_real_ai, LEFT(ii.tips, 50) as tips
+FROM challenge_question cq
+JOIN image_item ii ON ii.image_item_id = cq.image_item_id
+WHERE cq.challenge_id = (
+  SELECT c.challenge_id FROM challenge c 
+  JOIN module m ON m.module_id = c.module_id 
+  WHERE m.code='M-IMAGES' AND c.difficulty='medium'
+)
+ORDER BY cq.display_order;
+
+-- Hard questions
+SELECT 'HARD' as difficulty, cq.display_order, ii.external_id, ii.label_real_ai, LEFT(ii.tips, 50) as tips
+FROM challenge_question cq
+JOIN image_item ii ON ii.image_item_id = cq.image_item_id
+WHERE cq.challenge_id = (
+  SELECT c.challenge_id FROM challenge c 
+  JOIN module m ON m.module_id = c.module_id 
+  WHERE m.code='M-IMAGES' AND c.difficulty='hard'
+)
+ORDER BY cq.display_order;

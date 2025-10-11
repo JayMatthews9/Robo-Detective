@@ -50,6 +50,8 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
+  const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
   useEffect(() => {
     if (!childId) {
       setLoading(false);
@@ -57,23 +59,24 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
     }
 
     setLoading(true);
-    fetch(`http://localhost:8080/api/radar-plot?child_id=${childId}`)
+    fetch(`${API_URL}/radar-plot?child_id=${childId}`)
       .then((res) => {
         if (!res.ok) throw new Error("Failed to fetch radar data");
         return res.json();
       })
       .then((apiData: ModuleData[]) => {
+        console.log("✅ Radar data received:", apiData); // Debug log
         setData(apiData);
         setError(false);
       })
       .catch((err) => {
-        console.error("Error fetching radar chart data:", err);
+        console.error("❌ Error fetching radar chart data:", err);
         setError(true);
       })
       .finally(() => {
         setLoading(false);
       });
-  }, [childId]);
+  }, [childId, API_URL]);
 
   const getModuleName = (code: string) => {
     switch (code) {
@@ -114,7 +117,7 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
     }
   };
 
-  const allModules = ["M-PASS", "M-TEXT", "M-IMAGES"];
+  const allModules = ["M-TEXT", "M-IMAGES", "M-PASS"]; // Reordered for better visual flow
   const chartData = allModules.map((moduleCode) => {
     const moduleData = Array.isArray(data)
       ? data.find((d) => d.ModuleCode === moduleCode)
@@ -130,6 +133,9 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
     };
   });
 
+  // Count modules with activity
+  const activeModules = data.filter((d) => d.TotalQuestions > 0).length;
+
   const totalScore = (data ?? []).reduce(
     (sum, item) => sum + item.TotalPoints,
     0
@@ -140,7 +146,9 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
   );
 
   const overallAverage =
-    totalQuestions > 0 ? Math.round(totalScore / totalQuestions) : 0;
+    totalQuestions > 0
+      ? Math.round((totalScore / totalQuestions) * 10) / 10
+      : 0; // One decimal place
 
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
@@ -245,10 +253,10 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
             <IconTarget size={40} />
           </ThemeIcon>
           <Text size="xl" fw={700} c="gray.7" ta="center">
-            Complete challenges to see your progress!
+            Select a child profile
           </Text>
           <Text size="md" c="gray.5" ta="center" maw={400}>
-            Your skills radar will appear here once you start playing
+            Choose a child to view their skills radar
           </Text>
         </Stack>
       </Paper>
@@ -297,14 +305,15 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
             Unable to load skills data
           </Text>
           <Text size="md" c="red.6" ta="center" maw={400}>
-            Try refreshing the page
+            Please try refreshing the page or check your connection
           </Text>
         </Stack>
       </Paper>
     );
   }
 
-  if (!Array.isArray(data) || data.length === 0) {
+  // Show empty state only if child exists but has no data at all
+  if (!Array.isArray(data) || activeModules === 0) {
     return (
       <Paper
         shadow="xl"
@@ -316,14 +325,14 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
         }}
       >
         <Stack align="center" gap={24}>
-          <ThemeIcon size={80} radius="xl" color="orange" variant="light">
+          <ThemeIcon size={80} radius="xl" color="blue" variant="light">
             <Text size="48px">🎯</Text>
           </ThemeIcon>
-          <Text size="xl" fw={700} c="orange.9" ta="center">
-            No skills data yet!
+          <Text size="xl" fw={700} c="blue.9" ta="center">
+            Ready to start learning?
           </Text>
-          <Text size="md" c="orange.8" ta="center" maw={400}>
-            Complete your first challenge to unlock your skills radar
+          <Text size="md" c="blue.7" ta="center" maw={400}>
+            Complete your first challenge to unlock your skills radar!
           </Text>
         </Stack>
       </Paper>
@@ -357,7 +366,8 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
                 Your Skills Map
               </Text>
               <Text size="md" c="blue.7" fw={500}>
-                Track your learning journey across all modules
+                {activeModules} of 3 modules • {totalQuestions} questions
+                answered
               </Text>
             </Box>
           </Group>
@@ -370,7 +380,7 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
             label={
               <Stack align="center" gap={2}>
                 <Text size="32px" fw={800} c="blue.9">
-                  {overallAverage}%
+                  {Math.round(overallAverage)}%
                 </Text>
                 <Text size="xs" c="blue.7" fw={700} tt="uppercase">
                   Overall
@@ -484,7 +494,7 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
           {/* Module Stats */}
           <Stack gap={20}>
             <Text size="lg" fw={700} c="blue.9" mb={8}>
-              Module Breakdown
+              Module Accuracy Breakdown
             </Text>
 
             {chartData.map((module) => {
@@ -533,7 +543,7 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
                             {module.subject}
                           </Text>
                           <Text size="xs" c="gray.6" fw={500}>
-                            {moduleData
+                            {moduleData && moduleData.TotalQuestions > 0
                               ? `${moduleData.TotalQuestions} questions • ${moduleData.TotalPoints} points`
                               : "Not started yet"}
                           </Text>
@@ -605,10 +615,10 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
                       : "Start your safety journey today!"}
                   </Text>
                   <Text size="sm" c="orange.8" style={{ lineHeight: 1.5 }}>
-                    {data.length === 3
-                      ? "You've mastered all modules! Incredible achievement!"
-                      : `Try ${3 - data.length} more ${
-                          data.length === 2 ? "module" : "modules"
+                    {activeModules === 3
+                      ? "You've mastered all modules! Incredible achievement! 🎉"
+                      : `Try ${3 - activeModules} more ${
+                          activeModules === 2 ? "module" : "modules"
                         } to complete your training`}
                   </Text>
                 </Box>

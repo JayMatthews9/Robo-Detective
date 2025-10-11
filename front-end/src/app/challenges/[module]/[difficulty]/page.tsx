@@ -65,21 +65,29 @@ export default function ChallengeDifficultyPage() {
   const safeModule: string = allowedModules.includes(module ?? "")
     ? module!
     : "M-TEXT";
-  const safeDifficulty: string = allowedDifficulties.includes(difficulty ?? "")
-    ? difficulty!
+  const rawDifficulty = Array.isArray(difficultyParam)
+    ? difficultyParam[0]
+    : difficultyParam;
+
+  const baseDifficulty = rawDifficulty?.split("-")[0]; // Get part before hyphen
+
+  const safeDifficulty: string = allowedDifficulties.includes(
+    baseDifficulty ?? ""
+  )
+    ? baseDifficulty!
     : "easy";
 
   // Format module name for display
   const displayModule = (() => {
     switch (safeModule) {
       case "M-PASS":
-        return "Password Strength";
+        return "Password Power Challenge";
       case "M-TEXT":
-        return "Text Detection";
+        return "Real or Robot? (Text)";
       case "M-IMAGES":
-        return "Image Detection";
+        return "Spot the Bot! (Images)";
       default:
-        return "Module";
+        return "Fun with AI";
     }
   })();
 
@@ -147,13 +155,15 @@ export default function ChallengeDifficultyPage() {
         <Stack align="center" gap="md" mb={mobile ? "lg" : "xl"}>
           <Badge
             size="xl"
-            radius="md"
+            radius="xl"
             variant="gradient"
             gradient={{
               from: difficultyStyle.color,
               to: difficultyStyle.color,
               deg: 135,
             }}
+            p={10}
+            m={7}
             leftSection={
               <Group gap={2}>
                 {Array.from({ length: difficultyStyle.stars }).map((_, i) => (
@@ -184,7 +194,7 @@ export default function ChallengeDifficultyPage() {
             }}
           >
             {displayModule}
-          </Title> 
+          </Title>
 
           <Text
             size={mobile ? "md" : "lg"}

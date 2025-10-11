@@ -17,6 +17,7 @@ import (
 	_ "github.com/lib/pq"
 )
 
+
 func connectToDB() *sql.DB {
 	fmt.Println("Initiating connection with Postgres Db")
 	err := godotenv.Load("../../.env")
@@ -48,17 +49,111 @@ func connectToDB() *sql.DB {
 	return db
 }
 
+var challengeTitles = map[string]map[string][]string{
+	"M-TEXT": {
+		"easy": {
+			"📝 Spot the Robot Writer",
+			"🤖 AI or Human? Easy Mode",
+			"✍️ Writing Detective Basics",
+			"🔍 Text Truth Finder",
+			"📖 Real Words Challenge",
+		},
+		"medium": {
+			"🎯 AI Text Hunter",
+			"🧠 Smart Writing Detective",
+			"📚 The Great Text Mystery",
+			"🔎 Advanced Word Sleuth",
+			"💭 Thinking Cap Challenge",
+		},
+		"hard": {
+			"🏆 Master Text Detective",
+			"🎓 Expert AI Spotter",
+			"⚡ Ultimate Writing Quiz",
+			"🌟 Text Champion Challenge",
+			"🔥 Pro Detective Mode",
+		},
+	},
+	"M-IMAGES": {
+		"easy": {
+			"🖼️ Real or Fake? Picture Puzzle",
+			"👀 Image Detective Starter",
+			"🎨 Spot the AI Art",
+			"📷 Photo Truth Game",
+			"🌈 Picture Perfect Quiz",
+		},
+		"medium": {
+			"🎭 Advanced Image Hunter",
+			"🔍 Smart Picture Detective",
+			"🎪 The Great Image Mystery",
+			"🌟 Photo Expert Challenge",
+			"🧩 Image Puzzle Master",
+		},
+		"hard": {
+			"🏅 Ultimate Image Detective",
+			"🎯 Pro AI Art Spotter",
+			"⚡ Champion Picture Quiz",
+			"🔥 Expert Vision Challenge",
+			"👑 Image Master Level",
+		},
+	},
+	"M-PASS": {
+		"easy": {
+			"🔐 Password Power Starter",
+			"🛡️ Safe Password Basics",
+			"🔑 Strong Lock Challenge",
+			"⭐ Password Protector",
+			"🚀 Security Superhero Start",
+		},
+		"medium": {
+			"🎯 Password Strength Pro",
+			"💪 Super Secure Challenge",
+			"🧠 Smart Password Builder",
+			"🌟 Advanced Lock Master",
+			"🔒 Security Expert Quiz",
+		},
+		"hard": {
+			"🏆 Ultimate Password Genius",
+			"⚡ Mega Security Challenge",
+			"👑 Password Champion Mode",
+			"🔥 Expert Lock Breaker",
+			"💎 Master Security Quest",
+		},
+	},
+}
+
+// Function to get title by module, difficulty, and display order
+func GetChallengeTitle(moduleCode, difficulty string, displayOrder int) string {
+	if titles, ok := challengeTitles[moduleCode]; ok {
+		if difficultyTitles, ok := titles[difficulty]; ok {
+			// Use modulo to cycle through titles if there are more challenges than titles
+			index := (displayOrder - 1) % len(difficultyTitles)
+			return difficultyTitles[index]
+		}
+	}
+	// Fallback to generic title
+	return fmt.Sprintf("%s Challenge %d", 
+		cases.Title(language.Und).String(strings.ToLower(moduleCode[2:])), 
+		displayOrder)
+}
+
 func FetchRadarPlotStats(db *sql.DB, childID int) ([]RadarStat, error) {
     query := `
-    SELECT
-      qr.module_code,
-      SUM(qr.points_awarded) AS total_points,
-      COUNT(*) AS total_questions,
-      ROUND(AVG(qr.points_awarded), 2) AS avg_points_per_question
-    FROM question_response qr
-    WHERE qr.child_id = $1
-    GROUP BY qr.module_code
-    ORDER BY qr.module_code;
+    SELECT 
+        m.code AS module_code,
+        COALESCE(SUM(qr.points_awarded), 0) AS total_points,
+        COALESCE(COUNT(qr.response_id), 0) AS total_questions,
+        CASE 
+            WHEN COUNT(qr.response_id) > 0 
+            THEN ROUND((SUM(qr.points_awarded)::NUMERIC / COUNT(qr.response_id)), 2)
+            ELSE 0
+        END AS avg_points_per_question
+    FROM module m
+    LEFT JOIN challenge c ON c.module_id = m.module_id
+    LEFT JOIN question_response qr ON qr.challenge_id = c.challenge_id 
+        AND qr.child_id = $1
+    WHERE m.code IN ('M-TEXT', 'M-IMAGES', 'M-PASS')
+    GROUP BY m.code, m.module_id
+    ORDER BY m.code;
     `
 
     rows, err := db.Query(query, childID)
@@ -70,7 +165,12 @@ func FetchRadarPlotStats(db *sql.DB, childID int) ([]RadarStat, error) {
     var stats []RadarStat
     for rows.Next() {
         var stat RadarStat
-        err := rows.Scan(&stat.ModuleCode, &stat.TotalPoints, &stat.TotalQuestions, &stat.AvgPointsPerQuestion)
+        err := rows.Scan(
+            &stat.ModuleCode,
+            &stat.TotalPoints,
+            &stat.TotalQuestions,
+            &stat.AvgPointsPerQuestion,
+        )
         if err != nil {
             return nil, fmt.Errorf("scan error: %w", err)
         }
@@ -79,6 +179,13 @@ func FetchRadarPlotStats(db *sql.DB, childID int) ([]RadarStat, error) {
 
     if err = rows.Err(); err != nil {
         return nil, fmt.Errorf("rows error: %w", err)
+    }
+
+    // Log for debugging
+    log.Printf("Fetched %d module stats for child %d", len(stats), childID)
+    for _, stat := range stats {
+        log.Printf("  - %s: %d points, %d questions, %.2f avg", 
+            stat.ModuleCode, stat.TotalPoints, stat.TotalQuestions, stat.AvgPointsPerQuestion)
     }
 
     return stats, nil
@@ -399,7 +506,7 @@ func FetchChallengeQuestions(db *sql.DB, challengeID int, module string) ([]Game
     LEFT JOIN password_item pi ON cq.password_item_id = pi.password_item_id
     LEFT JOIN image_item ii ON cq.image_item_id = ii.image_item_id
     WHERE m.code = $1
-      AND c.display_order = $2
+      AND c.challenge_id = $2
     ORDER BY cq.display_order;
     `
 
@@ -646,7 +753,6 @@ func FetchChallenges(db *sql.DB, moduleCode string) ([]ChallengeResponse, error)
         "M-IMAGES": {
             "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXZUplQ3k-cxMQa6qpTNDG9u-UiS5OQt7oTg&s",
             "https://images.unsplash.com/photo-1503023345310-bd7c1de61c7d",
-            "https://images.unsplash.com/photo-1499084732479-de2c02d45fc4",
             "https://images.unsplash.com/photo-1516117172878-fd2c41f4a759",
             "https://images.unsplash.com/photo-1532009324734-20a7a5813719",
             "https://images.unsplash.com/photo-1524429656589-6633a470097c",
@@ -683,12 +789,13 @@ func FetchChallenges(db *sql.DB, moduleCode string) ([]ChallengeResponse, error)
         // Pick image
         image := images[displayOrder%len(images)]
 
+        
+
         // Build title, description, href
-        title := fmt.Sprintf("%s Challenge %d",
-            cases.Title(language.Und).String(strings.ToLower(moduleCode[2:])),
-            displayOrder)
+        title := GetChallengeTitle(moduleCode, difficulty, displayOrder)
+        
         desc := fmt.Sprintf("Complete the %s %s challenge.", strings.ToLower(moduleCode[2:]), difficulty)
-href := fmt.Sprintf("/challenges/%s/%s-%d", moduleCode, strings.ToLower(difficulty), displayOrder)
+        href := fmt.Sprintf("/challenges/%s/%s-%d", moduleCode, strings.ToLower(difficulty), challengeID)
 
         challenges = append(challenges, ChallengeResponse{
             ModuleID:     moduleID,       // <--- new field
@@ -727,6 +834,7 @@ LIMIT 4;
             return nil, err
         }
         // Build a simple description
+        ch.Title = GetChallengeTitle(ch.ModuleCode, ch.Difficulty, ch.DisplayOrder)
         ch.Description = fmt.Sprintf("Complete the %s %s challenge", ch.ModuleCode, ch.Difficulty)
         challenges = append(challenges, ch)
     }

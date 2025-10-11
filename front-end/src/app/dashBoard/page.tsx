@@ -68,10 +68,11 @@ type LatestChallenge = {
 export default function DashBoard() {
   const { childId, displayName, setChild, resetChild } = useChild();
   const [challenges, setChallenges] = useState<LatestChallenge[]>([]);
+  const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
   useEffect(() => {
     if (!childId) {
-      fetch("http://localhost:8080/api/session-start")
+      fetch(`${API_URL}/session-start`)
         .then((res) => res.json())
         .then((data) => setChild(data.child_id, data.display_name))
         .catch((err) => console.error("Failed to start session:", err));
@@ -79,7 +80,7 @@ export default function DashBoard() {
   }, [childId, setChild]);
 
   useEffect(() => {
-    fetch("http://localhost:8080/api/latestChallenges")
+    fetch(`${API_URL}/latestChallenges`)
       .then((res) => res.json())
       .then((data) => setChallenges(data))
       .catch((err) => console.error("Failed to fetch challenges:", err));
@@ -90,7 +91,7 @@ export default function DashBoard() {
    */
   const handleResetChild = () => {
     resetChild();
-    fetch("http://localhost:8080/api/session-start")
+    fetch(`${API_URL}/session-start`)
       .then((res) => res.json())
       .then((data) => setChild(data.child_id, data.display_name))
       .catch((err) => console.error("Failed to reset session:", err));
@@ -284,16 +285,8 @@ export default function DashBoard() {
                     </Paper>
                   ) : (
                     challenges.map((ch, index) => {
-                      const cleanedTitle = ch.module_code
-                        .replace(/^M-/, "")
-                        .replace(/[_-]/g, " ")
-                        .replace(/\b\w/g, (c) => c.toUpperCase());
-
-                      const cleanedDescription = ch.description
-                        .replace(/^M-/, "")
-                        .replace(/[_-]/g, " ")
-                        .replace(/\b\w/g, (c) => c.toUpperCase());
-
+                      // ✅ USE THE BACKEND TITLE AND DESCRIPTION DIRECTLY
+                      // No more text transformations needed!
                       return (
                         <Box
                           key={ch.challenge_id}
@@ -303,8 +296,8 @@ export default function DashBoard() {
                           }}
                         >
                           <ModuleCard
-                            title={cleanedTitle}
-                            description={cleanedDescription}
+                            title={ch.title}
+                            description={ch.description}
                             badge={
                               ch.difficulty.charAt(0).toUpperCase() +
                               ch.difficulty.slice(1)
