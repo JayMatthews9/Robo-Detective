@@ -1,3 +1,21 @@
+/**
+ * @fileoverview For Parents page for Robo-Detective.
+ *
+ * @remarks
+ * This page is a hub for Parents to learn about technology, its rising
+ * prevelance in Australia, and contextualises their children's environment.
+ * It features statistics displayed on cards, headsup tips, and references, 
+ * sorted into collapsable sections:
+ * 
+ * - Everything about AI
+ * - Online Safety and Your Kids
+ * - What Parents Can Do
+ * - References
+ * 
+ * Data is rendered from client-side, and is data is taken from the sources
+ * listed to the user.
+ */
+
 "use client";
 
 import {
@@ -36,6 +54,20 @@ import { useMediaQuery } from "@mantine/hooks";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
+/**
+ * For Parents page component.
+ *
+ * @remarks
+ * Mantine UI components are primarily used for styling, including:
+ * - Card
+ * - Text
+ * - Stack
+ * - Group
+ * - Simplegrid
+ * - Accordion 
+ * 
+ * @returns The rendered Parents page.
+ */
 export default function ForParents() {
   const mobile = useMediaQuery("(max-width: 768px)");
 
