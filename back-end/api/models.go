@@ -15,10 +15,10 @@ type RadarPlotParams struct {
 }
 
 type RadarStat struct {
-    ModuleCode          string
-    TotalPoints         int
-    TotalQuestions      int
-    AvgPointsPerQuestion float64
+    ModuleCode           string  `json:"ModuleCode"`
+    TotalPoints          int     `json:"TotalPoints"`
+    TotalQuestions       int     `json:"TotalQuestions"`
+    AvgPointsPerQuestion float64 `json:"AvgPointsPerQuestion"`
 }
 
 

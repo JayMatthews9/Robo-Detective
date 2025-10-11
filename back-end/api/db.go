@@ -139,51 +139,21 @@ func GetChallengeTitle(moduleCode, difficulty string, displayOrder int) string {
 func FetchRadarPlotStats(db *sql.DB, childID int) ([]RadarStat, error) {
     query := `
     SELECT 
-    m.code AS module_code,
-    m.name AS module_name,
-    
-    -- Accuracy (% correct answers)
-    ROUND(
-        (SUM(CASE WHEN qr.is_correct THEN 1 ELSE 0 END)::NUMERIC / COUNT(*) * 100), 
-        1
-    ) AS accuracy,
-    
-    -- Skill Level (weighted by difficulty: easy=33%, medium=66%, hard=100%)
-    ROUND(
-        AVG(
-            CASE 
-                WHEN c.difficulty = 'easy' AND qr.is_correct THEN 33
-                WHEN c.difficulty = 'medium' AND qr.is_correct THEN 66
-                WHEN c.difficulty = 'hard' AND qr.is_correct THEN 100
-                ELSE 0
-            END
-        ),
-        1
-    ) AS skill_level,
-    
-    -- Speed (average points per question as % of max)
-    ROUND(
-        (AVG(qr.points_awarded) / MAX(c.points_max) * 100),
-        1
-    ) AS speed,
-    
-    -- Consistency (inverse of variance, normalized to 0-100)
-    ROUND(
-        GREATEST(0, 100 - (STDDEV(qr.points_awarded) / NULLIF(AVG(qr.points_awarded), 0) * 100)),
-        1
-    ) AS consistency,
-    
-    -- Metadata
-    COUNT(*) AS total_questions,
-    SUM(CASE WHEN qr.is_correct THEN 1 ELSE 0 END) AS correct_answers,
-    SUM(qr.points_awarded) AS total_points
-    
-FROM question_response qr
-JOIN challenge c ON c.challenge_id = qr.challenge_id
-JOIN module m ON m.module_id = c.module_id
-WHERE qr.child_id = $1
-GROUP BY m.code, m.name, m.module_id
-ORDER BY m.code;
+        m.code AS module_code,
+        COALESCE(SUM(qr.points_awarded), 0) AS total_points,
+        COALESCE(COUNT(qr.response_id), 0) AS total_questions,
+        CASE 
+            WHEN COUNT(qr.response_id) > 0 
+            THEN ROUND((SUM(qr.points_awarded)::NUMERIC / COUNT(qr.response_id)), 2)
+            ELSE 0
+        END AS avg_points_per_question
+    FROM module m
+    LEFT JOIN challenge c ON c.module_id = m.module_id
+    LEFT JOIN question_response qr ON qr.challenge_id = c.challenge_id 
+        AND qr.child_id = $1
+    WHERE m.code IN ('M-TEXT', 'M-IMAGES', 'M-PASS')
+    GROUP BY m.code, m.module_id
+    ORDER BY m.code;
     `
 
     rows, err := db.Query(query, childID)
@@ -195,7 +165,12 @@ ORDER BY m.code;
     var stats []RadarStat
     for rows.Next() {
         var stat RadarStat
-        err := rows.Scan(&stat.ModuleCode, &stat.TotalPoints, &stat.TotalQuestions, &stat.AvgPointsPerQuestion)
+        err := rows.Scan(
+            &stat.ModuleCode,
+            &stat.TotalPoints,
+            &stat.TotalQuestions,
+            &stat.AvgPointsPerQuestion,
+        )
         if err != nil {
             return nil, fmt.Errorf("scan error: %w", err)
         }
@@ -204,6 +179,13 @@ ORDER BY m.code;
 
     if err = rows.Err(); err != nil {
         return nil, fmt.Errorf("rows error: %w", err)
+    }
+
+    // Log for debugging
+    log.Printf("Fetched %d module stats for child %d", len(stats), childID)
+    for _, stat := range stats {
+        log.Printf("  - %s: %d points, %d questions, %.2f avg", 
+            stat.ModuleCode, stat.TotalPoints, stat.TotalQuestions, stat.AvgPointsPerQuestion)
     }
 
     return stats, nil
