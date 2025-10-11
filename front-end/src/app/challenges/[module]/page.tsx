@@ -1,4 +1,22 @@
-// src/app/challenges/[module]/page.tsx
+/**
+ * @fileoverview Challenges list page for a selected learning module.
+ *
+ * @remarks
+ * This client component reads the dynamic `[module]` segment from the App Router,
+ * validates it against supported modules, then fetches the available challenge
+ * cards for that module from the backend. A “Tutorial” card is always injected
+ * at the top of the list. The page renders loading and error fallbacks, and a
+ * responsive header with navigation buttons.
+ *
+ * Routes:
+ * - `/challenges/[module]`
+ *
+ * Supported modules:
+ * - `"M-TEXT"` (Text Detection)
+ * - `"M-IMAGES"` (Image Detection)
+ * - `"M-PASS"` (Password Strength)
+ */
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -12,6 +30,10 @@ import { useMediaQuery } from "@mantine/hooks";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
+/**
+ * Card model for a single challenge listing.
+ * These items populate the grid component on the page.
+ */
 type ChallengeItem = {
   title: string;
   image: string;
@@ -20,6 +42,17 @@ type ChallengeItem = {
   status?: string;
 };
 
+/**
+ * Challenges list page component.
+ *
+ * @remarks
+ * - Reads the `[module]` param via {@link useParams}, coercing possible `string[]` to `string`.
+ * - Validates against allowed module codes; defaults to `"M-TEXT"` if invalid.
+ * - Fetches challenge cards from `GET /api/challenges/:module` and injects a fixed “Tutorial” card at the top.
+ * - Renders loading/error fallbacks and a responsive header using Mantine components.
+ *
+ * @returns The rendered challenges page for the selected module.
+ */
 export default function ChallengePage() {
   const params = useParams();
   const mobile = useMediaQuery("(max-width: 768px)");
@@ -39,7 +72,11 @@ export default function ChallengePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Get friendly module name
+   /**
+   * Returns a human-friendly module name for headings and badges.
+   *
+   * @param moduleCode - One of the supported module codes.
+   */
   const getModuleName = (moduleCode: string) => {
     switch (moduleCode) {
       case "M-PASS":
@@ -63,6 +100,10 @@ export default function ChallengePage() {
   };
   const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
+  /**
+     * Fetches challenge items for the selected module and updates component state.
+     * Handles non-200 responses and unexpected payload shapes.
+     */
   useEffect(() => {
     async function fetchChallenges() {
       setLoading(true);

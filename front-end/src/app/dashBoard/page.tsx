@@ -1,3 +1,24 @@
+/**
+ * @fileoverview Dashboard page for Robo-Detective.
+ *
+ * @remarks
+ * This client-rendered page serves as the central hub for the parent to see
+ * progress, challenges, leaderboard, and skill visualization. It displays the
+ * active player (from {@link ../context/ChildContext.useChild | ChildContext}),
+ * fetches available challenges and recent sessions, and renders several
+ * interactive sections including:
+ *
+ * - “Available Adventures” — challenge cards fetched from the backend.
+ * - “Leaderboard” — top player rankings via {@link ../components/leaderBoard.LeaderBoard}.
+ * - “Your Progress” — radar chart visualization of skill performance.
+ *
+ * The dashboard initializes or resets the session using `session-start` API.
+ *
+ * @see {@link ../components/ModuleGameCard.ModuleCard | ModuleCard}
+ * @see {@link ../components/leaderBoard.LeaderBoard | LeaderBoard}
+ * @see {@link ../components/skillRadarPlot.SkillsRadarChart | SkillsRadarChart}
+ */
+
 "use client";
 
 import { SideBar } from "../components/sideMenu";
@@ -33,6 +54,17 @@ type LatestChallenge = {
   display_order: number;
 };
 
+/**
+ * Dashboard page component.
+ *
+ * @remarks
+ * - Loads the current child session from {@link useChild}.
+ * - If no session exists, initializes one by calling `GET /api/session-start`.
+ * - Fetches recent challenges from `GET /api/latestChallenges`.
+ * - Displays player info, challenge cards, leaderboard, and progress chart.
+ *
+ * @returns The rendered Learning Dashboard page.
+ */
 export default function DashBoard() {
   const { childId, displayName, setChild, resetChild } = useChild();
   const [challenges, setChallenges] = useState<LatestChallenge[]>([]);
@@ -54,6 +86,9 @@ export default function DashBoard() {
       .catch((err) => console.error("Failed to fetch challenges:", err));
   }, []);
 
+  /**
+   * Resets the active child session and re-initializes it with a new child.
+   */
   const handleResetChild = () => {
     resetChild();
     fetch(`${API_URL}/session-start`)

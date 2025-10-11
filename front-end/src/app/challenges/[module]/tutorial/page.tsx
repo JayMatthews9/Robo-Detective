@@ -1,4 +1,20 @@
-//src/app/challenges/[module]/tutorial/page.tsx
+/**
+ * @fileoverview Tutorial mode page for Robo-Detective challenges.
+ *
+ * @remarks
+ * This client component reads the dynamic `module` segment from the App Router,
+ * validates it, and renders the corresponding tutorial game panel in a guided,
+ * low-pressure mode. The UI includes breadcrumb-like navigation buttons,
+ * a “Tutorial Mode” badge, and a responsive title with Jua font styling.
+ *
+ * Supported modules:
+ * - `"M-TEXT"` → {@link TextGamePanel} (difficulty `"tutorial"`)
+ * - `"M-IMAGES"` → {@link TextGamePanel} (difficulty `"tutorial"`)
+ * - `"M-PASS"` → {@link PasswordGamePanel} (difficulty `"tutorial"`)
+ *
+ * Fallback behavior:
+ * - If the route param is missing/invalid, defaults to `"M-TEXT"`.
+ */
 "use client";
 
 import { Container, Group, Text, Title, Stack, Badge } from "@mantine/core";
@@ -12,6 +28,18 @@ import { PasswordGamePanel } from "@/app/components/PasswordGame";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
+
+/**
+ * Tutorial page for the selected learning module.
+ *
+ * @remarks
+ * - Reads the `[module]` segment via {@link useParams}.
+ * - Coerces potential string[] to string (App Router behavior).
+ * - Validates against allowed modules, defaulting to `"M-TEXT"`.
+ * - Renders the appropriate panel with `difficulty="tutorial"`.
+ *
+ * @returns The rendered Tutorial page.
+ */
 export default function TutorialPage() {
   const params = useParams();
   const mobile = useMediaQuery("(max-width: 768px)");

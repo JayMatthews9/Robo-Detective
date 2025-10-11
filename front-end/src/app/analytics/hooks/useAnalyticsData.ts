@@ -1,8 +1,42 @@
+/**
+ * @fileoverview React hook for fetching and aggregating analytics data
+ * from the Robo-Detective API (household internet, online safety, children’s
+ * internet usage, mobile usage, and mobile access).
+ *
+ * @remarks
+ * This hook:
+ * - Fetches multiple datasets on mount (via `useEffect`)
+ * - Normalizes some payloads (e.g., mobile usage entries)
+ * - Exposes both the data and UI state (selected filters, ranges, etc.)
+ * - Provides a helper to refetch household data for an ad-hoc year range
+ *
+ * Consumers can selectively pick sections (e.g., `onlineSafety`, `mobileUsage`)
+ * and bind them to charts or controls.
+ */
+
 import { useState, useEffect } from "react";
 import { ChartData, ChildrenInternetUsageData, ChildrenMobileUsageEntry, MobileAccessData, YearData } from "../types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
+/**
+ * Fetches analytics datasets from the Robo-Detective API and exposes
+ * normalized data alongside UI selection state and helpers.
+ *
+ * @remarks
+ * This hook performs multiple fetches on mount:
+ * - `/analytics/online-safety`
+ * - `/analytics/children_internet_usage`
+ * - `/analytics/children_mobile_usage_by_category`
+ * - `/analytics/children_mobile_access_rates_by_category`
+ * - `/analytics/house-hould-internet?start_year=2009&end_year=2025`
+ *
+ * Some payloads are normalized (e.g., mobile usage entries) before storing.
+ * Consumers can call `household.fetchHouseholdData(from, to)` to refetch
+ * household data for a custom year range.
+ *
+ * @returns Hook state and data sections grouped by domain (household, onlineSafety, weeklyUsage, mobileUsage, mobileAccess).
+ */
 export function useAnalyticsData() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -97,6 +131,14 @@ export function useAnalyticsData() {
     fetchAllData();
   }, []);
 
+   /**
+   * Fetches household internet data for a custom year range and refreshes
+   * supporting state (available states and default selection).
+   *
+   * @param from - Inclusive start year.
+   * @param to - Inclusive end year.
+   * @returns A promise that resolves once state has been updated.
+   */
   const fetchHouseholdData = async (from: number, to: number) => {
     try {
       const url = `${API_URL}/analytics/house-hould-internet?start_year=${from}&end_year=${to}`;
