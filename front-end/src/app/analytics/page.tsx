@@ -1,3 +1,24 @@
+/**
+ * @fileoverview Analytics page for the Robo Detective web application.
+ * 
+ * @remarks
+ * This page provides interactive graphs accompanied by accessible information
+ * highlighting the key takeaways for each visualisation. It's focused on providing
+ * contextual information about internet usage, mobile usage, and statistics related
+ * to Australian children's behaviour online.
+ * 
+ * The layout is structured with various Mantine components, integrates shared UI components
+ * such as `HeaderMegaMenu` and `FooterCentered` for global navigation and branding, and 
+ * analytics data from an external React Hook and external components.
+ * 
+ * @see {@link ../components/goalsSection.tsx | GoalsSection} – Displays the platform’s key goals.
+ * @see {@link ../components/teamSection.tsx | TeamSection} – Lists the project team members.
+ * @see {@link ../components/navbar.tsx | HeaderMegaMenu} – Provides top-level navigation.
+ * @see {@link ../components/footer.tsx | FooterCentered} – Provides the footer used across the site.
+ * 
+ * @returns {JSX.Element} The rendered About Us page including the header, content sections, and footer.
+ */
+
 "use client";
 
 import {
@@ -42,6 +63,16 @@ const sections = [
   { id: "next-steps", label: "Next Steps", number: "6" },
 ];
 
+/**
+ * Analytics dashboard page component.
+ *
+ * @remarks
+ * Fetches data via {@link ./hooks/useAnalyticsData.useAnalyticsData | useAnalyticsData}
+ * and renders content sections. Displays loading/error fallbacks and a floating
+ * “Back to Top” button once the user scrolls past 300px.
+ *
+ * @returns The rendered analytics dashboard page.
+ */
 export default function Analytics() {
   const analytics = useAnalyticsData();
   const [scroll, scrollTo] = useWindowScroll();
