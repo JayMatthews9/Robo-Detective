@@ -43,14 +43,12 @@ export function ChildMobileUsageLineChart({
     const entry: Record<string, any> = { date: year.toString() };
 
     activities.forEach((activity) => {
-      // Check if ALL filters are null (show everything)
       const noFilters =
         !selectedGender &&
         !selectedAgeGroup &&
         (!normalizedState || normalizedState === "ALL");
 
       if (noFilters) {
-        // No filters selected - average ALL entries for this year+activity
         const allEntries = data.filter(
           (d) => d.year === year && d.activity === activity
         );
@@ -58,16 +56,16 @@ export function ChildMobileUsageLineChart({
           .map((d) => d.usagePercent)
           .filter((v) => v !== undefined && v > 0);
 
-        entry[activity] =
+        const avgValue =
           validValues.length > 0
             ? validValues.reduce((a, b) => a + b, 0) / validValues.length
             : 0;
+
+        entry[activity] = Math.round(avgValue * 10) / 10;
       } else {
-        // At least one filter is selected - find matching entries
         const matchingEntries = data.filter((d) => {
           if (d.year !== year || d.activity !== activity) return false;
 
-          // Check if this entry matches ANY of the selected filters
           const matchesGender = selectedGender
             ? d.categoryType === "Gender" && d.categoryValue === selectedGender
             : false;
@@ -82,36 +80,53 @@ export function ChildMobileUsageLineChart({
                 d.categoryValue === normalizedState
               : false;
 
-          // Return true if this entry matches at least one filter
           return matchesGender || matchesAge || matchesState;
         });
 
-        // Average the matching values
         const validValues = matchingEntries
           .map((d) => d.usagePercent)
           .filter((v) => v !== undefined && v > 0);
 
-        entry[activity] =
+        const avgValue =
           validValues.length > 0
             ? validValues.reduce((a, b) => a + b, 0) / validValues.length
             : 0;
+
+        entry[activity] = Math.round(avgValue * 10) / 10;
       }
     });
 
     return entry;
   });
 
+  // 25 distinct, vibrant colors that are easy to distinguish
+  // Child-friendly and parent-appropriate palette
   const colors = [
-    "indigo.6",
-    "blue.6",
-    "teal.6",
-    "green.6",
-    "orange.6",
-    "red.6",
-    "violet.6",
-    "pink.6",
-    "cyan.6",
-    "lime.6",
+    "#2563eb", // Bright Blue
+    "#dc2626", // Bright Red
+    "#16a34a", // Forest Green
+    "#ea580c", // Orange
+    "#9333ea", // Purple
+    "#0891b2", // Cyan
+    "#ca8a04", // Gold
+    "#e11d48", // Rose
+    "#059669", // Emerald
+    "#7c3aed", // Violet
+    "#0284c7", // Sky Blue
+    "#d97706", // Amber
+    "#db2777", // Pink
+    "#065f46", // Dark Green
+    "#4f46e5", // Indigo
+    "#be123c", // Dark Rose
+    "#0d9488", // Teal
+    "#b45309", // Dark Orange
+    "#7e22ce", // Dark Purple
+    "#0369a1", // Dark Sky
+    "#15803d", // Green
+    "#be185d", // Dark Pink
+    "#1d4ed8", // Dark Blue
+    "#c2410c", // Dark Orange-Red
+    "#6366f1", // Light Indigo
   ];
 
   const series = activities.map((activity, idx) => ({
@@ -166,6 +181,75 @@ export function ChildMobileUsageLineChart({
       tooltipAnimationDuration={200}
       unit="%"
       withTooltip
+      valueFormatter={(value) => `${value.toFixed(1)}%`}
+      tooltipProps={{
+        content: ({ label, payload }) => {
+          if (!payload || payload.length === 0) return null;
+
+          const sortedPayload = [...payload].sort(
+            (a, b) => (b.value as number) - (a.value as number)
+          );
+
+          return (
+            <Paper
+              p="md"
+              shadow="lg"
+              radius="lg"
+              style={{
+                background: "white",
+                minWidth: 240,
+                fontFamily:
+                  "'Inter', 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif",
+              }}
+            >
+              <Text
+                size="lg"
+                fw={700}
+                mb={10}
+                style={{
+                  fontFamily:
+                    "'Inter', 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif",
+                  color: "#1e293b",
+                }}
+              >
+                Year: {label}
+              </Text>
+              <Stack gap={8}>
+                {sortedPayload.map((item: any) => (
+                  <Text
+                    key={item.name}
+                    size="md"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 10,
+                      fontFamily:
+                        "'Inter', 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif",
+                      color: "#334155",
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: 16,
+                        height: 16,
+                        backgroundColor: item.color,
+                        display: "inline-block",
+                        borderRadius: 3,
+                        flexShrink: 0,
+                      }}
+                    />
+                    <span style={{ flex: 1 }}>{item.name}:</span>
+                    <span style={{ fontWeight: 600, color: "#0f172a" }}>
+                      {item.value.toFixed(1)}%
+                    </span>
+                  </Text>
+                ))}
+              </Stack>
+            </Paper>
+          );
+        },
+      }}
       style={{
         fontSize: "15px",
       }}
