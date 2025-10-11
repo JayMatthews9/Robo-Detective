@@ -11,12 +11,13 @@
  * such as `HeaderMegaMenu` and `FooterCentered` for global navigation and branding, and 
  * analytics data from an external React Hook and external components.
  * 
- * @see {@link ../components/goalsSection.tsx | GoalsSection} – Displays the platform’s key goals.
- * @see {@link ../components/teamSection.tsx | TeamSection} – Lists the project team members.
- * @see {@link ../components/navbar.tsx | HeaderMegaMenu} – Provides top-level navigation.
- * @see {@link ../components/footer.tsx | FooterCentered} – Provides the footer used across the site.
- * 
- * @returns {JSX.Element} The rendered About Us page including the header, content sections, and footer.
+ * @see {@link ../components/analytics-components/IntroSection.IntroSection | IntroSection}
+ * @see {@link ../components/analytics-components/HouseholdInternetSection.HouseholdInternetSection | HouseholdInternetSection}
+ * @see {@link ../components/analytics-components/MobileAccessSection.MobileAccessSection | MobileAccessSection}
+ * @see {@link ../components/analytics-components/MobileUsageSection.MobileUsageSection | MobileUsageSection}
+ * @see {@link ../components/analytics-components/WeeklyUsageSection.WeeklyUsageSection | WeeklyUsageSection}
+ * @see {@link ../components/analytics-components/OnlineSafetySection.OnlineSafetySection | OnlineSafetySection}
+ * @see {@link ../components/analytics-components/ConclusionSection.ConclusionSection | ConclusionSection}
  */
 
 "use client";

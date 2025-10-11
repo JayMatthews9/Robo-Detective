@@ -1,4 +1,23 @@
-//src/app/challenges/[module]/[difficulty]/page.tsx
+/**
+ * @fileoverview Challenge difficulty page for the Robo-Detective learning module.
+ *
+ * @remarks
+ * This client component reads the dynamic route params (`module`, `difficulty`)
+ * from the Next.js App Router, normalizes/validates them, and renders the
+ * corresponding game panel:
+ *
+ * - `M-TEXT` / `M-IMAGES` → {@link TextGamePanel}
+ * - `M-PASS` → {@link PasswordGamePanel}
+ *
+ * The page also displays difficulty metadata (badge color/gradient and star
+ * count) and responsive headings using the Jua font. Navigation buttons allow
+ * quick return to the modules list and challenge hub.
+ *
+ * Accepted values:
+ * - Modules: `"M-TEXT" | "M-IMAGES" | "M-PASS"`
+ * - Difficulty: `"easy" | "medium" | "hard"`
+ */
+
 "use client";
 
 import { Container, Group, Text, Title, Stack, Badge } from "@mantine/core";
@@ -12,6 +31,19 @@ import { useMediaQuery } from "@mantine/hooks";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
+
+
+/**
+ * Challenge difficulty page component.
+ *
+ * @remarks
+ * - Reads `module` and `difficulty` from URL params using {@link useParams}.
+ * - Coerces array params to strings (App Router may provide arrays).
+ * - Validates against allowed values and falls back to `"M-TEXT"` / `"easy"`.
+ * - Renders the appropriate game panel with the normalized parameters.
+ *
+ * @returns The rendered challenge page for the selected module and difficulty.
+ */
 export default function ChallengeDifficultyPage() {
   const params = useParams();
   const mobile = useMediaQuery("(max-width: 768px)");
