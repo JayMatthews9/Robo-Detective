@@ -334,7 +334,7 @@ func getRadarPlotData(db *sql.DB) gin.HandlerFunc {
 
         childID := requestParms.ChildID
 
-        results, err := FetchRadarPlotStats(db, childID)
+        results, err := FetchEnhancedRadarStats(db, childID)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Opps some error on DB"})
 			return
