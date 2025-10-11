@@ -1,4 +1,18 @@
-//src/app/modulePage/page.tsx
+/**
+ * @fileoverview Modules selection page for Robo-Detective.
+ *
+ * @remarks
+ * This client-rendered page displays the list of available learning modules for
+ * the currently active child profile. It fetches module data from the backend API
+ * based on the child’s ID and presents each module as a card in a responsive grid.
+ *
+ * Each module leads to its own series of challenges and tutorials that help
+ * children learn about online safety concepts such as text detection, image
+ * detection, and password strength.
+ *
+ * @see {@link ../components/module-challenege-cards/cards.ArticlesCardsGrid | ArticlesCardsGrid}
+ * @see {@link ../context/ChildContext.useChild | useChild}
+ */
 
 "use client";
 
@@ -20,6 +34,17 @@ type Module = {
   status: string;
 };
 
+/**
+ * Displays all available learning modules for the current child.
+ *
+ * @remarks
+ * - Reads the active child ID from {@link useChild}.
+ * - Fetches module data via `POST /getModules` using the `child_id` in the request body.
+ * - Renders the results as cards inside a Mantine `ArticlesCardsGrid`.
+ * - Includes a back button to return to the Dashboard.
+ *
+ * @returns The rendered Modules page.
+ */
 export default function ModulesPage() {
   const [modules, setModules] = useState<Module[]>([]);
   const { childId } = useChild();
