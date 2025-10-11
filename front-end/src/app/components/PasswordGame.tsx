@@ -120,6 +120,8 @@ export function PasswordGamePanel({
     }
   }, [error, countdown, router, game_module]);
 
+  const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
   const slides = slidesData.map((item) => (
     <Carousel.Slide key={item.QuestionOrder}>
       <Paper
@@ -220,8 +222,7 @@ export function PasswordGamePanel({
         question_number,
       };
 
-
-      const res = await fetch("http://localhost:8080/api/game/pwd-guess", {
+      const res = await fetch(`${API_URL}/game/pwd-guess`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -229,7 +230,6 @@ export function PasswordGamePanel({
 
       const result = await res.json();
       setScore(result.totalPoints || result.score || 0);
-
 
       // Show explanation from current slide
       const currentQuestionData = slidesData[currentSlide];
@@ -316,7 +316,7 @@ export function PasswordGamePanel({
       // NORMAL MODE - Fetch from API
       setIsTutorialMode(false);
 
-      const res = await fetch("http://localhost:8080/api/game", {
+      const res = await fetch(`${API_URL}/game`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -342,7 +342,6 @@ export function PasswordGamePanel({
         explanation: item.explanation || "",
         tips: item.tips || [], // API now returns proper array!
       }));
-
 
       setSlidesData(formattedData);
       setScore(0);

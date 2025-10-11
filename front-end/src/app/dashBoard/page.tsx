@@ -36,10 +36,11 @@ type LatestChallenge = {
 export default function DashBoard() {
   const { childId, displayName, setChild, resetChild } = useChild();
   const [challenges, setChallenges] = useState<LatestChallenge[]>([]);
+  const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
   useEffect(() => {
     if (!childId) {
-      fetch("http://localhost:8080/api/session-start")
+      fetch(`${API_URL}/session-start`)
         .then((res) => res.json())
         .then((data) => setChild(data.child_id, data.display_name))
         .catch((err) => console.error("Failed to start session:", err));
@@ -47,7 +48,7 @@ export default function DashBoard() {
   }, [childId, setChild]);
 
   useEffect(() => {
-    fetch("http://localhost:8080/api/latestChallenges")
+    fetch(`${API_URL}/latestChallenges`)
       .then((res) => res.json())
       .then((data) => setChallenges(data))
       .catch((err) => console.error("Failed to fetch challenges:", err));
@@ -55,7 +56,7 @@ export default function DashBoard() {
 
   const handleResetChild = () => {
     resetChild();
-    fetch("http://localhost:8080/api/session-start")
+    fetch(`${API_URL}/session-start`)
       .then((res) => res.json())
       .then((data) => setChild(data.child_id, data.display_name))
       .catch((err) => console.error("Failed to reset session:", err));

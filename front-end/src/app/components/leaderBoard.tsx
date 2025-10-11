@@ -26,10 +26,12 @@ export function LeaderBoard() {
   const [data, setData] = useState<LeaderboardRow[]>([]);
   const { childId } = useChild();
 
+  const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
   useEffect(() => {
     if (!childId) return;
 
-    fetch(`http://localhost:8080/api/dashboard/leaderboard?child_id=${childId}`)
+    fetch(`${API_URL}/dashboard/leaderboard?child_id=${childId}`)
       .then((res) => res.json())
       .then((json: LeaderboardRow[]) => setData(json ?? []))
       .catch((err) => console.error("Error fetching leaderboard:", err));

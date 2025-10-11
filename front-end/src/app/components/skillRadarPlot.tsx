@@ -50,6 +50,8 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
+  const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
   useEffect(() => {
     if (!childId) {
       setLoading(false);
@@ -57,7 +59,7 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
     }
 
     setLoading(true);
-    fetch(`http://localhost:8080/api/radar-plot?child_id=${childId}`)
+    fetch(`${API_URL}/radar-plot?child_id=${childId}`)
       .then((res) => {
         if (!res.ok) throw new Error("Failed to fetch radar data");
         return res.json();
