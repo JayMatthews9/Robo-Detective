@@ -10,6 +10,18 @@ type SearchForStats struct {
 	EndYear   int `form:"end_year"`
 }
 
+type RadarPlotParams struct {
+	ChildID int `form:"child_id"`
+}
+
+type RadarStat struct {
+    ModuleCode           string  `json:"ModuleCode"`
+    TotalPoints          int     `json:"TotalPoints"`
+    TotalQuestions       int     `json:"TotalQuestions"`
+    AvgPointsPerQuestion float64 `json:"AvgPointsPerQuestion"`
+}
+
+
 type StateInternetData struct {
 	State                  string  `json:"state"`
 	WithInternet           int     `json:"With_Internet"`
@@ -42,18 +54,27 @@ type GameQuery struct {
 	Module string `json:"module" binding:"required"` 
 }
 
-type PublicQuestion struct {
-	QuestionOrder int
-	TextContent   string
-	ChallengeID   int
+type Tip struct {
+    Text      string `json:"text"`
+    Highlight string `json:"highlight,omitempty"`
 }
 
 type GameQuestion struct {
-	QuestionOrder int    `json:"question_order"`
-	Content       string `json:"content"`      // text, password, or image URL
-	PointsMax     int    `json:"points_max"`
-	Answer        string `json:"answer"`       // label (real/ai/weak/medium/strong)
-	ChallengeID   int  `json:"challenge_id"`
+    QuestionOrder int    `json:"question_order"`
+    Content       string `json:"content"`
+    PointsMax     int    `json:"points_max"`
+    Answer        string `json:"answer"`
+    ChallengeID   int    `json:"challenge_id"`
+    Explanation   string `json:"explanation"`
+    Tips          []Tip  `json:"tips"` // Changed from string to []Tip
+}
+
+type PublicQuestion struct {
+    QuestionOrder int    `json:"question_order"`
+    TextContent   string `json:"text_content"`
+    ChallengeID   int    `json:"challenge_id"`
+    Explanation   string `json:"explanation"`
+    Tips          []Tip  `json:"tips"` // Changed from string to []Tip
 }
 
 
@@ -64,6 +85,15 @@ type TextGameGuess struct {
 	QuestionNumber int  `json:"question_number"`
 	IsAI           bool `json:"ai"` // "ai" maps to IsAI field
 }
+
+type TextPwdGameGuess struct {
+	ChildID        int  `json:"child_id"`
+	ChallengeID    int  `json:"challenge_id"`
+	ModuleID       string  `json:"module_id"`
+	QuestionNumber int  `json:"question_number"`
+	PwdStrength           int `json:"strength_value"` // "ai" maps to IsAI field
+}
+
 
 // Challenge Information
 
@@ -85,21 +115,20 @@ type ChildrenScreenTimeEntry struct {
 // Children Mobile Usage
 
 type ChildrenMobileUsageEntry struct {
-  CategoryType   string 
-  CategoryValue  string  
-  Year           int
-  Activity       string
-  UsagePercent   float64
+	CategoryType  string  `json:"categoryType"`
+	CategoryValue string  `json:"categoryValue"`
+	Year          int     `json:"year"`
+	Activity      string  `json:"activity"`
+	UsagePercent  float64 `json:"usagePercent"`
 }
 
 // Children Mobile Access ByCategory
 type ChildrenMobileAccessEntry struct {
-    Year                   int
-    StateID                int
-    StateName              string
-    WithInternet           int
-    TotalHouseholds        int
-    WithInternetPercentage float64
+    CategoryID         int     `json:"categoryId"`
+    CategoryType       string  `json:"categoryType"`
+    CategoryValue      string  `json:"categoryValue"`
+    Year               int     `json:"year"`
+    AccessPercentage   float64 `json:"accessPercentage"`
 }
 
 

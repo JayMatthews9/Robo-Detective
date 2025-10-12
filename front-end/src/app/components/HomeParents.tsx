@@ -1,3 +1,7 @@
+// ================================================================
+// front-end/src/app/components/HomeParents.tsx
+// ================================================================
+
 "use client";
 
 import Link from "next/link";
@@ -10,89 +14,238 @@ import {
   Group,
   Stack,
   Button,
-  SimpleGrid,
+  Container,
 } from "@mantine/core";
-import classes from "../css/HomeParents.module.css";
-
-import SvgIcon from "@mui/material/SvgIcon";
-import LaptopIcon from "@mui/icons-material/Laptop";
-import SpaceDashboardIcon from "@mui/icons-material/SpaceDashboard";
-import SmartToyIcon from "@mui/icons-material/SmartToy";
-import LockIcon from "@mui/icons-material/Lock";
+import {
+  IconChartBar,
+  IconRobot,
+  IconLock,
+  IconDeviceLaptop,
+} from "@tabler/icons-react";
+import { useState } from "react";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
-const slides = [
+
+const features = [
   {
     title: "Build Critical IT Skills",
-    desc: "Kids learn fake content identification, best practices, and critical thinking skills.",
-    icon: <SvgIcon component={LaptopIcon} sx={{ color: "#5ED9CD" }} />,
+    desc: "Kids learn fake content identification, best practices, and critical thinking skills through fun, interactive challenges.",
+    icon: IconDeviceLaptop,
+    color: "#6366F1",
+    bgColor: "#EEF2FF",
   },
   {
     title: "Parent Dashboard",
-    desc: "Explore fundamental concepts and news to keep yourself informed.",
-    icon: <SvgIcon component={SpaceDashboardIcon} sx={{ color: "#5ED9CD" }} />,
+    desc: "Explore fundamental concepts and news to keep yourself informed about your child's progress and online safety.",
+    icon: IconChartBar,
+    color: "#8B5CF6",
+    bgColor: "#F5F3FF",
   },
   {
     title: "Spot AI vs Human Text",
-    desc: "A safe space to practice AI-generated content spotting through gamified lessons.",
-    icon: <SvgIcon component={SmartToyIcon} sx={{ color: "#5ED9CD" }} />,
+    desc: "A safe space to practice AI-generated content spotting through gamified lessons designed for young learners.",
+    icon: IconRobot,
+    color: "#10B981",
+    bgColor: "#ECFDF5",
   },
   {
     title: "Privacy-first",
-    desc: "Minimal data and clear settings so you feel right at home.",
-    icon: <SvgIcon component={LockIcon} sx={{ color: "#5ED9CD" }} />,
+    desc: "Minimal data collection and clear privacy settings so you feel confident about your family's safety online.",
+    icon: IconLock,
+    color: "#F59E0B",
+    bgColor: "#FFFBEB",
   },
 ];
 
 export default function HomeParents() {
+  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+
   return (
-    <section className={classes.section} id="for-parents">
-      {/* Header */}
-      <Box className={classes.headerWrap}>
-        <Title order={2} className={`${jua.className} ${classes.title}`}>
-          For Parents
-        </Title>
-        <Text className={classes.subtitle}>
-          Discover how you can safeguard your family online.
-        </Text>
-      </Box>
+    <section
+      style={{
+        backgroundColor: "white",
+        padding: "100px 0",
+      }}
+    >
+      <Container size="xl">
+        {/* Header */}
+        <Stack gap="md" align="center" mb={60}>
+          <Title
+            order={2}
+            className={jua.className}
+            style={{
+              fontSize: "clamp(2rem, 4vw, 3rem)",
+              color: "#1F2937",
+              textAlign: "center",
+            }}
+          >
+            Everything You Need
+          </Title>
+          <Text
+            size="xl"
+            c="#6B7280"
+            style={{
+              textAlign: "center",
+              maxWidth: "700px",
+              lineHeight: 1.6,
+            }}
+          >
+            Discover how Robo Detective helps safeguard your family online with
+            engaging, interactive tools designed for young learners.
+          </Text>
+        </Stack>
 
-      {/* Grid */}
-      <SimpleGrid
-        cols={{ base: 1, sm: 2, md: 2 }}
-        spacing="lg"
-        className={classes.grid}
-        mt="lg"
-      >
-        {slides.map((s) => (
-          <Paper key={s.title} className={classes.card} radius="lg" p="lg">
-            <Group justify="center" mb="sm">
-              <Box className={classes.iconWrap}>{s.icon}</Box>
-            </Group>
-
-            <Stack gap={4} align="center">
-              <Text className={`${jua.className} ${classes.cardTitle}`}>
-                {s.title}
-              </Text>
-              <Text className={classes.cardDesc}>{s.desc}</Text>
-            </Stack>
-          </Paper>
-        ))}
-      </SimpleGrid>
-
-      {/* CTA Button */}
-      <Group justify="center" mt="xl">
-        <Button
-          size="md"
-          component={Link}
-          href="/dashBoard"
-          radius="md"
-          variant="filled"
-          className={classes.cta}
+        {/* Feature Cards Grid */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+            gap: "32px",
+            marginBottom: "60px",
+          }}
         >
-          Explore Parent Dashboard
-        </Button>
-      </Group>
+          {features.map((feature, idx) => {
+            const Icon = feature.icon;
+            return (
+              <Paper
+                key={idx}
+                radius="xl"
+                p="xl"
+                onMouseEnter={() => setHoveredCard(idx)}
+                onMouseLeave={() => setHoveredCard(null)}
+                style={{
+                  backgroundColor: "white",
+                  border: "2px solid #F3F4F6",
+                  cursor: "pointer",
+                  transition: "all 0.3s ease",
+                  transform:
+                    hoveredCard === idx ? "translateY(-8px)" : "translateY(0)",
+                  boxShadow:
+                    hoveredCard === idx
+                      ? "0 20px 40px rgba(0, 0, 0, 0.1)"
+                      : "0 4px 12px rgba(0, 0, 0, 0.05)",
+                  minHeight: "320px",
+                  display: "flex",
+                  flexDirection: "column",
+                }}
+              >
+                <Stack gap="lg" style={{ flex: 1 }}>
+                  {/* Icon */}
+                  <div
+                    style={{
+                      width: "72px",
+                      height: "72px",
+                      borderRadius: "16px",
+                      backgroundColor: feature.bgColor,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      transition: "transform 0.3s ease",
+                      transform:
+                        hoveredCard === idx ? "scale(1.1)" : "scale(1)",
+                    }}
+                  >
+                    <Icon size={36} color={feature.color} stroke={2} />
+                  </div>
+
+                  {/* Content */}
+                  <div style={{ flex: 1 }}>
+                    <Text
+                      className={jua.className}
+                      size="xl"
+                      c="#1F2937"
+                      mb="md"
+                      style={{ fontSize: "24px" }}
+                    >
+                      {feature.title}
+                    </Text>
+                    <Text size="md" c="#6B7280" style={{ lineHeight: 1.7 }}>
+                      {feature.desc}
+                    </Text>
+                  </div>
+                </Stack>
+              </Paper>
+            );
+          })}
+        </div>
+
+        {/* CTA Section */}
+        <Paper
+          radius="xl"
+          p={60}
+          style={{
+            background: "linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%)",
+            textAlign: "center",
+            position: "relative",
+            overflow: "hidden",
+          }}
+        >
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background:
+                "radial-gradient(circle at top right, rgba(255,255,255,0.1), transparent)",
+              pointerEvents: "none",
+            }}
+          />
+
+          <Stack
+            gap="xl"
+            align="center"
+            style={{ position: "relative", zIndex: 1 }}
+          >
+            <Title
+              order={2}
+              className={jua.className}
+              style={{
+                fontSize: "clamp(1.75rem, 3vw, 2.5rem)",
+                color: "white",
+              }}
+            >
+              Ready to Get Started?
+            </Title>
+            <Text
+              size="xl"
+              c="white"
+              style={{
+                maxWidth: "600px",
+                lineHeight: 1.7,
+                opacity: 0.95,
+              }}
+            >
+              Join thousands of parents who are helping their children build
+              critical digital literacy skills.
+            </Text>
+            <Button
+              size="xl"
+              component={Link}
+              href="/dashBoard"
+              radius="md"
+              className={jua.className}
+              style={{
+                backgroundColor: "white",
+                color: "#6366F1",
+                fontSize: "18px",
+                padding: "24px 48px",
+                height: "auto",
+                boxShadow: "0 8px 24px rgba(0, 0, 0, 0.15)",
+                transition: "all 0.3s ease",
+              }}
+              styles={{
+                root: {
+                  "&:hover": {
+                    transform: "translateY(-2px)",
+                    boxShadow: "0 12px 32px rgba(0, 0, 0, 0.2)",
+                  },
+                },
+              }}
+            >
+              Explore Parent Dashboard
+            </Button>
+          </Stack>
+        </Paper>
+      </Container>
     </section>
   );
 }

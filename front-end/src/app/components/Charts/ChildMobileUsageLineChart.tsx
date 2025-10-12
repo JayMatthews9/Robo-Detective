@@ -1,5 +1,5 @@
-import { ChartTooltip, LineChart } from "@mantine/charts";
-import classes from "../../css/HouseHouldInterntChart.module.css";
+import { LineChart } from "@mantine/charts";
+import { Paper, Text, Stack } from "@mantine/core";
 
 type ChildrenMobileUsageEntry = {
   categoryType: string;
@@ -21,85 +21,112 @@ export function ChildMobileUsageLineChart({
   selectedGender,
   selectedAgeGroup,
   selectedState,
-}: Readonly<Props>) {
-  const years = Array.from(new Set(data.map((d) => d.year))).sort((a, b) => (a - b));
-  const activities = Array.from(new Set(data.map((d) => d.activity))).sort((a, b) => a.localeCompare(b));
+}: Props) {
+  const years = Array.from(new Set(data.map((d) => d.year))).sort();
+  const activities = Array.from(new Set(data.map((d) => d.activity))).sort();
 
-  // Map UI state option to API state categoryValue
   const stateValueMap: Record<string, string> = {
     ALL: "ALL",
     "NSW/ACT": "NSW/ACT",
     QLD: "QLD",
-    "SA/NT": "SA/NT",  // adjust here if API has spaces, e.g. "SA / NT"
+    "SA/NT": "SA/NT",
     "VIC/TAS": "VIC/TAS",
     WA: "WA",
   };
 
-  // Normalize selectedState to API value
   const normalizedState =
     selectedState && stateValueMap[selectedState]
       ? stateValueMap[selectedState]
       : null;
 
-  // Debug print to verify available states in data and current filter
-  // Uncomment for debugging:
-  // console.log(
-  //   "Available states:",
-  //   Array.from(
-  //     new Set(
-  //       data
-  //         .filter((d) => d.categoryType.toLowerCase() === "state")
-  //         .map((d) => d.categoryValue)
-  //     )
-  //   )
-  // );
-  // console.log("Filtering State:", normalizedState);
-
-  const getUsage = (year: number, activity: string): number => {
-    const filters: { categoryType: string; categoryValue: string | null }[] = [
-      { categoryType: "Gender", categoryValue: selectedGender },
-      { categoryType: "Age", categoryValue: selectedAgeGroup },
-      { categoryType: "State", categoryValue: normalizedState === "ALL" ? null : normalizedState },
-    ];
-
-    const usageValues = filters
-      .filter((f) => f.categoryValue !== null)
-      .map((f) => {
-        const entry = data.find(
-          (d) =>
-            d.year === year &&
-            d.activity === activity &&
-            d.categoryType === f.categoryType &&
-            d.categoryValue === f.categoryValue
-        );
-        return entry?.usagePercent;
-      })
-      .filter((v): v is number => v !== undefined);
-
-    if (usageValues.length === 0) {
-      const allEntries = data.filter((d) => d.year === year && d.activity === activity);
-      const validValues = allEntries.map((d) => d.usagePercent).filter((v): v is number => v !== undefined);
-      return validValues.length > 0 ? validValues.reduce((a, b) => a + b, 0) / validValues.length : 0;
-    }
-
-    return usageValues.reduce((a, b) => a + b, 0) / usageValues.length;
-  };
-
   const chartData = years.map((year) => {
     const entry: Record<string, any> = { date: year.toString() };
+
     activities.forEach((activity) => {
-      entry[activity] = getUsage(year, activity);
+      const noFilters =
+        !selectedGender &&
+        !selectedAgeGroup &&
+        (!normalizedState || normalizedState === "ALL");
+
+      if (noFilters) {
+        const allEntries = data.filter(
+          (d) => d.year === year && d.activity === activity
+        );
+        const validValues = allEntries
+          .map((d) => d.usagePercent)
+          .filter((v) => v !== undefined && v > 0);
+
+        const avgValue =
+          validValues.length > 0
+            ? validValues.reduce((a, b) => a + b, 0) / validValues.length
+            : 0;
+
+        entry[activity] = Math.round(avgValue * 10) / 10;
+      } else {
+        const matchingEntries = data.filter((d) => {
+          if (d.year !== year || d.activity !== activity) return false;
+
+          const matchesGender = selectedGender
+            ? d.categoryType === "Gender" && d.categoryValue === selectedGender
+            : false;
+
+          const matchesAge = selectedAgeGroup
+            ? d.categoryType === "Age" && d.categoryValue === selectedAgeGroup
+            : false;
+
+          const matchesState =
+            normalizedState && normalizedState !== "ALL"
+              ? d.categoryType === "State/Territory" &&
+                d.categoryValue === normalizedState
+              : false;
+
+          return matchesGender || matchesAge || matchesState;
+        });
+
+        const validValues = matchingEntries
+          .map((d) => d.usagePercent)
+          .filter((v) => v !== undefined && v > 0);
+
+        const avgValue =
+          validValues.length > 0
+            ? validValues.reduce((a, b) => a + b, 0) / validValues.length
+            : 0;
+
+        entry[activity] = Math.round(avgValue * 10) / 10;
+      }
     });
+
     return entry;
   });
 
+  // 25 distinct, vibrant colors that are easy to distinguish
+  // Child-friendly and parent-appropriate palette
   const colors = [
-    "indigo.6",
-    "blue.6",
-    "teal.6",
-    "green.6",
-    "orange.6",
-    "red.6",
+    "#2563eb", // Bright Blue
+    "#dc2626", // Bright Red
+    "#16a34a", // Forest Green
+    "#ea580c", // Orange
+    "#9333ea", // Purple
+    "#0891b2", // Cyan
+    "#ca8a04", // Gold
+    "#e11d48", // Rose
+    "#059669", // Emerald
+    "#7c3aed", // Violet
+    "#0284c7", // Sky Blue
+    "#d97706", // Amber
+    "#db2777", // Pink
+    "#065f46", // Dark Green
+    "#4f46e5", // Indigo
+    "#be123c", // Dark Rose
+    "#0d9488", // Teal
+    "#b45309", // Dark Orange
+    "#7e22ce", // Dark Purple
+    "#0369a1", // Dark Sky
+    "#15803d", // Green
+    "#be185d", // Dark Pink
+    "#1d4ed8", // Dark Blue
+    "#c2410c", // Dark Orange-Red
+    "#6366f1", // Light Indigo
   ];
 
   const series = activities.map((activity, idx) => ({
@@ -107,9 +134,33 @@ export function ChildMobileUsageLineChart({
     color: colors[idx % colors.length],
   }));
 
-  const content = ({ label, payload }: any) => (
-          <ChartTooltip label={`Year: ${label}`} payload={payload} />
-        )
+  if (chartData.length === 0 || series.length === 0) {
+    return (
+      <Paper
+        p={48}
+        radius="xl"
+        shadow="sm"
+        style={{
+          textAlign: "center",
+          background: "#f8fafc",
+          height: 400,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Stack align="center" gap={16}>
+          <Text size="56px">📊</Text>
+          <Text size="xl" fw={700} c="gray.7">
+            No Data Available
+          </Text>
+          <Text size="md" c="gray.5">
+            Try adjusting your filters to see activity trends
+          </Text>
+        </Stack>
+      </Paper>
+    );
+  }
 
   return (
     <LineChart
@@ -117,18 +168,91 @@ export function ChildMobileUsageLineChart({
       dataKey="date"
       series={series}
       curveType="linear"
-      h={400}
-      tooltipProps={{
-        content: content,
-      }}
+      h={450}
       withLegend
+      legendProps={{
+        verticalAlign: "bottom",
+        height: 90,
+      }}
       xAxisLabel="Year"
-      yAxisLabel="% Usage"
+      yAxisLabel="Usage Percentage (%)"
       tickLine="xy"
+      gridAxis="xy"
       tooltipAnimationDuration={200}
       unit="%"
-      className={classes.root}
-      legendProps={{ verticalAlign: "bottom" }}
+      withTooltip
+      valueFormatter={(value) => `${value.toFixed(1)}%`}
+      tooltipProps={{
+        content: ({ label, payload }) => {
+          if (!payload || payload.length === 0) return null;
+
+          const sortedPayload = [...payload].sort(
+            (a, b) => (b.value as number) - (a.value as number)
+          );
+
+          return (
+            <Paper
+              p="md"
+              shadow="lg"
+              radius="lg"
+              style={{
+                background: "white",
+                minWidth: 240,
+                fontFamily:
+                  "'Inter', 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif",
+              }}
+            >
+              <Text
+                size="lg"
+                fw={700}
+                mb={10}
+                style={{
+                  fontFamily:
+                    "'Inter', 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif",
+                  color: "#1e293b",
+                }}
+              >
+                Year: {label}
+              </Text>
+              <Stack gap={8}>
+                {sortedPayload.map((item: any) => (
+                  <Text
+                    key={item.name}
+                    size="md"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 10,
+                      fontFamily:
+                        "'Inter', 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif",
+                      color: "#334155",
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: 16,
+                        height: 16,
+                        backgroundColor: item.color,
+                        display: "inline-block",
+                        borderRadius: 3,
+                        flexShrink: 0,
+                      }}
+                    />
+                    <span style={{ flex: 1 }}>{item.name}:</span>
+                    <span style={{ fontWeight: 600, color: "#0f172a" }}>
+                      {item.value.toFixed(1)}%
+                    </span>
+                  </Text>
+                ))}
+              </Stack>
+            </Paper>
+          );
+        },
+      }}
+      style={{
+        fontSize: "15px",
+      }}
     />
   );
 }

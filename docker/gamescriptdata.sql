@@ -248,6 +248,67 @@ VALUES
   ((SELECT dataset_id FROM dataset_source WHERE slug='gpt2-vs-human'), 'VATICAN CITY (CNS) — Popes [gpt2]', '{"source": "agentlans/real-vs-gpt2-sentences", "seed": "VATICAN CITY (CNS) \u2014 Popes", "mock": true}', 'ai', 'VATICAN CITY (CNS) — Popes in Argentina will be allowed to wear the "No to abortion" placard as part of a series of events that will take place in September and October at the Vatican.')
 ON CONFLICT (dataset_id, external_id) DO NOTHING;
 
+-- First, add explanation column to text_item if not exists
+ALTER TABLE text_item 
+ADD COLUMN IF NOT EXISTS explanation TEXT;
+
+ALTER TABLE text_item 
+ADD COLUMN IF NOT EXISTS tips TEXT;
+
+-- Update the specific text items with explanations and tips
+UPDATE text_item
+SET explanation = 'This sentence discusses a scientific experiment in detail, indicating it is written by a real person with domain knowledge.',
+    tips = '[
+      { "text": "Contains specific scientific terminology", "highlight": "RVA and Time-Lapse Photography" },
+      { "text": "Complex sentence structure typical of human-written research", "highlight": "Explore Effects of Extent of Chlorination" },
+      { "text": "Detailed and technical writing style", "highlight": "Cake-Baking Functionality" }
+    ]'
+WHERE text_content = 'Application of RVA and Time-Lapse Photography to Explore Effects of Extent of Chlorination, Milling Extraction Rate, and Particle-Size Reduction of Flour on Cake-Baking Functionality.';
+
+UPDATE text_item
+SET explanation = 'The sentence refers to quantum effects in nanowires using technical language, which suggests it is human-written scientific text.',
+    tips = '[
+      { "text": "References to quantum phenomena", "highlight": "quantum confinement" },
+      { "text": "Domain-specific terminology", "highlight": "superlattice nanowires" },
+      { "text": "Describes electron behavior clearly", "highlight": "motion along the wire direction" }
+    ]'
+WHERE text_content = 'On the other hand, superlattice nanowires have even richer physical properties owing to further quantum confinement of electron motion along the wire direction.';
+
+UPDATE text_item
+SET explanation = 'Technical instructions about audio equipment setup show real-world context and expertise, typical of human-authored manuals.',
+    tips = '[
+      { "text": "Abbreviated technical terms", "highlight": "M-S decoding" },
+      { "text": "Precise configuration details", "highlight": "first two channels of the preamp" },
+      { "text": "Indicates practical usage", "highlight": "set up for M-S decoding" }
+    ]'
+WHERE text_content = 'The first two channels of the preamp are set up for M-S decoding.';
+
+UPDATE text_item
+SET explanation = 'This sentence is written to explain new legislation clearly, which is a hallmark of human-written legal content.',
+    tips = '[
+      { "text": "Clear communication goal", "highlight": "in plain English" },
+      { "text": "Addresses audience understanding", "highlight": "easy to comprehend" },
+      { "text": "Refers to detailed legal documents", "highlight": "Memoranda of Advice" }
+    ]'
+WHERE text_content = 'Memoranda of Advice with detailed or abbreviated information regarding the new law - in plain English that is easy to comprehend.';
+
+UPDATE text_item
+SET explanation = 'This news-like sentence discusses a real-world religious process and addresses a common misconception—typical of journalistic writing.',
+    tips = '[
+      { "text": "Refers to real-world religious entities", "highlight": "College of Cardinals" },
+      { "text": "Clarifies public misconception", "highlight": "not by the general Catholic population" },
+      { "text": "Formal citation style", "highlight": "VATICAN CITY (CNS)" }
+    ]'
+WHERE text_content = 'VATICAN CITY (CNS) — Popes are elected by members of the College of Cardinals, not by the general Catholic population and certainly not by the media.';
+
+-- Then update challenge_question to copy from text_item
+UPDATE challenge_question cq
+SET 
+    explanation = ti.explanation,
+    tips = ti.tips
+FROM text_item ti
+WHERE cq.text_item_id = ti.text_item_id
+  AND ti.explanation IS NOT NULL;
 
 -- -----------------------------------------
 --    B) Passwords: InfinitodeLTD/PWLDS (10)
@@ -486,3 +547,902 @@ WHERE ii.dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='kaggle_
 ON CONFLICT (challenge_id, display_order) DO NOTHING;
 
 
+-- Add explanation and tips columns to text_item and image_item
+ALTER TABLE text_item ADD COLUMN IF NOT EXISTS explanation TEXT;
+ALTER TABLE text_item ADD COLUMN IF NOT EXISTS tips TEXT;
+
+ALTER TABLE image_item ADD COLUMN IF NOT EXISTS explanation TEXT;
+ALTER TABLE image_item ADD COLUMN IF NOT EXISTS tips TEXT;
+
+ALTER TABLE password_item ADD COLUMN IF NOT EXISTS tips TEXT;
+ALTER TABLE password_item ADD COLUMN IF NOT EXISTS explanation TEXT;
+
+ALTER TABLE question_response
+ADD COLUMN module_code TEXT;
+
+
+		-- Update existing password items to new tips format
+UPDATE password_item
+SET tips = '[{"text":"Starts with special character","highlight":"#"},{"text":"Repeating characters reduce complexity","highlight":"aabaissed"}]'
+WHERE password_text = '#aabaissed';
+
+UPDATE password_item
+SET tips = '[{"text":"Mixed case adds complexity","highlight":"R"},{"text":"Common word ''absinthian''"}]'
+WHERE password_text = 'absinthianR';
+
+UPDATE password_item
+SET tips = '[{"text":"Special character at start","highlight":";"},{"text":"Common word ''abundance''"}]'
+WHERE password_text = ';abundanceh';
+
+UPDATE password_item
+SET tips = '[{"text":"Mixed case letters add complexity","highlight":"AcinetaeU"}]'
+WHERE password_text = 'AcinetaeU';
+
+UPDATE password_item
+SET tips = '[{"text":"Common word ''accrescence''","highlight":"accrescence"},{"text":"Trailing special character","highlight":"."}]'
+WHERE password_text = 'accrescence.';
+
+UPDATE password_item
+SET tips = '[{"text":"Starts with ''x'' adds minor complexity","highlight":"x"},{"text":"Common word ''abounding''"}]'
+WHERE password_text = 'xabounding';
+
+UPDATE password_item
+SET tips = '[{"text":"Special character at end","highlight":"&"},{"text":"Common word ''abjunctive''"}]'
+WHERE password_text = 'abjunctiveq&';
+
+UPDATE password_item
+SET tips = '[{"text":"Mixed case letters add complexity","highlight":"D"},{"text":"Special character at end","highlight":"-"}]'
+WHERE password_text = 'acceptiveD-';
+
+UPDATE password_item
+SET tips = '[{"text":"Starts with uppercase letter","highlight":"N"},{"text":"Special character at end","highlight":"^"}]'
+WHERE password_text = 'Nacetylic^';
+
+UPDATE password_item
+SET tips = '[{"text":"Starts with special character","highlight":"&"},{"text":"Common word ''abdicator''"}]'
+WHERE password_text = '&Sabdicator';
+
+
+
+-- PWD MODULE
+
+-- dataset entry
+INSERT INTO dataset_source (slug, name, license, homepage_url)
+VALUES ('pwlds','Password Strength (PWLDS)',NULL,'https://huggingface.co/datasets/InfinitodeLTD/PWLDS')
+ON CONFLICT (slug) DO NOTHING;
+
+-- Staging table
+DROP TABLE IF EXISTS staging_passwords;
+CREATE TABLE staging_passwords (
+  external_id    TEXT,
+  password_text  TEXT,
+  strength_num   INT,
+  difficulty     TEXT,
+  tips           TEXT,
+  dataset_source TEXT
+);
+----import dataset
+
+COPY staging_passwords (external_id, password_text, strength_num, difficulty, tips)
+FROM '/tmp/pwlds.csv'
+WITH (FORMAT csv, HEADER true);
+
+UPDATE staging_passwords
+SET dataset_source = 'https://huggingface.co/datasets/InfinitodeLTD/PWLDS';
+
+
+
+-- Insert or update password items
+
+ALTER TYPE strength_lvl ADD VALUE IF NOT EXISTS 'very_weak';
+ALTER TYPE strength_lvl ADD VALUE IF NOT EXISTS 'okay';
+ALTER TYPE strength_lvl ADD VALUE IF NOT EXISTS 'very_strong';
+
+
+ALTER TYPE response_label ADD VALUE IF NOT EXISTS 'very_weak';
+ALTER TYPE response_label ADD VALUE IF NOT EXISTS 'okay';
+ALTER TYPE response_label ADD VALUE IF NOT EXISTS 'very_strong';
+
+
+WITH src AS (
+  SELECT
+    s.external_id,
+    s.password_text,
+    s.strength_num,
+
+    CASE
+      WHEN s.strength_num IS NULL THEN NULL
+      WHEN s.strength_num = 0 THEN 'very_weak'::strength_lvl
+      WHEN s.strength_num = 1 THEN 'weak'::strength_lvl
+      WHEN s.strength_num = 2 THEN 'okay'::strength_lvl
+      WHEN s.strength_num = 3 THEN 'strong'::strength_lvl
+      WHEN s.strength_num >= 4 THEN 'very_strong'::strength_lvl
+      ELSE NULL
+    END AS strength_enum,
+
+    CASE
+      WHEN s.difficulty IS NULL OR s.difficulty='' THEN NULL
+		WHEN trim(lower(s.difficulty)) = 'easy' THEN 'easy'::difficulty_level
+		WHEN trim(lower(s.difficulty)) = 'medium' THEN 'medium'::difficulty_level
+		WHEN trim(lower(s.difficulty)) = 'hard' THEN 'hard'::difficulty_level
+      ELSE 'easy'::difficulty_level
+    END AS item_diff_enum,
+
+    NULLIF(s.tips,'') AS tips_clean
+  FROM staging_passwords s
+),
+ds AS (SELECT dataset_id FROM dataset_source WHERE slug='pwlds')
+INSERT INTO password_item (
+  dataset_id, external_id, meta_json, password_text,
+  strength_label, tips, item_difficulty
+)
+SELECT
+  (SELECT dataset_id FROM ds),
+  src.external_id,
+  jsonb_build_object('import_source','csv','strength_num', src.strength_num),
+  src.password_text,
+  src.strength_enum,
+  src.tips_clean,
+  src.item_diff_enum
+FROM src
+ON CONFLICT (dataset_id, external_id) DO UPDATE
+SET password_text   = EXCLUDED.password_text,
+    strength_label  = EXCLUDED.strength_label,
+    tips            = COALESCE(EXCLUDED.tips, password_item.tips),
+    item_difficulty = COALESCE(EXCLUDED.item_difficulty, password_item.item_difficulty);
+
+UPDATE password_item
+SET explanation = tips
+WHERE tips IS NOT NULL;
+
+ALTER TABLE challenge_question ALTER COLUMN tips TYPE text USING tips::text;
+
+ALTER TABLE challenge_question
+ADD COLUMN IF NOT EXISTS tips TEXT;
+
+UPDATE password_item
+SET explanation = 'This password is very strong because it combines length (24 characters) with variety - it has uppercase letters, lowercase letters, numbers, and many different special characters. The unpredictable pattern makes it extremely difficult to guess or crack.',
+    tips = '[{"text":"Very long password with 24+ characters","highlight":"L^LPRJD,@s7$l{m@f]5B1a@^"},{"text":"Excellent mix of symbols, numbers, and letters","highlight":"^,@${}@]@"}]'
+WHERE password_text = 'L^LPRJD,@s7$l{m@f]5B1a@^';
+
+UPDATE password_item
+SET explanation = 'This password is okay but could be improved. While it has a special character at the start, it relies mainly on a common word. Adding numbers and mixing uppercase letters throughout would make it much stronger.',
+    tips = '[{"text":"Starts with special character","highlight":";"},{"text":"Common word ''abundance''","highlight":"abundance"},{"text":"Single letter added","highlight":"h"}]'
+WHERE password_text = ';abundanceh';
+
+UPDATE password_item
+SET explanation = 'Having mixed case letters is good, but this password needs more variety. Try adding numbers and special characters throughout, not just relying on uppercase letters for complexity.',
+    tips = '[{"text":"Mixed case with uppercase at start and end","highlight":"AU"},{"text":"Common word base","highlight":"Acinetae"}]'
+WHERE password_text = 'AcinetaeU';
+
+UPDATE password_item
+SET explanation = 'This password is very weak because it''s too short (only 5 characters) and uses only lowercase letters. Strong passwords need at least 12+ characters and should mix uppercase, lowercase, numbers, and symbols.',
+    tips = '[{"text":"Only 5 characters long","highlight":"auwmh"},{"text":"All lowercase letters","highlight":"auwmh"},{"text":"No numbers or symbols"}]'
+WHERE password_text = 'auwmh';
+
+UPDATE password_item
+SET explanation = 'Starting with a special character adds some security, but the password is mostly a common word. Mix in numbers and more symbols throughout to make it harder to guess.',
+    tips = '[{"text":"Starts with special character","highlight":"#"},{"text":"Common word ''aabaissed''","highlight":"aabaissed"}]'
+WHERE password_text = '#aabaissed';
+
+UPDATE password_item
+SET explanation = 'At only 6 characters, this password is far too short. Even with a number added, it''s easy to crack. Aim for at least 12 characters with mixed types.',
+    tips = '[{"text":"Only 6 characters","highlight":"Arras8"},{"text":"Common word","highlight":"Arras"},{"text":"Just one number at end","highlight":"8"}]'
+WHERE password_text = 'Arras8';
+
+UPDATE password_item
+SET explanation = 'This password has major weaknesses: it uses a common word and repeats the same number four times. Repeated patterns like ''9999'' are very easy for hackers to guess. Use varied, random numbers instead.',
+    tips = '[{"text":"Uppercase start","highlight":"A"},{"text":"Word ''Activate''","highlight":"Activate"},{"text":"Repeated numbers","highlight":"9999"}]'
+WHERE password_text = 'Activate9999';
+
+UPDATE password_item
+SET explanation = 'Repeating the same character (''oooo'') is a huge weakness that makes passwords easy to crack. Additionally, ending with just one number is too predictable. Mix different characters throughout.',
+    tips = '[{"text":"Repeated letter pattern","highlight":"oooo"},{"text":"Common word fragment","highlight":"adermin"},{"text":"Single number at end","highlight":"6"}]'
+WHERE password_text = 'ooooadermin6';
+
+UPDATE password_item
+SET explanation = 'This password contains two major weaknesses: sequential numbers (098) and keyboard patterns (ghjk are next to each other). Hackers check for these patterns first. Use random combinations instead.',
+    tips = '[{"text":"Sequential numbers at start","highlight":"098"},{"text":"Keyboard pattern","highlight":"ghjk"},{"text":"Ends with zero","highlight":"0"}]'
+WHERE password_text = '098ghjk0';
+
+UPDATE password_item
+SET explanation = 'This password is strong because it combines a word with an added letter and special character. However, it could be stronger with more variety - try mixing uppercase letters or adding numbers in the middle instead of just at the end.',
+    tips = '[{"text":"Common word ''accorder''","highlight":"accorder"},{"text":"Ends with special character and letter","highlight":"l@"}]'
+WHERE password_text = 'accorderl@';
+
+UPDATE password_item
+SET explanation = 'This is a strong password because it mixes uppercase, lowercase, numbers, and symbols. The special character appears in the middle rather than the end, which adds complexity. Good job on variety!',
+    tips = '[{"text":"Starts with uppercase letter","highlight":"A"},{"text":"Contains numbers","highlight":"57"},{"text":"Special character in middle","highlight":"/"}]'
+WHERE password_text = 'Abelite/57';
+
+UPDATE password_item
+SET explanation = 'This password has a special character, but it''s only at the end. The pattern of letter + common word + symbol is predictable. Scatter special characters and numbers throughout for better security.',
+    tips = '[{"text":"Starts with lowercase letter","highlight":"i"},{"text":"Common word ''ablution''","highlight":"ablution"},{"text":"Ends with special character","highlight":":"}]'
+WHERE password_text = 'iablution:';
+
+UPDATE password_item
+SET explanation = 'Five characters is extremely weak for a password. Add length (12+ characters) and variety (uppercase, numbers, symbols) to create a secure password.',
+    tips = '[{"text":"Only 5 characters","highlight":"xssff"},{"text":"All lowercase","highlight":"xssff"},{"text":"No variety in character types"}]'
+WHERE password_text = 'xssff';
+
+UPDATE password_item
+SET explanation = 'This password is too short and too simple. It only uses lowercase letters. Strong passwords need length and variety - mix in uppercase, numbers, and special characters.',
+    tips = '[{"text":"Only 5 characters","highlight":"xybsa"},{"text":"All lowercase letters","highlight":"xybsa"},{"text":"Missing numbers and symbols"}]'
+WHERE password_text = 'xybsa';
+
+UPDATE password_item
+SET explanation = 'While this has mixed case and a special character, the pattern is too predictable. Common words with just a capital and punctuation are easier to crack. Add numbers and more symbols mixed in.',
+    tips = '[{"text":"Starts with uppercase","highlight":"C"},{"text":"Common word ''acidology''","highlight":"acidology"},{"text":"Trailing punctuation","highlight":"."}]'
+WHERE password_text = 'Cacidology.';
+
+UPDATE password_item
+SET explanation = 'Repeating characters (''wwww'') makes this password very weak. The pattern is too predictable. Every character should add to the password''s strength - avoid repetition.',
+    tips = '[{"text":"Common word fragment","highlight":"adroop"},{"text":"Single number","highlight":"5"},{"text":"Repeated characters","highlight":"wwww"}]'
+WHERE password_text = 'adroop5wwww';
+
+UPDATE password_item
+SET explanation = 'The repeated ''llll'' at the end is a critical weakness. Patterns like this are easy to spot and crack. Mix different character types throughout for better security.',
+    tips = '[{"text":"Starts with number and uppercase","highlight":"0A"},{"text":"Common word base","highlight":"Aeolist"},{"text":"Repeated letters at end","highlight":"llll"}]'
+WHERE password_text = '0Aeolistllll';
+
+UPDATE password_item
+SET explanation = 'With 28 characters and a completely random combination of all character types, this password is extremely secure. The length alone makes it nearly impossible to crack, and the variety adds extra protection.',
+    tips = '[{"text":"28 characters long - excellent length!","highlight":"wGHrTcHi39tN+1tFqMb|Fa4(D6JB0"},{"text":"Random mix of upper/lowercase, numbers, symbols","highlight":"+|()"}]'
+WHERE password_text = 'wGHrTcHi39tN+1tFqMb|Fa4(D6JB0';
+
+UPDATE password_item
+SET explanation = 'This password is very strong because it uses 22 characters with symbols scattered throughout (not just at the ends). The random arrangement of uppercase, lowercase, numbers, and symbols makes it highly secure.',
+    tips = '[{"text":"22 characters with excellent variety","highlight":"*y<l-c?SK;!_AqDv6!{H0t"},{"text":"Multiple special characters throughout","highlight":"*<-?;!_!{}"}]'
+WHERE password_text = '*y<l-c?SK;!_AqDv6!{H0t';
+
+UPDATE password_item
+SET explanation = 'At 10 characters with a special character, this is strong. However, it relies heavily on a dictionary word. Mixing in numbers and more symbols would improve it.',
+    tips = '[{"text":"Word base","highlight":"aconitine"},{"text":"Special character at end","highlight":"^"}]'
+WHERE password_text = 'aconitine^';
+
+UPDATE password_item
+SET explanation = 'While this has a number, it''s still too short (5 characters) to be secure. Length matters a lot - even with variety, short passwords can be cracked quickly.',
+    tips = '[{"text":"Only 5 characters long","highlight":"jfxq3"},{"text":"Single number at end","highlight":"3"},{"text":"Mostly lowercase letters"}]'
+WHERE password_text = 'jfxq3';
+
+UPDATE password_item
+SET explanation = 'At only 6 characters, this password is far too short to be secure. Aim for at least 12 characters. It also needs uppercase letters, more numbers, and special characters.',
+    tips = '[{"text":"Only 6 characters","highlight":"7hqwv"},{"text":"Just one number","highlight":"7"},{"text":"All lowercase letters","highlight":"hqwv"}]'
+WHERE password_text = '7hqwv';
+
+UPDATE password_item
+SET explanation = 'This password is very strong because of its impressive length (30 characters) combined with unpredictable variety. It uses uppercase, lowercase, numbers, and many different special characters in a random pattern that''s nearly impossible to crack.',
+    tips = '[{"text":"30 characters - excellent length!","highlight":"q]@y3s]T+=lF=ZLxoLW;b,rHW,ivXE"},{"text":"Complex mix of all character types","highlight":"]@+=[;,"}]'
+WHERE password_text = 'q]@y3s]T+=lF=ZLxoLW;b,rHW,ivXE';
+
+UPDATE password_item
+SET explanation = 'Notice how patterns can be spotted. Try avoiding simple sequences and instead mix characters in unexpected ways.',
+    tips = 'Notice how patterns can be spotted. Try avoiding simple sequences and instead mix characters in unexpected ways.'
+WHERE password_text = '6($cN.''>s~YV"x2FFcaFj+';
+
+UPDATE password_item
+SET explanation = 'Five characters is extremely weak. This password needs to be at least doubled in length and should include uppercase letters, numbers, and special characters.',
+    tips = '[{"text":"Only 5 characters","highlight":"xavtz"},{"text":"All lowercase","highlight":"xavtz"},{"text":"No numbers or symbols"}]'
+WHERE password_text = 'xavtz';
+
+UPDATE password_item
+SET explanation = 'This password is okay but relies too heavily on a dictionary word. While it has 11 characters and mixed case, adding numbers and special characters would improve it significantly.',
+    tips = '[{"text":"Common word base","highlight":"absinthian"},{"text":"Single uppercase letter at end","highlight":"R"}]'
+WHERE password_text = 'absinthianR';
+
+UPDATE password_item
+SET explanation = 'Starting with a common word makes this predictable. The special character at the end helps, but scattering numbers and symbols throughout would make it much stronger.',
+    tips = '[{"text":"Word ''abjunctive''","highlight":"abjunctive"},{"text":"Single letter and symbol added","highlight":"q&"}]'
+WHERE password_text = 'abjunctiveq&';
+
+UPDATE password_item
+SET explanation = 'This follows a common pattern: word + capital letter + symbol. While it has variety, the predictable structure makes it weaker. Mix characters throughout randomly.',
+    tips = '[{"text":"Word base ''acceptive''","highlight":"acceptive"},{"text":"Capital and symbol at end","highlight":"D-"}]'
+WHERE password_text = 'acceptiveD-';
+
+UPDATE password_item
+SET explanation = 'The Capital-Word-Symbol pattern is too predictable. While it has mixed types, the structure is common. Distribute different characters more randomly for better security.',
+    tips = '[{"text":"Capital at start","highlight":"N"},{"text":"Common word","highlight":"acetylic"},{"text":"Symbol at end","highlight":"^"}]'
+WHERE password_text = 'Nacetylic^';
+
+UPDATE password_item
+SET explanation = 'Starting with a special character is good, but the rest is mostly a dictionary word. Add numbers and more symbols mixed in rather than just at the beginning.',
+    tips = '[{"text":"Symbol at start","highlight":"&"},{"text":"Capital letter next","highlight":"S"},{"text":"Word ''abdicator''","highlight":"abdicator"}]'
+WHERE password_text = '&Sabdicator';
+
+UPDATE password_item
+SET explanation = 'This password is strong because it uses 12+ characters with uppercase, lowercase, numbers, and a special character. To make it even stronger, try adding more symbols throughout instead of just at the end.',
+    tips = '[{"text":"Mixed case letters","highlight":"WuX"},{"text":"Numbers included","highlight":"5"},{"text":"Special character at end","highlight":":"}]'
+WHERE password_text = 'acaulousW:u';
+
+UPDATE password_item
+SET explanation = 'Pay attention to variety. A password that uses different types of characters is much harder to predict.',
+    tips = 'Pay attention to variety. A password that uses different types of characters is much harder to predict.'
+WHERE password_text = 'jkN=vj>3O)c]x&g("u0@@y';
+
+UPDATE password_item
+SET explanation = 'Using diverse special characters like braces {}, carets ^, and parentheses () makes this 23-character password very strong. The random mixing of all character types provides excellent security.',
+    tips = '[{"text":"23 characters of complexity","highlight":"L*.yig{,iJvtE{2^7asM)Vg"},{"text":"Braces, carets, and parentheses","highlight":"*{,{^)"}]'
+WHERE password_text = 'L*.yig{,iJvtE{2^7asM)Vg';
+
+UPDATE password_item
+SET explanation = 'The four repeated ''b''s make this password weak. Repetition is a major vulnerability that hackers look for. Every character should add unique complexity to your password.',
+    tips = '[{"text":"Repeated letter","highlight":"bbbb"},{"text":"Common word fragment","highlight":"adjurer"},{"text":"Single number at end","highlight":"4"}]'
+WHERE password_text = 'bbbbadjurer4';
+
+UPDATE password_item
+SET explanation = 'Starting with ''asdf'' (a keyboard pattern) is a critical weakness. Hackers test common keyboard patterns first. The single number at the end doesn''t add enough complexity.',
+    tips = '[{"text":"Keyboard pattern","highlight":"asdf"},{"text":"Word fragment","highlight":"adinole"},{"text":"Single digit ending","highlight":"5"}]'
+WHERE password_text = 'asdfadinole5';
+
+UPDATE password_item
+SET explanation = 'At 12 characters with good variety, this password is strong. The special characters are well-distributed. Adding a few more characters would make it even more secure.',
+    tips = '[{"text":"Uppercase and lowercase mixed","highlight":"SKf"},{"text":"Comma and dollar signs","highlight":",$"},{"text":"12 characters long","highlight":"S,KafucD9v>$"}]'
+WHERE password_text = 'S,KafucD9v>$';
+
+UPDATE password_item
+SET explanation = 'This password has good variety with uppercase, lowercase, numbers, and symbols. The 11 characters provide decent length. Adding 1-2 more characters would make it even stronger.',
+    tips = '[{"text":"Mixed case throughout","highlight":"fFMbzH"},{"text":"Three special characters","highlight":"$?;"},{"text":"11 characters total","highlight":"fFM)bz$H?;"}]'
+WHERE password_text = 'fFM)bz$H?;';
+
+UPDATE password_item
+SET explanation = 'Repeating ''vvvv'' makes this easily crackable. Even with a number and mixed case, the repetition is too obvious. Use varied characters throughout.',
+    tips = '[{"text":"Four repeated letters","highlight":"vvvv"},{"text":"Number at start of word","highlight":"5"},{"text":"Word ''Croatic''","highlight":"Croatic"}]'
+WHERE password_text = 'vvvv5aCroatic';
+
+UPDATE password_item
+SET explanation = 'Sequential numbers like 098 are predictable patterns that weaken passwords. The single uppercase letter doesn''t add enough complexity. Use random numbers instead.',
+    tips = '[{"text":"Sequential numbers","highlight":"098"},{"text":"Lowercase word","highlight":"adEnose"},{"text":"Capital in middle","highlight":"E"}]'
+WHERE password_text = '098adEnose';
+
+UPDATE password_item
+SET explanation = 'Pay attention to variety. A password that uses different types of characters is much harder to predict.',
+    tips = 'Pay attention to variety. A password that uses different types of characters is much harder to predict.'
+WHERE password_text = '}Qmf).`g-ecs%L<.G~@3\kPdpv^i';
+
+UPDATE password_item
+SET explanation = 'Notice how patterns can be spotted. Try avoiding simple sequences and instead mix characters in unexpected ways.',
+    tips = 'Notice how patterns can be spotted. Try avoiding simple sequences and instead mix characters in unexpected ways.'
+WHERE password_text = 'H77U7lMu#?%^c=}]|b\5yDH$aZ,A';
+
+UPDATE password_item
+SET explanation = 'Pay attention to variety. A password that uses different types of characters is much harder to predict.',
+    tips = 'Pay attention to variety. A password that uses different types of characters is much harder to predict.'
+WHERE password_text = 'uW.{7)L^tDgz\xB(fqeZ4IDkO@';
+
+UPDATE password_item
+SET explanation = 'The repeated ''hhhh'' is a major weakness. Patterns like this are among the first things hackers check. Mix different characters throughout for better security.',
+    tips = '[{"text":"Four repeated letters","highlight":"hhhh"},{"text":"Number before word","highlight":"5"},{"text":"Word ''acrostic''","highlight":"acrostic"}]'
+WHERE password_text = 'hhhh5acrostic';
+
+UPDATE password_item
+SET explanation = 'This password is too short and too simple. It only uses lowercase letters. Strong passwords need 12+ characters mixing uppercase, numbers, and symbols.',
+    tips = '[{"text":"Only 5 characters","highlight":"pcaoh"},{"text":"All lowercase","highlight":"pcaoh"},{"text":"No variety"}]'
+WHERE password_text = 'pcaoh';
+
+UPDATE password_item
+SET explanation = 'Starting with ''qwe'' (keyboard pattern) makes this weak. Common keyboard sequences are easily guessed. The single number at the end doesn''t add enough strength.',
+    tips = '[{"text":"Keyboard pattern","highlight":"qwe"},{"text":"Word ''absurdly''","highlight":"absurdly"},{"text":"Single number","highlight":"3"}]'
+WHERE password_text = 'qweabsurdly3';
+
+UPDATE password_item
+SET explanation = 'Repeating ''9999'' is extremely weak - it''s one of the most common patterns. Even with a word base, this repetition makes the password easy to crack. Use varied numbers.',
+    tips = '[{"text":"Word base","highlight":"abnerval"},{"text":"Four repeated digits","highlight":"9999"}]'
+WHERE password_text = 'abnerval9999';
+
+UPDATE password_item
+SET explanation = 'At 5 characters with only lowercase letters, this is very weak. Length and variety are both critical - aim for 12+ characters with mixed types.',
+    tips = '[{"text":"Only 5 characters","highlight":"fxjeh"},{"text":"All lowercase","highlight":"fxjeh"},{"text":"Missing variety"}]'
+WHERE password_text = 'fxjeh';
+
+UPDATE password_item
+SET explanation = 'This is a strong password with 10 characters mixing uppercase, lowercase, a special character, and numbers. The variety is good - consider adding 2+ more characters for extra security.',
+    tips = '[{"text":"Uppercase start","highlight":"A"},{"text":"Special character included","highlight":"<"},{"text":"Ends with number","highlight":"8"}]'
+WHERE password_text = 'Acineta<_8';
+
+UPDATE password_item
+SET explanation = 'Four characters is dangerously short for a password. Even with variety, this length can be cracked in seconds. Use at least 12 characters for basic security.',
+    tips = '[{"text":"Only 4 characters","highlight":"afpe"},{"text":"All lowercase","highlight":"afpe"}]'
+WHERE password_text = 'afpe';
+
+UPDATE password_item
+SET explanation = 'Think about using a mix of letters, numbers, and symbols. Longer combinations are usually harder for others to guess.',
+    tips = 'Think about using a mix of letters, numbers, and symbols. Longer combinations are usually harder for others to guess.'
+WHERE password_text = 'Ec5xSNfl6t92<hC/1''VO4s0h!4"';
+
+UPDATE password_item
+SET explanation = 'At just 4 characters, this password offers almost no protection. It would take hackers only moments to crack. Always use 12+ characters minimum.',
+    tips = '[{"text":"Only 4 characters","highlight":"jitp"},{"text":"All lowercase","highlight":"jitp"}]'
+WHERE password_text = 'jitp';
+
+UPDATE password_item
+SET explanation = 'This follows the predictable Capital-Word-Symbol pattern. While it has 12 characters, the structure is too common. Try mixing character types throughout randomly.',
+    tips = '[{"text":"Capital at start","highlight":"G"},{"text":"Word base","highlight":"abdicative"},{"text":"Symbol at end","highlight":")"}]'
+WHERE password_text = 'Gabdicative)';
+
+UPDATE password_item
+SET explanation = 'At 12 characters with several special characters scattered throughout, this password is strong. The random mixing of uppercase and lowercase letters adds good complexity.',
+    tips = '[{"text":"Lowercase and uppercase mixed","highlight":"lgXFzum"},{"text":"Multiple special characters","highlight":",@;$"}]'
+WHERE password_text = 'lgXFzum,@;D$';
+
+UPDATE password_item
+SET explanation = 'Four-character passwords are completely inadequate for security. This needs at least 8 more characters plus variety (uppercase, numbers, symbols) to be considered even moderately secure.',
+    tips = '[{"text":"Only 4 characters","highlight":"dacl"},{"text":"All lowercase","highlight":"dacl"}]'
+WHERE password_text = 'dacl';
+
+UPDATE password_item
+SET explanation = 'Notice how patterns can be spotted. Try avoiding simple sequences and instead mix characters in unexpected ways.',
+    tips = 'Notice how patterns can be spotted. Try avoiding simple sequences and instead mix characters in unexpected ways.'
+WHERE password_text = '^}$Zy(n/i2)>?Cy]9Ase"';
+
+UPDATE password_item
+SET explanation = 'Multiple types of brackets (square, curly) combined with pipes and colons in a 20-character password creates very strong security. The variety of symbols is excellent.',
+    tips = '[{"text":"20 characters with brackets","highlight":"}8:^/22B[}%:]{A|.T["},{"text":"Pipes and colons throughout","highlight":"|::"}]'
+WHERE password_text = '}8:^/22B[}%:]{A|.T[';
+
+UPDATE password_item
+SET explanation = 'At 8 characters, this is below the recommended minimum. While it has a number and uppercase letter, it needs more length and variety (special characters) for adequate security.',
+    tips = '[{"text":"Word fragment","highlight":"acapni"},{"text":"Number before uppercase","highlight":"9A"},{"text":"Only 8 characters total"}]'
+WHERE password_text = '9acapniA';
+
+UPDATE password_item
+SET explanation = 'Ending with a keyboard pattern (''zXcv'') is a weakness. Even with mixed case, keyboard patterns are predictable. Add random characters and symbols instead.',
+    tips = '[{"text":"Word base","highlight":"abietate"},{"text":"Keyboard pattern ending","highlight":"zXcv"}]'
+WHERE password_text = 'abietatezXcv';
+
+UPDATE password_item
+SET explanation = 'Think about using a mix of letters, numbers, and symbols. Longer combinations are usually harder for others to guess.',
+    tips = 'Think about using a mix of letters, numbers, and symbols. Longer combinations are usually harder for others to guess.'
+WHERE password_text = '^abstergel';
+
+UPDATE password_item
+SET explanation = 'Notice how patterns can be spotted. Try avoiding simple sequences and instead mix characters in unexpected ways.',
+    tips = 'Notice how patterns can be spotted. Try avoiding simple sequences and instead mix characters in unexpected ways.'
+WHERE password_text = '<acouometerJ';
+
+UPDATE password_item
+SET explanation = 'The sequential numbers ''5678'' are too predictable. Sequential patterns are among the first combinations hackers try. Use random, non-sequential numbers instead.',
+    tips = '[{"text":"Word fragment","highlight":"acHeirus"},{"text":"Sequential numbers","highlight":"5678"}]'
+WHERE password_text = 'acHeirus5678';
+
+UPDATE password_item
+SET explanation = 'This password is far too short at 4 characters. Short passwords can be cracked almost instantly. Increase length to 12+ characters and add variety.',
+    tips = '[{"text":"Only 4 characters","highlight":"hukz"},{"text":"All lowercase","highlight":"hukz"}]'
+WHERE password_text = 'hukz';
+
+UPDATE password_item
+SET explanation = 'Five characters with just one number is very weak. This needs more length (12+ characters) and more variety - uppercase letters and special characters.',
+    tips = '[{"text":"Only 5 characters","highlight":"kzej1"},{"text":"Single number","highlight":"1"}]'
+WHERE password_text = 'kzej1';
+
+UPDATE password_item
+SET explanation = 'While this has mixed case, it lacks numbers and special characters. Adding symbols and digits mixed throughout would significantly improve its strength.',
+    tips = '[{"text":"Word base","highlight":"acholic"},{"text":"Random letters at end","highlight":"Qyt"}]'
+WHERE password_text = 'acholicQyt';
+
+UPDATE password_item
+SET explanation = 'This password only uses letters. While it has mixed case, adding numbers and special characters is essential for good security. Variety matters!',
+    tips = '[{"text":"Capital at start","highlight":"G"},{"text":"Word ''acidulous''","highlight":"acidulous"},{"text":"No numbers or symbols"}]'
+WHERE password_text = 'Gacidulous';
+
+UPDATE password_item
+SET explanation = 'Notice how patterns can be spotted. Try avoiding simple sequences and instead mix characters in unexpected ways.',
+    tips = 'Notice how patterns can be spotted. Try avoiding simple sequences and instead mix characters in unexpected ways.'
+WHERE password_text = '}nUuqyRcAe>va4=P{)3bRxh."&=';
+
+UPDATE password_item
+SET explanation = 'Notice how patterns can be spotted. Try avoiding simple sequences and instead mix characters in unexpected ways.',
+    tips = 'Notice how patterns can be spotted. Try avoiding simple sequences and instead mix characters in unexpected ways.'
+WHERE password_text = '$z<XGve.q]X0"1V6_Y|{';
+
+UPDATE password_item
+SET explanation = 'This password relies on a long dictionary word with just a period added. While it has 12 characters, dictionary words are vulnerable. Adding numbers and more symbols throughout would strengthen it.',
+    tips = '[{"text":"Word ''accrescence''","highlight":"accrescence"},{"text":"Period at end","highlight":"."}]'
+WHERE password_text = 'accrescence.';
+
+UPDATE password_item
+SET explanation = 'This password is strong with 10 characters and multiple special characters. While the word base makes it somewhat predictable, the added symbols provide good security. Adding a few more characters would make it even stronger.',
+    tips = '[{"text":"Word base","highlight":"abthain"},{"text":"Three special characters","highlight":":_z"}]'
+WHERE password_text = 'abthain:_z';
+
+UPDATE password_item
+SET explanation = 'At 10 characters with mixed case and symbols, this is strong. The word base is a weakness, but the special characters help. Consider adding numbers for extra complexity.',
+    tips = '[{"text":"Word ''abutter''","highlight":"abutter"},{"text":"Two special characters","highlight":"x^q"}]'
+WHERE password_text = 'abutterx^q';
+
+UPDATE password_item
+SET explanation = 'This password has good length (10 characters) and mixed case letters. Adding special characters and numbers would significantly improve its strength.',
+    tips = '[{"text":"Word base","highlight":"abatable"},{"text":"Uppercase and lowercase mixed","highlight":"dH"}]'
+WHERE password_text = 'abatabledH';
+
+UPDATE password_item
+SET explanation = 'Four characters is dangerously short. This password could be cracked in seconds. You need at least 12 characters minimum, plus uppercase letters, numbers, and special characters.',
+    tips = '[{"text":"Only 4 characters","highlight":"eggp"},{"text":"All lowercase","highlight":"eggp"}]'
+WHERE password_text = 'eggp';
+
+UPDATE password_item
+SET explanation = 'Starting with a special character is good, and the mixed case adds complexity. At 10 characters, it''s strong but would benefit from numbers mixed throughout.',
+    tips = '[{"text":"Special character at start","highlight":"$"},{"text":"Mixed case","highlight":"TG"},{"text":"Word ''acceder''","highlight":"acceder"}]'
+WHERE password_text = '$TGacceder';
+
+UPDATE password_item
+SET explanation = 'The misspelling adds unpredictability, and the colon in the middle is good placement. At 13 characters with mixed case, this is strong. Adding numbers would make it even better.',
+    tips = '[{"text":"Word base with typo","highlight":"acceim"},{"text":"Colon in middle","highlight":":"},{"text":"Word ending","highlight":"lssory"}]'
+WHERE password_text = 'acceim:lssory';
+
+UPDATE password_item
+SET explanation = 'This password has excellent variety with 12 characters mixing uppercase, lowercase, numbers, and multiple special characters. The distribution is good throughout.',
+    tips = '[{"text":"Mixed numbers and letters","highlight":"Q(r008A$"},{"text":"Special characters included","highlight":"($@"},{"text":"12 characters total"}]'
+WHERE password_text = 'Q(r008A$W@ki';
+
+UPDATE password_item
+SET explanation = 'At just 4 characters with only lowercase letters, this offers almost no security. Increase length to 12+ characters and add variety (uppercase, numbers, symbols).',
+    tips = '[{"text":"Only 4 characters","highlight":"bsrp"},{"text":"All lowercase","highlight":"bsrp"}]'
+WHERE password_text = 'bsrp';
+
+UPDATE password_item
+SET explanation = 'Following the Capital-Word-Symbol pattern makes this predictable. While it has 11 characters, the structure is too common. Mix character types throughout randomly.',
+    tips = '[{"text":"Capital and lowercase","highlight":"V"},{"text":"Word ''accismus''","highlight":"accismus"},{"text":"Parenthesis at end","highlight":"("}]'
+WHERE password_text = 'Vaccismus(';
+
+UPDATE password_item
+SET explanation = 'This follows a predictable pattern: symbol + capital + word. While it has variety, the structure is common. Scatter different character types more randomly throughout.',
+    tips = '[{"text":"Special character at start","highlight":"]"},{"text":"Capital next","highlight":"G"},{"text":"Word ''acidulate''","highlight":"acidulate"}]'
+WHERE password_text = ']Gacidulate';
+
+UPDATE password_item
+SET explanation = 'Starting with a semicolon helps, but the rest is a long dictionary word. At 13 characters, length is good, but adding numbers and more symbols would improve security.',
+    tips = '[{"text":"Semicolon at start","highlight":";"},{"text":"Lowercase h","highlight":"h"},{"text":"Word ''accusatrix''","highlight":"accusatrix"}]'
+WHERE password_text = ';haccusatrix';
+
+UPDATE password_item
+SET explanation = 'This password is just a letter plus a dictionary word. While 10 characters long, it needs numbers and special characters mixed throughout for better security.',
+    tips = '[{"text":"Lowercase x at start","highlight":"x"},{"text":"Word ''abounding''","highlight":"abounding"}]'
+WHERE password_text = 'xabounding';
+
+UPDATE password_item
+SET explanation = 'Four-character passwords are completely inadequate. This needs at least 8 more characters plus uppercase letters, numbers, and special characters for basic security.',
+    tips = '[{"text":"Only 4 characters","highlight":"btxr"},{"text":"All lowercase","highlight":"btxr"}]'
+WHERE password_text = 'btxr';
+
+UPDATE password_item
+SET explanation = 'The keyboard pattern ''Asdf'' (shift + asdf) is a critical weakness. Even with a word base and mixed case, keyboard patterns are easily guessed by hackers.',
+    tips = '[{"text":"Word base","highlight":"acetoin"},{"text":"Keyboard pattern","highlight":"Asdf"}]'
+WHERE password_text = 'acetoinAsdf';
+
+UPDATE password_item
+SET explanation = 'At 10 characters with a special character, this is strong. However, it relies heavily on a dictionary word. Mixing in numbers and more symbols would improve it.',
+    tips = '[{"text":"Word base","highlight":"aconitine"},{"text":"Special character at end","highlight":"^"}]'
+WHERE password_text = 'aconitine^';
+
+UPDATE password_item
+SET explanation = 'This password is strong with 10 characters and several special characters. The mixed case and symbols are well-placed. Adding numbers would enhance security further.',
+    tips = '[{"text":"Word ''abloom''","highlight":"abloom"},{"text":"Multiple special characters","highlight":"}Z#D"}]'
+WHERE password_text = 'abloom}Z#D';
+
+UPDATE password_item
+SET explanation = 'This password is far too short at 4 characters. Short passwords can be cracked almost instantly. Aim for 12+ characters with mixed uppercase, numbers, and symbols.',
+    tips = '[{"text":"Only 4 characters","highlight":"wsdg"},{"text":"All lowercase","highlight":"wsdg"}]'
+WHERE password_text = 'wsdg';
+
+UPDATE password_item
+SET explanation = 'With 32 characters including apostrophes, tildes, and angle brackets, this password is exceptionally secure. The impressive length makes brute-force attacks practically impossible.',
+    tips = '[{"text":"32 characters - exceptional length!","highlight":"SIH~&7y#''l0/#[)wyk<Qp3v<Ak9YN<sV"},{"text":"Apostrophe and tildes","highlight":"~''"}]'
+WHERE password_text = 'SIH~&7y#''l0/#[)wyk<Qp3v<Ak9YN<sV';
+
+UPDATE password_item
+SET explanation = 'Pay attention to variety. A password that uses different types of characters is much harder to predict.',
+    tips = 'Pay attention to variety. A password that uses different types of characters is much harder to predict.'
+WHERE password_text = 'U_O*CJP>"YFe:*wx';
+
+UPDATE password_item
+SET explanation = 'At 32 characters with apostrophes, tildes, and carets distributed throughout, this password is extremely secure. The length alone provides massive protection.',
+    tips = '[{"text":"32 characters - very long!","highlight":"=pLrRYRK''MTv68U~:^z6i,yd~_qh^836"},{"text":"Apostrophe, tildes, and carets","highlight":"''~~^^"}]'
+WHERE password_text = '=pLrRYRK''MTv68U~:^z6i,yd~_qh^836';
+
+UPDATE password_item
+SET explanation = 'At 12 characters with good variety, this password is strong. The special characters and numbers are well-distributed, making it hard to predict.',
+    tips = '[{"text":"Mixed case throughout","highlight":"j>t#"},{"text":"Numbers included","highlight":"03"},{"text":"Special characters","highlight":">#$,"}]'
+WHERE password_text = 'j>t#0h$ik3,';
+
+UPDATE password_item
+SET explanation = 'This 10-character password has good variety with an ampersand in the middle and mixed case. Adding numbers would make it even more secure.',
+    tips = '[{"text":"Word base with symbol","highlight":"accut&"},{"text":"Mixed case at end","highlight":"rueO"}]'
+WHERE password_text = 'accut&rueO';
+
+UPDATE password_item
+SET explanation = 'At 6 characters, this is far too short. Even though it''s a word, the lack of variety (no uppercase, numbers, or symbols) makes it very weak. Aim for 12+ characters with mixed types.',
+    tips = '[{"text":"Only 6 characters","highlight":"acorna"},{"text":"All lowercase","highlight":"acorna"},{"text":"Common word base"}]'
+WHERE password_text = 'acorna';
+
+UPDATE password_item
+SET explanation = 'This 25-character password uses uncommon symbols like backticks and pipes. The excellent length combined with varied special characters makes it very strong and highly resistant to attacks.',
+    tips = '[{"text":"25 characters long","highlight":"!eDMtwfb|RfQs7`H7E5HTC9r8"},{"text":"Backtick and pipe symbols","highlight":"`|"}]'
+WHERE password_text = '!eDMtwfb|RfQs7`H7E5HTC9r8';
+
+UPDATE password_item
+SET explanation = 'Even with a number, 4 characters is extremely weak. This needs to triple in length and include uppercase letters and special characters for adequate security.',
+    tips = '[{"text":"Only 4 characters","highlight":"pvl3"},{"text":"Single number","highlight":"3"}]'
+WHERE password_text = 'pvl3';
+
+UPDATE password_item
+SET explanation = 'Repeating the letter ''f'' three times (even with mixed case) is a pattern weakness. While it has variety, the repetition makes it easier to crack. Use different characters throughout.',
+    tips = '[{"text":"Word base","highlight":"abbassi"},{"text":"Three repeated letters","highlight":"fFff"}]'
+WHERE password_text = 'abbassifFff';
+
+UPDATE password_item
+SET explanation = 'The repeated ''kkkk'' is a major vulnerability that makes this weak. Repetition is one of the first patterns hackers check for. Every character should be unique.',
+    tips = '[{"text":"Four repeated letters","highlight":"kkkk"},{"text":"Word ''Acontius''","highlight":"Acontius"}]'
+WHERE password_text = 'kkkkAcontius';
+
+UPDATE password_item
+SET explanation = 'Using ''1234'' is one of the weakest patterns possible. Sequential numbers are among the first combinations hackers try. Use random, non-sequential numbers instead.',
+    tips = '[{"text":"Sequential pattern","highlight":"1234"},{"text":"Word ''acrimony''","highlight":"acrimony"},{"text":"Single digit at end","highlight":"7"}]'
+WHERE password_text = '1234acrimony7';
+
+UPDATE password_item
+SET explanation = 'Repeating ''7777'' is extremely weak - it''s one of the most common patterns. Even with a word and another number, this repetition makes it easy to crack.',
+    tips = '[{"text":"Four repeated digits","highlight":"7777"},{"text":"Word ''ablest''","highlight":"ablest"},{"text":"Single digit at end","highlight":"6"}]'
+WHERE password_text = '7777ablest6';
+
+UPDATE password_item
+SET explanation = 'Four characters with only lowercase letters provides virtually no protection. Use at least 12 characters with a mix of uppercase, numbers, and special characters.',
+    tips = '[{"text":"Only 4 characters","highlight":"bsxh"},{"text":"All lowercase","highlight":"bsxh"}]'
+WHERE password_text = 'bsxh';
+
+UPDATE password_item
+SET explanation = 'The colon placement is good, appearing early rather than just at the end. At 11 characters with mixed elements, this is strong but would benefit from numbers.',
+    tips = '[{"text":"Colon after letter","highlight":"t:"},{"text":"Lowercase b before word","highlight":"b"},{"text":"Word ''acerose''","highlight":"acerose"}]'
+WHERE password_text = 't:bcacerose';
+
+UPDATE password_item
+SET explanation = 'Starting with multiple special characters adds complexity. At 10 characters total, this is strong. Adding numbers mixed throughout would enhance it further.',
+    tips = '[{"text":"Two special characters at start","highlight":"M[<"},{"text":"Word ''abaiser''","highlight":"abaiser"}]'
+WHERE password_text = 'M[<abaiser';
+
+-- Create module
+INSERT INTO module (code, name, description, is_default_unlocked, display_order)
+VALUES ('M-PASS','Password Strength','Judge password strength',TRUE,2)
+ON CONFLICT (code) DO NOTHING;
+
+-- Create three challenges and insert apporpate questions into them
+-- Insert questions into appropriate challenges based on difficulty
+
+
+ALTER TABLE challenge_question
+ADD COLUMN IF NOT EXISTS explanation TEXT;
+
+-- Easy challenge
+INSERT INTO challenge (module_id, display_order, challenge_type, difficulty, points_max)
+SELECT module_id, 1, 'password_strength', 'easy', 100
+FROM module WHERE code = 'M-PASS';
+
+-- Medium challenge
+INSERT INTO challenge (module_id, display_order, challenge_type, difficulty, points_max)
+SELECT module_id, 2, 'password_strength', 'medium', 200
+FROM module WHERE code = 'M-PASS';
+
+-- Hard challenge
+INSERT INTO challenge (module_id, display_order, challenge_type, difficulty, points_max)
+SELECT module_id, 3, 'password_strength', 'hard', 300
+FROM module WHERE code = 'M-PASS';
+
+
+
+INSERT INTO challenge_question (
+  challenge_id,
+  display_order,
+  password_item_id,
+  tips,
+  explanation
+)
+SELECT
+  c.challenge_id,
+  ROW_NUMBER() OVER (PARTITION BY pi.item_difficulty ORDER BY pi.password_item_id) AS display_order,
+  pi.password_item_id,
+  pi.tips,
+  pi.explanation
+FROM password_item pi
+JOIN challenge c ON c.module_id = (
+    SELECT module_id FROM module WHERE code = 'M-PASS'
+  )
+  AND (
+    (pi.item_difficulty = 'easy' AND c.display_order = 1) OR
+    (pi.item_difficulty = 'medium' AND c.display_order = 2) OR
+    (pi.item_difficulty = 'hard' AND c.display_order = 3)
+  )
+WHERE pi.dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='pwlds')
+ON CONFLICT (challenge_id, display_order) DO NOTHING;
+
+
+-- Sanity checks
+SELECT COUNT(*) AS total_passwords FROM password_item;
+SELECT strength_label, COUNT(*) FROM password_item GROUP BY strength_label ORDER BY strength_label;
+
+
+
+
+-- IMAGE MODULE
+
+-- UPDATING STAGING IMAGE TABLE STURCT TO ADD TIPS AND EXPLANATION
+DROP TABLE IF EXISTS staging_images;
+CREATE TABLE staging_images (
+  image_id        BIGINT,
+  filename        TEXT,
+  url             TEXT,
+  label           TEXT,
+  dataset_source  TEXT,
+  difficulty      TEXT,
+  explanation     TEXT,
+  tips            TEXT
+);
+
+COPY staging_images (image_id, filename, url, label, dataset_source, difficulty, explanation ,tips)
+FROM '/tmp/combined_images_metadata.csv'
+WITH (FORMAT csv, HEADER true, DELIMITER ',');
+
+SELECT * FROM staging_images;
+
+INSERT INTO image_item (
+  dataset_id,
+  meta_json,
+  label_real_ai,
+  content_url,
+  external_id,
+  tips,
+  explanation,
+  item_difficulty
+)
+SELECT
+  ds.dataset_id,
+  jsonb_build_object(
+    'import_source', 'csv',
+    'filename', s.filename,
+    'image_id', s.image_id,
+    'dataset_source', s.dataset_source
+  )::jsonb,
+  LOWER(s.label)::real_ai,
+  s.url,  -- Will be NULL, update later with S3 URLs
+  s.filename,  -- external_id
+  s.tips,  -- tips from staging → tips in image_item
+  s.explanation,  -- explanation from staging → explanation in image_item
+  CASE 
+    WHEN s.difficulty IS NULL OR s.difficulty = '' THEN NULL
+    ELSE LOWER(s.difficulty)::difficulty_level
+  END
+FROM staging_images s
+CROSS JOIN (SELECT dataset_id FROM dataset_source WHERE slug = 'kaggle_ai_vs_real_images') ds
+ON CONFLICT (dataset_id, external_id) DO UPDATE
+SET 
+  tips = EXCLUDED.tips,
+  explanation = EXCLUDED.explanation,
+  content_url = COALESCE(EXCLUDED.content_url, image_item.content_url),
+  item_difficulty = COALESCE(EXCLUDED.item_difficulty, image_item.item_difficulty);
+
+
+  SELECT 
+*
+FROM image_item
+LIMIT 5;
+
+
+SELECT 
+  m.code as module_code,
+  m.name as module_name,
+  c.challenge_id,
+  c.display_order,
+  c.challenge_type,
+  c.difficulty,
+  c.points_max,
+  COUNT(cq.cq_id) as total_questions
+FROM module m
+JOIN challenge c ON c.module_id = m.module_id
+LEFT JOIN challenge_question cq ON cq.challenge_id = c.challenge_id
+WHERE m.code = 'M-IMAGES'
+GROUP BY m.code, m.name, c.challenge_id, c.display_order, c.challenge_type, c.difficulty, c.points_max
+ORDER BY c.display_order;
+
+DELETE FROM challenge_question 
+WHERE challenge_id IN (
+  SELECT c.challenge_id 
+  FROM challenge c 
+  JOIN module m ON m.module_id = c.module_id 
+  WHERE m.code = 'M-IMAGES'
+);
+
+DELETE FROM challenge 
+WHERE module_id = (SELECT module_id FROM module WHERE code = 'M-IMAGES');
+
+-- 2. Create three new challenges (easy, medium, hard)
+INSERT INTO challenge (module_id, display_order, challenge_type, difficulty, points_max)
+VALUES
+  ((SELECT module_id FROM module WHERE code='M-IMAGES'), 1, 'image_text_classify', 'easy', 100),
+  ((SELECT module_id FROM module WHERE code='M-IMAGES'), 2, 'image_text_classify', 'medium', 150),
+  ((SELECT module_id FROM module WHERE code='M-IMAGES'), 3, 'image_text_classify', 'hard', 200);
+
+-- 3. Populate easy challenge with easy questions
+INSERT INTO challenge_question (challenge_id, display_order, image_item_id)
+SELECT
+  (SELECT c.challenge_id FROM challenge c 
+   JOIN module m ON m.module_id = c.module_id 
+   WHERE m.code='M-IMAGES' AND c.difficulty='easy'),
+  ROW_NUMBER() OVER (ORDER BY ii.image_item_id),
+  ii.image_item_id
+FROM image_item ii
+WHERE ii.dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='kaggle_ai_vs_real_images')
+  AND ii.item_difficulty = 'easy'
+ORDER BY ii.image_item_id;
+
+-- 4. Populate medium challenge with medium questions
+INSERT INTO challenge_question (challenge_id, display_order, image_item_id)
+SELECT
+  (SELECT c.challenge_id FROM challenge c 
+   JOIN module m ON m.module_id = c.module_id 
+   WHERE m.code='M-IMAGES' AND c.difficulty='medium'),
+  ROW_NUMBER() OVER (ORDER BY ii.image_item_id),
+  ii.image_item_id
+FROM image_item ii
+WHERE ii.dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='kaggle_ai_vs_real_images')
+  AND ii.item_difficulty = 'medium'
+ORDER BY ii.image_item_id;
+
+-- 5. Populate hard challenge with hard questions
+INSERT INTO challenge_question (challenge_id, display_order, image_item_id)
+SELECT
+  (SELECT c.challenge_id FROM challenge c 
+   JOIN module m ON m.module_id = c.module_id 
+   WHERE m.code='M-IMAGES' AND c.difficulty='hard'),
+  ROW_NUMBER() OVER (ORDER BY ii.image_item_id),
+  ii.image_item_id
+FROM image_item ii
+WHERE ii.dataset_id = (SELECT dataset_id FROM dataset_source WHERE slug='kaggle_ai_vs_real_images')
+  AND ii.item_difficulty = 'hard'
+ORDER BY ii.image_item_id;
+
+
+-- 6. Verify the results
+SELECT 
+  c.challenge_id,
+  c.display_order,
+  c.difficulty,
+  c.points_max,
+  COUNT(cq.cq_id) as total_questions
+FROM challenge c
+JOIN module m ON m.module_id = c.module_id
+LEFT JOIN challenge_question cq ON cq.challenge_id = c.challenge_id
+WHERE m.code = 'M-IMAGES'
+GROUP BY c.challenge_id, c.display_order, c.difficulty, c.points_max
+ORDER BY c.display_order;
+
+-- Easy questions
+SELECT 'EASY' as difficulty, cq.display_order, ii.external_id, ii.label_real_ai, LEFT(ii.tips, 50) as tips
+FROM challenge_question cq
+JOIN image_item ii ON ii.image_item_id = cq.image_item_id
+WHERE cq.challenge_id = (
+  SELECT c.challenge_id FROM challenge c 
+  JOIN module m ON m.module_id = c.module_id 
+  WHERE m.code='M-IMAGES' AND c.difficulty='easy'
+)
+ORDER BY cq.display_order;
+
+-- Medium questions
+SELECT 'MEDIUM' as difficulty, cq.display_order, ii.external_id, ii.label_real_ai, LEFT(ii.tips, 50) as tips
+FROM challenge_question cq
+JOIN image_item ii ON ii.image_item_id = cq.image_item_id
+WHERE cq.challenge_id = (
+  SELECT c.challenge_id FROM challenge c 
+  JOIN module m ON m.module_id = c.module_id 
+  WHERE m.code='M-IMAGES' AND c.difficulty='medium'
+)
+ORDER BY cq.display_order;
+
+-- Hard questions
+SELECT 'HARD' as difficulty, cq.display_order, ii.external_id, ii.label_real_ai, LEFT(ii.tips, 50) as tips
+FROM challenge_question cq
+JOIN image_item ii ON ii.image_item_id = cq.image_item_id
+WHERE cq.challenge_id = (
+  SELECT c.challenge_id FROM challenge c 
+  JOIN module m ON m.module_id = c.module_id 
+  WHERE m.code='M-IMAGES' AND c.difficulty='hard'
+)
+ORDER BY cq.display_order;
