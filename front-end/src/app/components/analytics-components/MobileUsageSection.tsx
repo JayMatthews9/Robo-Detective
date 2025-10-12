@@ -1,3 +1,16 @@
+/**
+ * @fileoverview Children's mobile activity usage section (Section 3) of the Analytics flow.
+ *
+ * @remarks
+ * Renders header copy, three combobox filters (Gender, Age Group, State/Territory)
+ * with a **Reset All Filters** action, a time-series line chart of activities, and
+ * brief insight cards plus a parent takeaway.
+ *
+ * Charting is delegated to
+ * {@link ../Charts/ChildMobileUsageLineChart.ChildMobileUsageLineChart | ChildMobileUsageLineChart}.
+ * Data and UI state (selected filters + setters) are provided by the parent via props.
+ */
+
 import {
   Container,
   Card,
@@ -33,6 +46,17 @@ const genderOptions = ["Boys", "Girls"];
 const ageGroupOptions = ["6–9 y/o", "10–11 y/o", "12–13 y/o"];
 const stateOptions = ["ALL", "NSW/ACT", "QLD", "SA/NT", "VIC/TAS", "WA"];
 
+/**
+ * Section showing mobile activity trends over time with filterable dimensions.
+ *
+ * @remarks
+ * - Filters: `selectedGender`, `selectedMobileAgeGroup`, `selectedMobileState`.
+ * - `Reset All Filters` clears all selections via the provided setter callbacks.
+ * - Passes current filters to {@link ChildMobileUsageLineChart} to refine the series.
+ * - Layout: header → filters panel → line chart → insights grid → parent takeaway.
+ *
+ * @returns Rendered analytics section for children’s mobile activity usage.
+ */
 export function MobileUsageSection({
   mobileUsageData,
   selectedGender,

@@ -1,3 +1,17 @@
+/**
+ * @fileoverview “Next Steps” / conclusion call-to-action section for the
+ * Analytics pages in Robo-Detective.
+ *
+ * @remarks
+ * Renders a concluding block with:
+ * - Section header and supporting copy
+ * - A primary call-to-action card that links users to the Dashboard
+ * - Three supportive info cards encouraging parent/child co-learning
+ *
+ * Uses Mantine layout primitives and inline styles (gradients, shadows) for
+ * a friendly, high-contrast visual finish at the end of the analytics flow.
+ */
+
 import {
   Button,
   Container,
@@ -11,6 +25,12 @@ import {
 } from "@mantine/core";
 import Link from "next/link";
 
+/**
+ * Concluding CTA section that invites users to proceed to the Dashboard
+ * and provides supportive guidance cards.
+ *
+ * @returns The rendered “Next Steps” section.
+ */
 export function ConclusionSection() {
   return (
     <Container size={1400} style={{ marginTop: 80, marginBottom: 80 }}>

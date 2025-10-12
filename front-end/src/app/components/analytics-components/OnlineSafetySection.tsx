@@ -1,3 +1,15 @@
+/**
+ * @fileoverview Online safety concerns section (Section 5) of the Analytics flow.
+ *
+ * @remarks
+ * Renders header copy, a region combobox, two pie charts (Inappropriate Content,
+ * Cyberbullying), and short education/takeaway cards. Displays an empty-state
+ * panel when no data exists for the selected region.
+ *
+ * Charts use Mantine {@link https://mantine.dev/charts/pie-chart/ | PieChart}.
+ * Data and UI state (`chartData`, `selectedRegion`, setter) are provided via props.
+ */
+
 import {
   Container,
   Card,
@@ -24,6 +36,17 @@ interface Props {
   setSelectedRegion: (value: string) => void;
 }
 
+/**
+ * Section visualizing online safety incident distributions with region filtering.
+ *
+ * @remarks
+ * - Region selector binds to `selectedRegion`; updates via `setSelectedRegion`.
+ * - Two pies render from `chartData.inappropriateMaterial` and `chartData.cyberBullying`
+ *   with graceful fallbacks when arrays are missing/empty.
+ * - Layout: header → context banner → region filter → charts grid → education cards → action takeaway.
+ *
+ * @returns Rendered online-safety analytics section with region-aware pies.
+ */
 export function OnlineSafetySection({
   chartData,
   selectedRegion,
