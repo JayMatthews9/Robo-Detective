@@ -41,7 +41,7 @@ func main() {
 
 	//Analytics Logic
 
-	r.GET("/api/radar-plot" , getRadarPlotData(db))
+	r.GET("/api/radar-plot", getRadarPlotData(sqlDB))
 
 	r.GET("/api/analytics/house-hould-internet", GetAnalyticsByYearRange(sqlDB))
 	r.GET("/api/analytics/online-safety", GetAnalyticsByState(sqlDB))

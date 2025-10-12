@@ -2,6 +2,7 @@ package datamanagement
 
 import (
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -11,26 +12,28 @@ import (
 
 func FetchChallengeQuestions(db DBQuerier, challengeID int, module string) ([]GameQuestion, error) {
 	query := `
-		SELECT
-		cq.display_order AS question_order,
-		COALESCE(ti.text_content, pi.password_text, ii.content_url) AS content,
-		c.points_max,
-		COALESCE(
-			ti.label_real_ai::text,     -- text items
-			pi.strength_label::text,    -- password items
-			ii.label_real_ai::text      -- image items (fixed)
-		) AS answer,
-		cq.challenge_id
-		FROM challenge_question cq
-		JOIN challenge c ON cq.challenge_id = c.challenge_id
-		JOIN module m ON c.module_id = m.module_id
-		LEFT JOIN text_item ti ON cq.text_item_id = ti.text_item_id
-		LEFT JOIN password_item pi ON cq.password_item_id = pi.password_item_id
-		LEFT JOIN image_item ii ON cq.image_item_id = ii.image_item_id
-		WHERE m.code = $1
-		AND c.display_order = $2
-		ORDER BY cq.display_order;
-	`
+    SELECT
+        cq.display_order AS question_order,
+        COALESCE(ti.text_content, pi.password_text, ii.content_url) AS content,
+        c.points_max,
+        COALESCE(
+            ti.label_real_ai::text,
+            pi.strength_label::text,
+            ii.label_real_ai::text
+        ) AS answer,
+        cq.challenge_id,
+        COALESCE(pi.explanation, ti.explanation, ii.explanation) AS explanation,
+        COALESCE(pi.tips, ti.tips, ii.tips) AS tips
+    FROM challenge_question cq
+    JOIN challenge c ON cq.challenge_id = c.challenge_id
+    JOIN module m ON c.module_id = m.module_id
+    LEFT JOIN text_item ti ON cq.text_item_id = ti.text_item_id
+    LEFT JOIN password_item pi ON cq.password_item_id = pi.password_item_id
+    LEFT JOIN image_item ii ON cq.image_item_id = ii.image_item_id
+    WHERE m.code = $1
+      AND c.challenge_id = $2
+    ORDER BY cq.display_order;
+    `
 
 	rows, err := db.Query(query, module, challengeID)
 	if err != nil {
@@ -42,9 +45,38 @@ func FetchChallengeQuestions(db DBQuerier, challengeID int, module string) ([]Ga
 
 	for rows.Next() {
 		var q GameQuestion
-		if err := rows.Scan(&q.QuestionOrder, &q.Content, &q.PointsMax, &q.Answer, &q.ChallengeID); err != nil {
+		var explanation, tipsJSON sql.NullString
+
+		if err := rows.Scan(
+			&q.QuestionOrder,
+			&q.Content,
+			&q.PointsMax,
+			&q.Answer,
+			&q.ChallengeID,
+			&explanation,
+			&tipsJSON,
+		); err != nil {
 			return nil, err
 		}
+
+		// Handle explanation
+		if explanation.Valid {
+			q.Explanation = explanation.String
+		}
+
+		// Parse tips JSON string into []Tip
+		if tipsJSON.Valid && tipsJSON.String != "" {
+			var tips []Tip
+			if err := json.Unmarshal([]byte(tipsJSON.String), &tips); err != nil {
+				// If parsing fails, set empty array
+				q.Tips = []Tip{}
+			} else {
+				q.Tips = tips
+			}
+		} else {
+			q.Tips = []Tip{} // Empty array if no tips
+		}
+
 		questions = append(questions, q)
 	}
 
@@ -55,45 +87,43 @@ func FetchChallengeQuestions(db DBQuerier, challengeID int, module string) ([]Ga
 	return questions, nil
 }
 
-func GetTotalPoints(db DBQuerier, childID int, challengeID int) (int, error) {
+func GetTotalPoints(db DBQuerier, childID int) (int, error) {
 	var total int
 	query := `
 		SELECT COALESCE(SUM(points_awarded), 0)
 		FROM question_response
-		WHERE child_id = $1 AND challenge_id = $2
+		WHERE child_id = $1;
 	`
-	err := db.QueryRow(query, childID, challengeID).Scan(&total)
+	err := db.QueryRow(query, childID).Scan(&total)
 	return total, err
 }
 
-func SaveQuestionResponse(db DBQuerier, childID int, challengeID int, cqID int, selectedLabel string, isCorrect bool, points int) error {
-	// Step 1: Check if there's already a correct response for this child and question
+func SaveQuestionResponse(db DBQuerier, childID int, challengeID int, cqID int, selectedLabel string, isCorrect bool, points int, moduleCode string) error {
+	// Step 1: Check if there's already a correct response for this child, question, AND module
 	var existingCorrect bool
 	queryCheck := `
         SELECT EXISTS (
             SELECT 1
             FROM question_response
-            WHERE child_id = $1 AND challenge_id = $2 AND cq_id = $3 AND is_correct = TRUE
+            WHERE child_id = $1 AND challenge_id = $2 AND cq_id = $3 AND module_code = $4 AND is_correct = TRUE
         )
     `
-	err := db.QueryRow(queryCheck, childID, challengeID, cqID).Scan(&existingCorrect)
+	err := db.QueryRow(queryCheck, childID, challengeID, cqID, moduleCode).Scan(&existingCorrect)
 	if err != nil {
 		return err
 	}
 
-	// Step 2: If already answered correctly, do NOT save new points or response
+	// Step 2: If already answered correctly for this module, skip saving new response
 	if existingCorrect {
-		// Optional: you might want to save the attempt but with zero points or skip entirely
-		// For now, just skip saving to prevent point inflation
 		return nil
 	}
 
-	// Step 3: Otherwise, insert the response as usual
+	// Step 3: Insert the response including module_code
 	queryInsert := `
-        INSERT INTO question_response (child_id, challenge_id, cq_id, selected_label, is_correct, points_awarded)
-        VALUES ($1, $2, $3, $4, $5, $6)
+        INSERT INTO question_response (child_id, challenge_id, cq_id, selected_label, is_correct, points_awarded, module_code)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
     `
-	_, err = db.Exec(queryInsert, childID, challengeID, cqID, selectedLabel, isCorrect, points)
+	_, err = db.Exec(queryInsert, childID, challengeID, cqID, selectedLabel, isCorrect, points, moduleCode)
 	return err
 }
 
@@ -167,7 +197,7 @@ func FetchModules(db DBQuerier, childID int64) ([]Module, error) {
 
 	moduleMeta := map[string]map[string]string{
 		"M-PASS": {
-			"image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNYCa7NFdnN3h1t9otxc2jU9fhUfQP4Iwpug&s",
+			"image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIbyBzTSirfYrKd2xJN_rF37eK4ak4crhPMg&s",
 			"href":  "/challenges/M-PASS",
 		},
 		"M-TEXT": {
@@ -244,7 +274,6 @@ func FetchChallenges(db DBQuerier, moduleCode string) ([]ChallengeResponse, erro
 		"M-IMAGES": {
 			"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXZUplQ3k-cxMQa6qpTNDG9u-UiS5OQt7oTg&s",
 			"https://images.unsplash.com/photo-1503023345310-bd7c1de61c7d",
-			"https://images.unsplash.com/photo-1499084732479-de2c02d45fc4",
 			"https://images.unsplash.com/photo-1516117172878-fd2c41f4a759",
 			"https://images.unsplash.com/photo-1532009324734-20a7a5813719",
 			"https://images.unsplash.com/photo-1524429656589-6633a470097c",
@@ -282,11 +311,10 @@ func FetchChallenges(db DBQuerier, moduleCode string) ([]ChallengeResponse, erro
 		image := images[displayOrder%len(images)]
 
 		// Build title, description, href
-		title := fmt.Sprintf("%s Challenge %d",
-			cases.Title(language.Und).String(strings.ToLower(moduleCode[2:])),
-			displayOrder)
+		title := GetChallengeTitle(moduleCode, difficulty, displayOrder)
+
 		desc := fmt.Sprintf("Complete the %s %s challenge.", strings.ToLower(moduleCode[2:]), difficulty)
-		href := fmt.Sprintf("/challenges/%s/%s-%d", moduleCode, strings.ToLower(difficulty), displayOrder)
+		href := fmt.Sprintf("/challenges/%s/%s-%d", moduleCode, strings.ToLower(difficulty), challengeID)
 
 		challenges = append(challenges, ChallengeResponse{
 			ModuleID:     moduleID,     // <--- new field
@@ -302,14 +330,102 @@ func FetchChallenges(db DBQuerier, moduleCode string) ([]ChallengeResponse, erro
 	return challenges, nil
 }
 
+var challengeTitles = map[string]map[string][]string{
+	"M-TEXT": {
+		"easy": {
+			"📝 Spot the Robot Writer",
+			"🤖 AI or Human? Easy Mode",
+			"✍️ Writing Detective Basics",
+			"🔍 Text Truth Finder",
+			"📖 Real Words Challenge",
+		},
+		"medium": {
+			"🎯 AI Text Hunter",
+			"🧠 Smart Writing Detective",
+			"📚 The Great Text Mystery",
+			"🔎 Advanced Word Sleuth",
+			"💭 Thinking Cap Challenge",
+		},
+		"hard": {
+			"🏆 Master Text Detective",
+			"🎓 Expert AI Spotter",
+			"⚡ Ultimate Writing Quiz",
+			"🌟 Text Champion Challenge",
+			"🔥 Pro Detective Mode",
+		},
+	},
+	"M-IMAGES": {
+		"easy": {
+			"🖼️ Real or Fake? Picture Puzzle",
+			"👀 Image Detective Starter",
+			"🎨 Spot the AI Art",
+			"📷 Photo Truth Game",
+			"🌈 Picture Perfect Quiz",
+		},
+		"medium": {
+			"🎭 Advanced Image Hunter",
+			"🔍 Smart Picture Detective",
+			"🎪 The Great Image Mystery",
+			"🌟 Photo Expert Challenge",
+			"🧩 Image Puzzle Master",
+		},
+		"hard": {
+			"🏅 Ultimate Image Detective",
+			"🎯 Pro AI Art Spotter",
+			"⚡ Champion Picture Quiz",
+			"🔥 Expert Vision Challenge",
+			"👑 Image Master Level",
+		},
+	},
+	"M-PASS": {
+		"easy": {
+			"🔐 Password Power Starter",
+			"🛡️ Safe Password Basics",
+			"🔑 Strong Lock Challenge",
+			"⭐ Password Protector",
+			"🚀 Security Superhero Start",
+		},
+		"medium": {
+			"🎯 Password Strength Pro",
+			"💪 Super Secure Challenge",
+			"🧠 Smart Password Builder",
+			"🌟 Advanced Lock Master",
+			"🔒 Security Expert Quiz",
+		},
+		"hard": {
+			"🏆 Ultimate Password Genius",
+			"⚡ Mega Security Challenge",
+			"👑 Password Champion Mode",
+			"🔥 Expert Lock Breaker",
+			"💎 Master Security Quest",
+		},
+	},
+}
+
+// Function to get title by module, difficulty, and display order
+func GetChallengeTitle(moduleCode, difficulty string, displayOrder int) string {
+	if titles, ok := challengeTitles[moduleCode]; ok {
+		if difficultyTitles, ok := titles[difficulty]; ok {
+			// Use modulo to cycle through titles if there are more challenges than titles
+			index := (displayOrder - 1) % len(difficultyTitles)
+			return difficultyTitles[index]
+		}
+	}
+	// Fallback to generic title
+	return fmt.Sprintf("%s Challenge %d",
+		cases.Title(language.Und).String(strings.ToLower(moduleCode[2:])),
+		displayOrder)
+}
+
+// FetchLatestChallenges queries the DB and returns a slice of challenges
 func FetchLatestChallenges(db DBQuerier) ([]LatestChallenge, error) {
 	rows, err := db.Query(`
         SELECT c.challenge_id, m.code as module_code, c.challenge_type, c.difficulty, c.display_order
-        FROM challenge c
-        JOIN module m ON c.module_id = m.module_id
-        ORDER BY c.display_order ASC
-        LIMIT 20
-    `)
+		FROM challenge c
+		JOIN module m ON c.module_id = m.module_id
+		ORDER BY c.challenge_id  DESC  
+		LIMIT 4;
+		`)
 	if err != nil {
 		return nil, err
 	}
@@ -323,6 +439,7 @@ func FetchLatestChallenges(db DBQuerier) ([]LatestChallenge, error) {
 			return nil, err
 		}
 		// Build a simple description
+		ch.Title = GetChallengeTitle(ch.ModuleCode, ch.Difficulty, ch.DisplayOrder)
 		ch.Description = fmt.Sprintf("Complete the %s %s challenge", ch.ModuleCode, ch.Difficulty)
 		challenges = append(challenges, ch)
 	}
@@ -334,39 +451,60 @@ func FetchLeaderboard(db DBQuerier, currentChildID int64) ([]LeaderboardEntry, e
 	// 1. Get leaderboard with correct answers % and ranks
 	query := `
 	WITH session_scores AS (
-		SELECT
-			qr.child_id,
-			SUM(qr.points_awarded) AS total_points,
-			COUNT(DISTINCT qr.challenge_id) AS challenges_played,
-			MAX(qr.responded_at) AS last_activity_at,
-			COUNT(*) AS total_questions,
-			SUM(CASE WHEN qr.is_correct THEN 1 ELSE 0 END) AS correct_answers
-		FROM question_response qr
-		GROUP BY qr.child_id
-	),
-	ranked AS (
-		SELECT
-			*,
-			RANK() OVER (ORDER BY total_points DESC) AS rank
-		FROM session_scores
-	)
 	SELECT
-		child_id,
-		total_points,
-		challenges_played,
-		last_activity_at,
-		rank,
-		correct_answers,
-		total_questions,
-		CASE 
-			WHEN total_questions > 0 THEN (correct_answers::float / total_questions) * 100
-			ELSE 0
-		END AS accuracy
-	FROM ranked
-	ORDER BY rank;
+		qr.child_id,
+		SUM(qr.points_awarded) AS total_points,
+		COUNT(DISTINCT qr.challenge_id) AS challenges_played,
+		MAX(qr.responded_at) AS last_activity_at,
+		COUNT(*) AS total_questions,
+		SUM(CASE WHEN qr.is_correct THEN 1 ELSE 0 END) AS correct_answers
+	FROM question_response qr
+	GROUP BY qr.child_id
+),
+
+target_child_time AS (
+	SELECT last_activity_at AS target_time
+	FROM session_scores
+	WHERE child_id = $1
+),
+
+filtered AS (
+	SELECT 
+		ss.*
+	FROM session_scores ss
+	CROSS JOIN target_child_time t
+	WHERE 
+		ss.child_id = $1 OR
+		(ss.last_activity_at BETWEEN t.target_time - INTERVAL '1 hour' AND t.target_time + INTERVAL '1 hour')
+),
+
+ranked_filtered AS (
+	SELECT
+		*,
+		RANK() OVER (ORDER BY total_points DESC) AS rank
+	FROM filtered
+)
+
+SELECT
+	child_id,
+	total_points,
+	challenges_played,
+	last_activity_at,
+	rank,
+	correct_answers,
+	total_questions,
+	CASE 
+		WHEN total_questions > 0 THEN (correct_answers::float / total_questions) * 100
+		ELSE 0
+	END AS accuracy
+FROM ranked_filtered
+ORDER BY rank
+LIMIT 40;
+
+
 	`
 
-	rows, err := db.Query(query)
+	rows, err := db.Query(query, currentChildID)
 	if err != nil {
 		return nil, err
 	}
