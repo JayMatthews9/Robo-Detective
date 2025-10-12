@@ -1,11 +1,10 @@
 /**
- * Next Button component with flexible sizes, colours, and labels.
- * @param {string} navigateTo - Navigation link as a string.
- * @param {string} size - (Optional, default = 'lg') Size of the button. Accepted values: sm, md, lg, xl.
- * @param {string} label - (Optional, default = 'Next') Label to be printed next to arrow.
- * @param {string} color - (Optional, default = 'roboBlue.4') Color on the face of the button.
- * @example
- * NextNavButton(navigateTo='/dashBoard', size='xl', label='Continue', color='#7EE27C') 
+ * @fileoverview Forward navigation button for lesson and module progression.
+ *
+ * @remarks
+ * Wraps a Mantine {@link https://mantine.dev/core/button/ | Button} component linked
+ * with Next.js `Link`. Displays a right-arrow icon and an optional text label that
+ * hides automatically on smaller screens. Used for progressing through lesson steps.
  */
 'use client';
 
@@ -28,6 +27,32 @@ const SIZE_MAP = {
   xl: { btn: 'xl', icon: 42, px: 28 },
 };
 
+/**
+ * Button that navigates to the next page or lesson step.
+ *
+ * @remarks
+ * - Uses `Link` for client-side navigation via Next.js.  
+ * - Shows label text when viewport ≥480px, otherwise icon only.  
+ * - Customizable by `size`, `color`, and `label`.  
+ * - Adds press/hover visual feedback for interactivity.
+ *
+ * @param props - Component props.
+ * @param props.navigateTo - Target URL or route for navigation.
+ * @param props.size - Visual size (`'sm' | 'md' | 'lg' | 'xl'`, default `'lg'`).
+ * @param props.label - Button text (default: `'Next'`).
+ * @param props.color - Button color (default: `'roboBlue.4'`).
+ * @returns Responsive forward-navigation button with icon and optional label.
+ *
+ * @example
+ * ```tsx
+ * <NextNavButton
+ *   navigateTo="/lessons/passwords/step2"
+ *   size="xl"
+ *   color="teal"
+ *   label="Continue"
+ * />
+ * ```
+ */
 export default function NextNavButton({
   navigateTo,
   size = 'lg',

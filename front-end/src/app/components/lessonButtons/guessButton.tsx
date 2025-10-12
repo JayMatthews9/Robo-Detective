@@ -1,24 +1,12 @@
 /**
- * Guess button that is customisable by color, label, size. Also can be changed from a person icon to a robot icon.
+ * @fileoverview Interactive “Guess” button used in lessons and games.
  *
- * @property {() => void} onClick            - Handler invoked when the button is pressed.
- * @property {string}    [color='green']     - Button face color (Mantine color token or CSS color).
- * @property {string}    [label='Select']    - Text label shown next to the icon.
- * @property {boolean}   [disabled=false]    - Disables the button when true.
- * @property {'sm'|'md'|'lg'|'xl'} [size='lg'] - Visual size of the button.
- * @property {boolean}   [robotIcon=false]   - When true, renders a robot face; otherwise a human face.
- * 
- * @example
- * // Robot icon, red, extra large, disabled
- * <GuessButton
- *   onClick={() => handleGuess(true, 1, challengeId, 1, order)}
- *   robotIcon
- *   size="xl"
- *   color="red"
- *   label="AI"
- *   disabled
- * />
+ * @remarks
+ * Renders a rounded Mantine {@link https://mantine.dev/core/button/ | Button} 
+ * that can show either a human or robot icon, depending on the context.  
+ * Supports dynamic sizing, colors, and responsive label visibility.
  */
+
 
 'use client';
 
@@ -43,6 +31,36 @@ const SIZE_MAP = {
   xl:    { height: 58, icon: 32, px: 22, fzRatio: 0.74 },
 };
 
+
+/**
+ * Guess button with optional robot/person icon and responsive label.
+ *
+ * @remarks
+ * - Executes `onClick` when pressed.  
+ * - Displays a **robot** icon when `robotIcon` is `true`, otherwise a **person** icon.  
+ * - On narrow screens (<480px), hides text and shows only the icon.  
+ * - Includes subtle press and hover animations for tactile feedback.
+ *
+ * @param props - Component props.
+ * @param props.onClick - Function executed on press.
+ * @param props.color - Button color (`'green'` by default).
+ * @param props.label - Button text (default: `'Answer'`).
+ * @param props.disabled - Disables button when `true`.
+ * @param props.size - Visual size (`'sm' | 'md' | 'lg' | 'xl'`, default `'md'`).
+ * @param props.robotIcon - Shows robot icon when `true`, human otherwise.
+ * @returns A customizable icon button for “guess” interactions.
+ *
+ * @example
+ * ```tsx
+ * <GuessButton
+ *   onClick={() => handleGuess(true)}
+ *   robotIcon
+ *   size="xl"
+ *   color="red"
+ *   label="AI"
+ * />
+ * ```
+ */
 export default function GuessButton({
   onClick,
   color='green',

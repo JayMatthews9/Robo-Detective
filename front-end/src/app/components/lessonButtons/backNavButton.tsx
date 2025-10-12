@@ -1,3 +1,14 @@
+/**
+ * @fileoverview Reusable navigation button for returning to a previous or specified page.
+ *
+ * @remarks
+ * Used across lessons and modules to let users go back or navigate to a target path.
+ * Adapts its size, color, and label responsively. Shows only the icon on small screens.
+ *
+ * Internally wraps a Mantine {@link https://mantine.dev/core/button/ | Button} inside a
+ * {@link https://mantine.dev/core/tooltip/ | Tooltip} with optional hover feedback.
+ */
+
 "use client";
 
 import { Button, Tooltip } from "@mantine/core";
@@ -21,6 +32,24 @@ const SIZE_MAP = {
   xl: { btn: "xl", icon: 42, px: 28 },
 };
 
+/**
+ * Button that navigates back or to a given route.
+ *
+ * @remarks
+ * - If `navigateTo` is provided, pushes that route via Next.js `router.push()`.
+ * - Otherwise, calls `router.back()` to return to the previous page.
+ * - Size, label, and color can be customized via props.
+ * - On small screens (<480px), only the icon is displayed.
+ * - Adds simple press/hover animations for tactile feedback.
+ *
+ * @param props - Component props.
+ * @param props.navigateTo - Optional path to navigate to (default: previous page).
+ * @param props.size - Button size (`"sm" | "md" | "lg" | "xl"`, default `"lg"`).
+ * @param props.label - Text label (default: `"Back"`).
+ * @param props.color - Button color (default: `#F43032`).
+ * @param props.leftIcon - Optional custom icon to replace the default back arrow.
+ * @returns Responsive navigation button with icon and label.
+ */
 export default function BackNavButton({
   navigateTo,
   size = "lg",
