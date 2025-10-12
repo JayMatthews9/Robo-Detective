@@ -16,16 +16,16 @@ open_terminal() {
   local cmd=$2
 
   if command -v gnome-terminal &>/dev/null; then
-    gnome-terminal -- bash -c "cd '$PROJECT_ROOT'; echo '$title'; $cmd; exec bash"
+    gnome-terminal -- bash -c "cd '$PROJECT_ROOT'; echo '$title'; $cmd; exec bash" &
   elif command -v xterm &>/dev/null; then
-    xterm -T "$title" -e "bash -c \"cd '$PROJECT_ROOT'; $cmd; exec bash\""
+    xterm -T "$title" -e "bash -c \"cd '$PROJECT_ROOT'; $cmd; exec bash\"" &
   elif command -v konsole &>/dev/null; then
-    konsole -e bash -c "cd '$PROJECT_ROOT'; $cmd; exec bash"
+    konsole -e bash -c "cd '$PROJECT_ROOT'; $cmd; exec bash" &
   elif [[ "$OSTYPE" == "darwin"* ]]; then
-    osascript -e "tell application \"Terminal\" to do script \"cd $PROJECT_ROOT; echo '$title'; $cmd\""
+    osascript -e "tell application \"Terminal\" to do script \"cd $PROJECT_ROOT; echo '$title'; $cmd\"" &
   else
     echo "No supported terminal emulator found, running in current shell"
-    eval "cd '$PROJECT_ROOT'; $cmd"
+    bash -c "cd '$PROJECT_ROOT'; echo '$title'; $cmd" &
   fi
 }
 

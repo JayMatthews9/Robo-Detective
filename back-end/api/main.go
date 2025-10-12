@@ -33,12 +33,15 @@ func main() {
 	r.GET("/api/challenges/:module", GetChallenges(sqlDB))
 
 	r.GET("/api/latestChallenges", GetLatestChallenges(sqlDB))
-
 	r.POST("/api/game", getGame(sqlDB))
-	r.POST("/api/game/guess", handleGuess(sqlDB))
+	r.POST("/api/game/guess", handleTextGuess(sqlDB))
+	r.POST("/api/game/pwd-guess", handlePwdGuess(sqlDB))
+
 	// r.POST("/api/textgame/end", endGame)
 
 	//Analytics Logic
+
+	r.GET("/api/radar-plot", getRadarPlotData(sqlDB))
 
 	r.GET("/api/analytics/house-hould-internet", GetAnalyticsByYearRange(sqlDB))
 	r.GET("/api/analytics/online-safety", GetAnalyticsByState(sqlDB))

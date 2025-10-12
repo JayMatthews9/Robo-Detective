@@ -2,11 +2,14 @@ package main
 
 import (
 	"database/sql"
+	"fmt"
+	"log"
 	"net/http"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
 
+	datamanagement "github.com/Blazkowicz88/Robo-Detective/back-end/data-management"
 	"github.com/Blazkowicz88/Robo-Detective/back-end/games"
 
 	_ "github.com/lib/pq"
@@ -19,9 +22,8 @@ func getPong(c *gin.Context) {
 
 func getGame(db dataManagement) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		var params GameQuery
+		var params datamanagement.GameQuery
 
-		// Bind JSON from POST body, not query params
 		if err := c.ShouldBindJSON(&params); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Missing or invalid 'game_id' or 'module' field"})
 			return
@@ -36,43 +38,18 @@ func getGame(db dataManagement) gin.HandlerFunc {
 			return
 		}
 
-		var publicResults []PublicQuestion
+		var publicResults []datamanagement.PublicQuestion
 		for _, q := range results {
-			publicResults = append(publicResults, PublicQuestion{
+			publicResults = append(publicResults, datamanagement.PublicQuestion{
 				QuestionOrder: q.QuestionOrder,
 				TextContent:   q.Content,
 				ChallengeID:   q.ChallengeID,
+				Explanation:   q.Explanation,
+				Tips:          q.Tips,
 			})
 		}
 
-		// Session Management
-		// game, ok := games.GetGame(challengeID)
-		// if !ok {
-		// 	newGame, err := games.StartGame()
-		// 	if err != nil {
-		// 		c.JSON(http.StatusInternalServerError, gin.H{
-		// 			"message": err.Error(),
-		// 		})
-		// 		return
-		// 	}
-		// 	games.SaveGame(challengeID, &newGame)
-		// 	game = &newGame
-		// }
-
-		// texts := make([]string, len(game.Texts))
-		// for i, entry := range game.Texts {
-		// 	texts[i] = entry.Text
-		// }
-
-		// c.JSON(http.StatusOK, gin.H{
-		// 	"message":  texts,
-		// 	"score":    game.GetScore(),
-		// 	"slide":    game.GetCurrent(),
-		// 	"finished": game.IsFinished(),
-		// })
-
 		c.JSON(http.StatusOK, publicResults)
-
 	}
 }
 
@@ -85,10 +62,11 @@ This endpoint is intended for ephemeral sessions, such as guest users or quick p
 The generated display name is guaranteed to be unique per parent, retrying up to 5 times if necessary.
 
 Response JSON example:
-{
-    "child_id": 123,
-    "display_name": "BraveFox42"
-}
+
+	{
+	    "child_id": 123,
+	    "display_name": "BraveFox42"
+	}
 
 Errors:
 - 500 if the guest parent does not exist in the database
@@ -106,9 +84,7 @@ SELECT parent_id, 'TestChild'
 FROM parent_user
 WHERE username = 'guest_parent'
 ON CONFLICT (parent_id, display_name) DO NOTHING;
-
 */
-
 func startSession(db dataManagement) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		// 1. Get guest_parent's parent_id
@@ -138,36 +114,9 @@ func startSession(db dataManagement) gin.HandlerFunc {
 	}
 }
 
-// func postGuess(c *gin.Context) {
-// 	var payload struct {
-// 		AI bool `json:"ai"`
-// 	}
-
-// 	if err := c.ShouldBindJSON(&payload); err != nil {
-// 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid payload"})
-// 		return
-// 	}
-
-// 	gameID := c.Query("id")
-
-// 	game, ok := games.GetGame(gameID)
-
-// 	if !ok {
-// 		c.JSON(http.StatusBadRequest, gin.H{"error": "no saved game"})
-// 		return
-// 	}
-
-// 	finished := game.Guess(payload.AI)
-
-// 	c.JSON(http.StatusOK, gin.H{
-// 		"score":    game.GetScore(),
-// 		"finished": finished,
-// 	})
-// }
-
-func handleGuess(db dataManagement) gin.HandlerFunc {
+func handleTextGuess(db dataManagement) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		var params TextGameGuess
+		var params datamanagement.TextGameGuess
 		if err := c.ShouldBindJSON(&params); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
 			return
@@ -188,14 +137,14 @@ func handleGuess(db dataManagement) gin.HandlerFunc {
 		}
 
 		// Save this question response
-		err = db.SaveQuestionResponse(params.ChildID, params.ChallengeID, q.QuestionOrder, map[bool]string{true: "ai", false: "real"}[params.IsAI], correct, points)
+		err = db.SaveQuestionResponse(params.ChildID, params.ChallengeID, q.QuestionOrder, map[bool]string{true: "ai", false: "real"}[params.IsAI], correct, points, params.ModuleID)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not save response"})
 			return
 		}
 
 		// Calculate total points so far
-		totalPoints, err := db.GetTotalPoints(params.ChildID, params.ChallengeID)
+		totalPoints, err := db.GetTotalPoints(params.ChildID)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not fetch total points"})
 			return
@@ -220,6 +169,75 @@ func handleGuess(db dataManagement) gin.HandlerFunc {
 
 }
 
+func handlePwdGuess(db dataManagement) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var params datamanagement.TextPwdGameGuess
+		if err := c.ShouldBindJSON(&params); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+			return
+		}
+
+		questions, err := db.FetchChallengeQuestions(params.ChallengeID, params.ModuleID)
+		if err != nil || params.QuestionNumber < 1 || params.QuestionNumber > len(questions) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid question number"})
+			return
+		}
+
+		q := questions[params.QuestionNumber-1]
+
+		// Map numeric pwd_strength to string
+		strengthMap := map[int]string{
+			1: "very_weak",
+			2: "weak",
+			3: "okay",
+			4: "strong",
+			5: "very_strong",
+		}
+
+		userStrength, ok := strengthMap[params.PwdStrength]
+		if !ok {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid pwd_strength value"})
+			return
+		}
+
+		// Compare user's guess with correct answer from DB
+		correct := (q.Answer == userStrength)
+		points := 0
+		if correct {
+			points = q.PointsMax
+		}
+
+		// USE q.ChallengeID from the fetched question instead of params.ChallengeID
+		err = db.SaveQuestionResponse(params.ChildID, q.ChallengeID, q.QuestionOrder, userStrength, correct, points, params.ModuleID)
+		if err != nil {
+			log.Printf("SaveQuestionResponse error: %v", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": fmt.Sprintf("Could not save response: %v", err)})
+			return
+		}
+
+		totalPoints, err := db.GetTotalPoints(params.ChildID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not fetch total points"})
+			return
+		}
+
+		isLast := (params.QuestionNumber >= len(questions))
+		// Also use q.ChallengeID here
+		err = db.UpdateProgress(params.ChildID, params.ModuleID, q.ChallengeID, params.QuestionNumber+1, isLast)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not update progress"})
+			return
+		}
+
+		c.JSON(http.StatusOK, gin.H{
+			"correct":        correct,
+			"points_awarded": points,
+			"totalPoints":    totalPoints,
+			"finished":       isLast,
+		})
+	}
+}
+
 func endGame(c *gin.Context) {
 	gameID := c.Query("id")
 
@@ -233,9 +251,33 @@ func endGame(c *gin.Context) {
 	games.EndGame(gameID)
 }
 
+func getRadarPlotData(db dataManagement) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var requestParams datamanagement.RadarPlotParams
+		if err := c.ShouldBindQuery(&requestParams); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "child_id is required"})
+			return
+		}
+
+		childID := requestParams.ChildID
+
+		results, err := db.FetchRadarPlotStats(childID)
+		if err != nil {
+			log.Printf("Error fetching radar stats for child %d: %v", childID, err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch radar data"})
+			return
+		}
+
+		// Log the results for debugging
+		log.Printf("Radar data for child %d: %+v", childID, results)
+
+		c.JSON(http.StatusOK, results)
+	}
+}
+
 func GetAnalyticsByYearRange(db dataManagement) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		var statParams SearchForStats
+		var statParams datamanagement.SearchForStats
 		if err := c.ShouldBindQuery(&statParams); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Incorrect format"})
 			return
@@ -325,7 +367,7 @@ func GetChildrenMobileAcessByCategory(db dataManagement) gin.HandlerFunc {
 
 func getModules(db dataManagement) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		var req ModuleRequest
+		var req datamanagement.ModuleRequest
 		if err := c.BindJSON(&req); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
