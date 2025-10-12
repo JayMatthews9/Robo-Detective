@@ -53,7 +53,9 @@ func main() {
 
 	r.GET("/api/dashboard/leaderboard", getLeaderBoard(sqlDB))
 
-	r.POST("/api/passwordEstimate", estimatePassword())
+	g := gameStruct{}
+	//takes in a password string returns a string with the time to crack
+	r.POST("/api/passwordEstimate", estimatePassword(g))
 
 	r.Run(":8080")
 }

@@ -6,11 +6,11 @@ import (
 	"unicode"
 )
 
-func EstimateTime(password string, speed float64) string {
-	var entropy = calculateEntrophy(password)
-	var length = int64(len(password))
+func EstimateTime(password PasswordTime, speed float64) string {
+	var entropy = calculateEntrophy(password.Password)
+	var length = int64(len(password.Password))
 	//Removing password from ram ASAP
-	password = ""
+	password.Password = ""
 
 	//Using big due to exponentials possibly causing overflow
 	attempts := new(big.Int).Exp(big.NewInt(entropy), big.NewInt(length), nil)

@@ -4,7 +4,19 @@ import (
 	"database/sql"
 
 	datamanagement "github.com/Blazkowicz88/Robo-Detective/back-end/data-management"
+	"github.com/Blazkowicz88/Robo-Detective/back-end/games"
 )
+
+type gamesInterface interface {
+	EstimateTime(password games.PasswordTime, speed float64) string
+}
+
+type gameStruct struct {
+}
+
+func (g gameStruct) EstimateTime(password games.PasswordTime, speed float64) string {
+	return games.EstimateTime(password, speed)
+}
 
 type dataManagement interface {
 	FetchChallengeQuestions(challengeID int, module string) ([]datamanagement.GameQuestion, error)
