@@ -196,13 +196,13 @@ export function HouseHouldInterntChart({
 
       return (
         <>
-          <Text fz="xs" c={prefix === "Actual" ? "blue" : "orange"}>
+          <Text fw="800" fz="xs" c={prefix === "Actual" ? "blue" : "red"}>
             With Internet: {formatLargeNumber(withInternet)}
           </Text>
-          <Text fz="xs" c={prefix === "Actual" ? "blue" : "orange"}>
+          <Text fw="800" fz="xs" c={prefix === "Actual" ? "blue" : "red"}>
             Total Households: {formatLargeNumber(totalHH)}
           </Text>
-          <Text fz="xs" c={prefix === "Actual" ? "blue" : "orange"}>
+          <Text fw="800" fz="xs" c={prefix === "Actual" ? "blue" : "red"}>
             Percentage: {percentage}%
           </Text>
         </>
@@ -219,18 +219,14 @@ export function HouseHouldInterntChart({
         </Text>
         {data[`${selectedState} Actual`] !== undefined &&
           data[`${selectedState} Actual`] !== null && (
-            <>
-              {renderDetail("Actual")}
-            </>
+            <>{renderDetail("Actual")}</>
           )}
 
         {/* Show Predicted only if year is NOT 2017 */}
         {label !== "2017" &&
           data[`${selectedState} Predicted`] !== undefined &&
           data[`${selectedState} Predicted`] !== null && (
-            <>
-              {renderDetail("Predicted")}
-            </>
+            <>{renderDetail("Predicted")}</>
           )}
       </Paper>
     );

@@ -182,6 +182,7 @@ export function OnlineSafetySection({
                   labelsPosition="inside"
                   labelsType="percent"
                   withLabels
+                  valueFormatter={(value) => `${value.toFixed(1)} %`} // Shows 1 decimal place
                   data={chartData.inappropriateMaterial[selectedRegion]}
                 />
               ) : (
@@ -249,6 +250,7 @@ export function OnlineSafetySection({
                   labelsPosition="inside"
                   labelsType="percent"
                   withLabels
+                  valueFormatter={(value) => `${value.toFixed(1)} %`} // Shows 1 decimal place
                   data={chartData.cyberBullying[selectedRegion]}
                 />
               ) : (

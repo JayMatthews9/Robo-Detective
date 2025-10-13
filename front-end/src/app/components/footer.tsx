@@ -4,34 +4,10 @@
 
 "use client";
 
-import { Anchor, Group, Container } from "@mantine/core";
+import { Anchor, Group, Container, Text } from "@mantine/core";
 import Image from "next/image";
 
-const links = [
-  { link: "#", label: "Contact" },
-  { link: "#", label: "Privacy" },
-];
-
 export function FooterCentered() {
-  const items = links.map((link) => (
-    <Anchor
-      c="#9CA3AF"
-      key={link.label}
-      href={link.link}
-      lh={1}
-      onClick={(event) => event.preventDefault()}
-      size="sm"
-      style={{
-        transition: "color 0.2s ease",
-        "&:hover": {
-          color: "#6366F1",
-        },
-      }}
-    >
-      {link.label}
-    </Anchor>
-  ));
-
   return (
     <div
       style={{
@@ -55,7 +31,22 @@ export function FooterCentered() {
             width={60}
             height={60}
           />
-          <Group gap="xl">{items}</Group>
+
+          <Text
+            size="xs"
+            style={{
+              color: "#9CA3AF",
+              textAlign: "center",
+              maxWidth: "600px",
+              lineHeight: "1.6",
+            }}
+          >
+            This website uses content including text, images, and other
+            materials from various sources including Google, open-source
+            projects, and other publicly available resources. No copyright
+            infringement is intended. All content remains the property of their
+            respective owners.
+          </Text>
         </div>
       </Container>
     </div>
