@@ -1,6 +1,11 @@
-// ================================================================
-// front-end/src/app/components/HomeParents.tsx
-// ================================================================
+/**
+ * @fileoverview Homepage section for parents introducing Robo Detective’s core features and call-to-action.
+ *
+ * @remarks
+ * Presents an overview of Robo Detective’s key benefits for families through four interactive feature cards and a closing call-to-action banner.
+ * Each feature card highlights a distinct aspect of the platform — building IT skills, dashboard insights, AI content spotting, and privacy-first design.
+ * Built with Mantine layout primitives and Tabler icons for visual clarity and brand consistency.
+ */
 
 "use client";
 
@@ -75,6 +80,24 @@ const features = [
   },
 ];
 
+/**
+ * Parent-focused homepage section combining feature highlights and a call-to-action.
+ *
+ * @remarks
+ * - Uses Mantine components (`Container`, `Paper`, `Title`, `Text`, `Stack`, `Button`) to structure feature cards and the final CTA panel.  
+ * - Each feature card displays a Tabler icon, title, and description, styled with hover elevation and color transitions for interactivity.  
+ * - Responsive grid layout automatically adjusts card columns to fit screen width.  
+ * - CTA section features a diagonal purple gradient and a prominent button that links to `/dashBoard` via Next.js `Link`.  
+ * - The **Jua** Google Font reinforces a friendly and educational tone.  
+ * - Designed to maintain accessibility, contrast, and responsiveness across devices.
+ *
+ * @returns A parent-oriented homepage section with feature cards and a centered call-to-action banner.
+ *
+ * @example
+ * ```tsx
+ * <HomeParents />
+ * ```
+ */
 export default function HomeParents() {
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
 

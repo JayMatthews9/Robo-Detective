@@ -1,3 +1,19 @@
+/**
+ * @fileoverview Interactive password-strength game panel with tutorial and normal play modes.
+ *
+ * @remarks
+ * - Renders a single-question-at-a-time flow using Mantine {@link https://mantine.dev/others/carousel/ | Carousel}
+ *   (Embla under the hood) and a 1–5 strength {@link https://mantine.dev/core/slider/ | Slider}.
+ * - Two modes:
+ *   1) **Tutorial** (client-side only): loads local `TUTORIAL_QUESTIONS`, gives immediate correctness feedback,
+ *      shows an explanation/tips card, and computes accuracy.
+ *   2) **Normal** (API-backed): fetches questions from `POST {API_URL}/game` and submits answers to
+ *      `POST {API_URL}/game/pwd-guess` for scoring and completion flags.
+ * - Uses `ChildContext` to resolve the current player (`childId`) for normal mode submissions.
+ * - Includes a graceful error/empty-state with a countdown redirect back to the module menu.
+ * - Fully client-rendered (`"use client"`) due to the reliance on hooks, media queries, and carousel state.
+ */
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -65,6 +81,37 @@ const strengthLabels = [
   { value: 4, label: "Strong", icon: IconShieldCheck, color: "#10B981" },
   { value: 5, label: "Very Strong", icon: IconShieldCheck, color: "#059669" },
 ];
+
+/**
+ * Password-strength game panel.
+ *
+ * @remarks
+ * **Mode selection**
+ * - If `difficulty === "tutorial"`, questions are loaded from `TUTORIAL_QUESTIONS[module]` and answers
+ *   are evaluated locally. Otherwise, questions are fetched from `POST {API_URL}/game` with:
+ *   `{ game_id, module }`.
+ *
+ * **Answering flow**
+ * - The user selects a strength (1–5). Internally, values ≤2 are treated as "AI/weak" for correctness checks
+ *   in tutorial mode.
+ * - On submit:
+ *   - Tutorial: computes correctness from preloaded truth map, shows feedback + explanation, and advances.
+ *   - Normal: sends `POST {API_URL}/game/pwd-guess` `{ strength_value, child_id, challenge_id, module_id, question_number }`,
+ *     updates score and finished state, optionally shows an explanation, and advances.
+ *
+ * **UI/UX**
+ * - Top progress bar and point badge, center carousel (drag disabled), prominent slider with live label,
+ *   and animated feedback/explanation sections.
+ * - Completion screens differ slightly between tutorial and normal modes (accuracy ring vs. total points).
+ *
+ * **Routing & errors**
+ * - Uses `useParams()` to parse `module`/`difficulty` from the URL and `useRouter()` to navigate back to
+ *   `/challenges/[module]`.
+ * - If loading fails or no questions exist, an error card appears with a ring countdown to redirect.
+ *
+ * @param props - {@link PasswordGamePanelProps}
+ * @returns A fully interactive password-strength lesson panel supporting both tutorial and API-backed play.
+ */
 
 export function PasswordGamePanel({
   module,
@@ -184,6 +231,28 @@ export function PasswordGamePanel({
       setLoadingCrackTime(false);
     }
   }
+
+  /**
+ * Handle an answer submission for the current question.
+ *
+ * @remarks
+ * - **Tutorial mode**:
+ *   - Determines correctness by comparing a derived "AI/weak" boolean (`strengthValue <= 2`) with the
+ *     preloaded `tutorialAnswers[question_number]`.
+ *   - Updates score (+10 per correct), correctness counters, shows explanation (if present),
+ *     displays feedback, then advances the carousel or finishes.
+ * - **Normal mode**:
+ *   - Sends `POST {API_URL}/game/pwd-guess}` with `{ strength_value, child_id, challenge_id, module_id, question_number }`.
+ *   - Updates cumulative `score`, shows explanation and correctness (if provided), then advances or finishes
+ *     based on `result.finished`.
+ *
+ * @param strengthValue - Slider selection in the range 1–5.
+ * @param child_id - Current child profile ID (0 in tutorial mode).
+ * @param challenge_id - Challenge identifier (0 in tutorial mode).
+ * @param module_id - Module key (e.g., `"M-PASS"`).
+ * @param question_number - Ordinal question number used by the backend/tutorial map.
+ * @returns A promise that resolves when UI updates and any network activity complete.
+ */
 
   async function handleGuess(
     strengthValue: number,
@@ -319,6 +388,20 @@ export function PasswordGamePanel({
     }
   }
 
+  /**
+ * Load game data for the current route and initialize panel state.
+ *
+ * @remarks
+ * - **Tutorial mode**: Reads from `TUTORIAL_QUESTIONS[module]`, creates an answer map (`id → isAI`),
+ *   and formats slides (question text, explanation, tips).
+ * - **Normal mode**: `POST {API_URL}/game` with `{ game_id, module }`, expects an array of questions.
+ *   Transforms snake_case fields to component-friendly names.
+ * - Sets up initial counters (`score`, `currentSlide`, `finished`) and starts the session.
+ * - Sets `error` if the response is empty or the request fails.
+ *
+ * @throws Network or parsing errors are caught internally; `error` state is set and an error UI is shown.
+ */
+
   async function getPasswordGame() {
     try {
       if (isTutorial) {
@@ -393,6 +476,13 @@ export function PasswordGamePanel({
     }
   }
 
+    /**
+  * Return to the module challenge menu for the current module.
+  *
+  * @remarks
+  * - Pushes to `/challenges/[module]` using Next.js `useRouter`.
+  * - Used by completion and error states, and the “Go Back Now”/“Choose Another Challenge” buttons.
+  */
   async function returnToMenu() {
     try {
       router.push(`/challenges/${game_module}`);

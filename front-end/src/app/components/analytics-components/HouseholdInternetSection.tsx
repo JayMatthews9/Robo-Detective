@@ -1,3 +1,16 @@
+/**
+ * @fileoverview Household internet access section (Section 1) of the Analytics flow.
+ *
+ * @remarks
+ * Renders copy, interactive filters (year range + state), and a line chart
+ * showing household internet adoption across Australian states. Users can
+ * pick a start/end year (even numbers from 2009–2025) and a single state
+ * to filter the visualization.
+ *
+ * Data & actions are supplied by the parent via props (typically from
+ * {@link ../../analytics/hooks/useAnalyticsData.useAnalyticsData | useAnalyticsData}).
+ */
+
 import {
   Container,
   Card,
@@ -24,6 +37,9 @@ const years = Array.from(
   (_, i) => (2009 + i * 2).toString()
 );
 
+/**
+ * Props for {@link HouseholdInternetSection}.
+ */
 interface Props {
   householdData: YearData[];
   allStates: string[];
@@ -34,6 +50,17 @@ interface Props {
   fetchHouseholdData: (from: number, to: number) => void;
 }
 
+/**
+ * Section showing household internet access trends, with filters and context.
+ *
+ * @remarks
+ * - Users pick a start/end year via comboboxes; the range is normalized if reversed.
+ * - After clicking **Update**, the parent’s `fetchHouseholdData` is called and
+ *   the `appliedYearRange` is updated.
+ * - A separate combobox filters the chart by a single state (or "All").
+ *
+ * @returns Rendered analytics section for household internet access.
+ */
 export function HouseholdInternetSection({
   householdData,
   allStates,

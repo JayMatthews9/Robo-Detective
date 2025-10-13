@@ -1,3 +1,16 @@
+/**
+ * @fileoverview Weekly screen-time patterns section (Section 4) of the Analytics flow.
+ *
+ * @remarks
+ * Renders header copy, an age-group combobox, a bar chart of weekly screen-time
+ * distribution, and two short context banners. When "All" is selected, data is
+ * aggregated across age groups.
+ *
+ * Charting is delegated to
+ * {@link ../Charts/ChildInternetUsageBarChart.ChildInternetUsageBarChart | ChildInternetUsageBarChart}.
+ * Data and UI state (`childrenInternetUsageData`, `selectedAgeGroup`, setter) are provided via props.
+ */
+
 import {
   Container,
   Card,
@@ -24,6 +37,14 @@ interface Props {
 
 const AGE_GROUP_ORDER = ["All", "5–8", "9–11", "12–14"];
 
+
+/**
+ * Aggregate entries from all age groups into a single "All" series.
+ *
+ * @param data - Per-age-group screen-time entries to combine.
+ * @returns A `ChildrenInternetUsageData` object containing `{ All: [...] }`
+ * where counts are summed by `screenTime` across all age groups.
+ */
 function aggregateAllAgeGroups(
   data: ChildrenInternetUsageData
 ): ChildrenInternetUsageData {
@@ -51,6 +72,16 @@ function aggregateAllAgeGroups(
   return { All: aggregatedEntries };
 }
 
+/**
+ * Section showing weekly screen-time distribution with an age-group filter.
+ *
+ * @remarks
+ * - Age selector binds to `selectedAgeGroup`; updates via `setSelectedAgeGroup`.
+ * - When "All" is chosen, uses {@link aggregateAllAgeGroups} before rendering the chart.
+ * - Layout: header → context banner → age filter → bar chart → transition message.
+ *
+ * @returns Rendered analytics section for children’s weekly screen-time patterns.
+ */
 export function WeeklyUsageSection({
   childrenInternetUsageData,
   selectedAgeGroup,

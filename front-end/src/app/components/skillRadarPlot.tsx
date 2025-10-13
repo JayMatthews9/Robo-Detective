@@ -1,3 +1,21 @@
+/**
+ * @fileoverview Child-specific skills radar with API-backed data, rich tooltip, and module breakdown cards.
+ *
+ * @remarks
+ * - Fetches per-module stats for a child (`/radar-plot?child_id=…`) and renders:
+ *   - A Recharts radar chart (mastery % per module).
+ *   - An overall average ring and counters.
+ *   - A per-module accuracy list with progress bars and icons.
+ * - Includes explicit empty/loading/error states and a “no data yet” CTA.
+ * - Client component (`"use client"`) due to hooks, fetch, and responsive rendering.
+ *
+ * @dependencies
+ * - Mantine UI primitives ({@link https://mantine.dev/core/paper/ | Paper}, {@link https://mantine.dev/core/progress/ | Progress},
+ *   {@link https://mantine.dev/core/ring-progress/ | RingProgress}, etc.)
+ * - Recharts ({@link https://recharts.org/en-US/api/RadarChart | RadarChart}, {@link https://recharts.org/en-US/api/Radar | Radar},
+ *   {@link https://recharts.org/en-US/api/ResponsiveContainer | ResponsiveContainer}, axes, grid, legend, tooltip).
+ */
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -52,6 +70,31 @@ const MODULE_TOTAL_QUESTIONS: Record<string, number> = {
   "M-PASS": 100,
 };
 
+/**
+ * Skills radar and module breakdown for a specific child.
+ *
+ * @remarks
+ * **Data flow**
+ * - If `childId` is falsy: show a selection prompt.
+ * - Otherwise, GET `{API_URL}/radar-plot?child_id={childId}`; on success, map API rows to chart series and stats.
+ * - Robust UI states: loading spinner, error panel, “no activity yet” panel.
+ *
+ * **Visualization**
+ * - Radar: one series (“Your Score”) across 3 modules (Text, Images, Passwords), 0–100 domain with polygon grid.
+ * - Tooltip: custom Mantine card showing module icon/color, mastery %, and mini stats (questions/points).
+ * - Right column: module cards with large badge %, animated progress bar, and hover elevation.
+ * - Header: overall average shown as {@link https://mantine.dev/core/ring-progress/ | RingProgress}, plus counters.
+ *
+ * **Theming & UX**
+ * - Uses module-specific iconography and color mapping.
+ * - Responsive layout via Mantine `SimpleGrid` and Recharts `ResponsiveContainer`.
+ *
+ * **Environment**
+ * - Relies on `process.env.NEXT_PUBLIC_API_BASE_URL` for the API root.
+ *
+ * @param props - {@link RadarChartProps}
+ * @returns A responsive analytics panel summarizing child progress across learning modules.
+ */
 export function SkillsRadarChart({ childId }: RadarChartProps) {
   const [data, setData] = useState<ModuleData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -85,6 +128,12 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
       });
   }, [childId, API_URL]);
 
+  /**
+  * Resolve a human-readable module name from its code.
+  *
+  * @param code - Module code (e.g., "M-PASS", "M-TEXT").
+  * @returns Display name (e.g., "Passwords", "Text").
+  */
   const getModuleName = (code: string) => {
     switch (code) {
       case "M-PASS":
@@ -98,6 +147,12 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
     }
   };
 
+  /**
+  * Resolve a Tabler icon component associated with a module.
+  *
+  * @param code - Module code (e.g., "M-IMAGES").
+  * @returns Icon component for use in badges, tooltips, and headers.
+  */
   const getModuleIcon = (code: string) => {
     switch (code) {
       case "M-PASS":
@@ -111,6 +166,12 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
     }
   };
 
+  /**
+  * Resolve a hex color used for the module’s accent styling.
+  *
+  * @param code - Module code (e.g., "M-TEXT").
+  * @returns Hex color string.
+  */
   const getModuleColor = (code: string) => {
     switch (code) {
       case "M-PASS":
@@ -161,11 +222,24 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
     (sum, item) => sum + item.TotalQuestions,
     0
   );
+
   const overallCompletion =
     totalPossibleQuestions > 0
       ? Math.round((totalCompletedQuestions / totalPossibleQuestions) * 100)
       : 0;
 
+  /**
+  * Custom tooltip content for the Recharts radar.
+  *
+  * @remarks
+  * - Reads the active payload and formats a Mantine `Paper` with icon, module title,
+  *   large mastery %, and quick stats (questions/points)—or a gentle “not started yet” note.
+  * - Colors and icons are derived from {@link getModuleColor} and {@link getModuleIcon}.
+  *
+  * @param props.active - Tooltip active flag from Recharts.
+  * @param props.payload - Recharts payload array; first element contains the datum.
+  * @returns A styled tooltip card or `null` when inactive.
+  */
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
       const data = payload[0].payload;

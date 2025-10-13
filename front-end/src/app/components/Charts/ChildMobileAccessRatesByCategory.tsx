@@ -1,3 +1,14 @@
+/**
+ * @fileoverview Stacked bar chart of children’s mobile access by category (All / Age / Gender / State/Territory).
+ *
+ * @remarks
+ * Renders an insight banner, a stacked {@link https://mantine.dev/charts/bar-chart/ | Mantine BarChart},
+ * and brief parent-friendly cards. Handles empty states when `data` or `categoryType` are missing.
+ *
+ * Data shape: `{ [categoryType]: { [year]: ChildrenMobileAccessEntry[] } }`.
+ * Colors cycle via `COLORS`.
+ */
+
 import React from "react";
 import { BarChart } from "@mantine/charts";
 import {
@@ -43,7 +54,13 @@ const COLORS = [
   "cyan.6",
 ];
 
-// Helper to get category-specific insights
+/**
+ * Return insight metadata (icon, title, description, color) for the banner
+ * based on the selected `categoryType`.
+ *
+ * @param categoryType - One of `"All" | "Age" | "Gender" | "State/Territory"`.
+ * @returns Presentation details for the header banner.
+ */
 const getCategoryInsights = (categoryType: string) => {
   switch (categoryType) {
     case "Age":
@@ -81,6 +98,20 @@ const getCategoryInsights = (categoryType: string) => {
   }
 };
 
+/**
+ * Stacked bar chart of children’s mobile access over time for a chosen category.
+ *
+ * @remarks
+ * - Requires `data` and `categoryType`; shows a friendly empty state otherwise.
+ * - Builds `chartData` by year and stacks series per distinct `categoryValue`.
+ * - Series colors rotate through `COLORS`; legend shown at the bottom.
+ * - Layout: insight banner → chart card with legend → guidance cards → CTA.
+ *
+ * @param props - Component props.
+ * @param props.data - Mobile access entries grouped by `categoryType` and `year`.
+ * @param props.categoryType - Active category view (`"All" | "Age" | "Gender" | "State/Territory"`).
+ * @returns Stacked bar chart with contextual messaging.
+ */
 export function ChildMobileAccessRatesByCategoryStackChart({
   data,
   categoryType,

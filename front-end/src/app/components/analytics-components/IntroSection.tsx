@@ -1,3 +1,13 @@
+/**
+ * @fileoverview Introductory section (Section 0) of the Parents landing page.
+ *
+ * @remarks
+ * Displays a hero header, key digital access statistics, and contextual
+ * information explaining why online safety education matters for families.
+ * Uses Mantine layout components for responsive presentation only—no props
+ * or state are managed here.
+ */
+
 import {
   Container,
   Title,
@@ -11,6 +21,16 @@ import {
   SimpleGrid,
 } from "@mantine/core";
 
+/**
+ * Hero-style introductory section for the Parents page.
+ *
+ * @remarks
+ * - Shows title, short description, and four quick-stat cards on digital access.
+ * - Ends with a contextual message highlighting the importance of online safety.
+ * - Fully static and styled with Mantine components and inline gradients.
+ *
+ * @returns Rendered introductory layout for the Parents section.
+ */
 export function IntroSection() {
   return (
     <Container size={1400} py={60}>

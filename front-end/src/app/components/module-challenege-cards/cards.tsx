@@ -1,4 +1,11 @@
-// /src/app/components/module-challenege-cards/cards.tsx
+/**
+ * @fileoverview Responsive grid of module challenge cards.
+ *
+ * @remarks
+ * Displays lesson/module tiles with image, title, description, and a primary CTA.
+ * Completed items show a check badge and green styling. Cards are clickable and
+ * also include a button that navigates to the same route.
+ */
 
 "use client";
 
@@ -21,6 +28,15 @@ import { useRouter } from "next/navigation";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
+/**
+ * Card data for a module/lesson tile.
+ *
+ * @property title  - Card heading.
+ * @property image  - Preview image URL.
+ * @property desc   - Short description shown under the title.
+ * @property href   - Route to navigate to when the card/button is clicked.
+ * @property status - Optional status flag (e.g., `"completed"`).
+ */
 type Article = {
   title: string;
   image: string;
@@ -33,6 +49,20 @@ type ArticlesCardsGridProps = {
   data: Article[];
 };
 
+/**
+ * Grid of interactive module challenge cards.
+ *
+ * @remarks
+ * - Each card navigates to its `href` on click via Next.js router.
+ * - When `status === "completed"`, shows a floating check icon and green CTA.
+ * - The internal CTA button stops event propagation to avoid double navigation.
+ * - Uses Mantine `SimpleGrid` for responsive layout (1/2/3 columns).
+ * - Special-case badge: shows “⚠️ Advanced Module” for the `"Text: Real vs AI"` title.
+ *
+ * @param props - Component props.
+ * @param props.data - Cards to display.
+ * @returns A responsive grid of lesson/module cards.
+ */
 export function ArticlesCardsGrid({ data }: ArticlesCardsGridProps) {
   const mobile = useMediaQuery("(max-width: 768px)");
   const router = useRouter();

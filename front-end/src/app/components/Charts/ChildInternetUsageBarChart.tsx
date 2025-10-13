@@ -1,3 +1,12 @@
+/**
+ * @fileoverview Bar chart of children’s weekly screen-time distribution.
+ *
+ * @remarks
+ * Builds a stacked {@link https://mantine.dev/charts/bar-chart/ | Mantine BarChart}
+ * from `{ [ageGroup]: {screenTime, count}[] }` data, with an insight banner and
+ * brief guidance cards. Colors are mapped per age group via `AGE_GROUP_COLORS`.
+ */
+
 import React from "react";
 import { BarChart } from "@mantine/charts";
 import {
@@ -29,6 +38,13 @@ const AGE_GROUP_COLORS: Record<string, string> = {
   "12–14": "teal.6",
 };
 
+/**
+ * Return presentation metadata (icon, title, description, color) for the insight banner,
+ * based on which age groups are present in the dataset.
+ *
+ * @param ageGroups - Age-group keys present in the `data` prop (e.g., `["All"]`, `["5–8"]`).
+ * @returns Insight object used to render the banner.
+ */
 const getAgeGroupInsights = (ageGroups: string[]) => {
   if (ageGroups.includes("All")) {
     return {
@@ -75,6 +91,20 @@ const getAgeGroupInsights = (ageGroups: string[]) => {
   };
 };
 
+/**
+ * Stacked bar chart showing weekly screen-time distribution by age group.
+ *
+ * @remarks
+ * - Expects `data` as `Record<string, ChildrenScreenTimeEntry[]>`.
+ * - Normalizes rows by unioning all `screenTime` bins across age groups.
+ * - Derives `series` from age-group keys and maps colors via `AGE_GROUP_COLORS`.
+ * - Uses a compact value formatter (e.g., `1.2K`, `3.4M`).
+ * - Layout: insight banner → chart card with legend.
+ *
+ * @param props - Chart props.
+ * @param props.data - Entries per age group; each entry has `screenTime` and `count`.
+ * @returns Bar chart with accompanying insight header.
+ */
 export function ChildInternetUsageBarChart({ data }: BarChartModuleProps) {
   const allScreenTimes = Array.from(
     new Set(

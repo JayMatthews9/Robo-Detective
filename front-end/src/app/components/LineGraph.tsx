@@ -1,3 +1,15 @@
+/**
+ * @fileoverview Line chart visualising household internet access (actual vs predicted) by state.
+ *
+ * @remarks
+ * Renders a Mantine {@link https://mantine.dev/charts/line-chart/ | LineChart} comparing
+ * historical (solid) and predicted (dashed) percentages of households with internet access
+ * for the first selected state. The chart merges series across years, provides a rich
+ * custom tooltip with raw values (with‐internet count, total households, percentage),
+ * and falls back to an informative empty state when no data matches the filters.
+ * Styling hooks into a local CSS module for consistent theming.
+ */
+
 "use client";
 
 import "@mantine/core/styles.css";
@@ -29,6 +41,37 @@ interface HouseHouldInterntChartProps {
   backendData: YearData[];
 }
 
+/**
+ * Line chart for household internet access (actual vs predicted) for the selected state.
+ *
+ * @remarks
+ * - Accepts a multi-year dataset and filters it to the requested `yearRange`.  
+ * - Automatically extracts the first valid state from `states` present in `backendData`.  
+ * - Splits series into **Actual** (≤ 2017, solid line) and **Predicted** (≥ 2017, dashed line), adding
+ *   a bridge point at 2018 to visually connect lines.  
+ * - Custom tooltip shows year, state, and detailed metrics (counts and percentage).  
+ * - Displays a friendly error panel when no series can be rendered.
+ *
+ * @param props - Component props.
+ * @param props.states - Candidate state names; the first present in the dataset is charted.
+ * @param props.yearRange - Inclusive range `{ from, to }` used to filter the dataset.
+ * @param props.backendData - Array of yearly entries where each year contains per-state metrics.
+ *
+ * @returns A responsive Mantine `LineChart` with actual and predicted series, or a fallback message if no data.
+ *
+ * @example
+ * ```tsx
+ * <HouseHouldInterntChart
+ *   states={['Victoria', 'NSW']}
+ *   yearRange={{ from: 2011, to: 2023 }}
+ *   backendData={[
+ *     { year: '2015', data: [{ state: 'Victoria', With_Internet: 1800000, Total_Households: 2200000, With_Internet_Percentage: 81.8 }]},
+ *     { year: '2019', data: [{ state: 'Victoria', With_Internet: 2000000, Total_Households: 2300000, With_Internet_Percentage: 87.0 }]},
+ *     // ...
+ *   ]}
+ * />
+ * ```
+ */
 export function HouseHouldInterntChart({
   states,
   yearRange,

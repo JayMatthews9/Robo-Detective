@@ -1,3 +1,16 @@
+/**
+ * @fileoverview Children's mobile device access section (Section 2) of the Analytics flow.
+ *
+ * @remarks
+ * Shows header copy, a category toggle (All / Age / Gender / State/Territory),
+ * and a stacked chart of mobile access rates. Includes a short context panel and
+ * three guidance cards for age-appropriate safety insights.
+ *
+ * Charting is delegated to
+ * {@link ../Charts/ChildMobileAccessRatesByCategory.ChildMobileAccessRatesByCategoryStackChart | ChildMobileAccessRatesByCategoryStackChart}.
+ * Data and UI state are provided by the parent via props.
+ */
+
 import {
   Container,
   Card,
@@ -21,6 +34,17 @@ interface Props {
   setRadioValue: (value: string | null) => void;
 }
 
+/**
+ * Section showing mobile access trends with a radio-controlled category filter.
+ *
+ * @remarks
+ * - `Radio.Group` binds to `radioValue`; updates via `setRadioValue`.
+ * - The selected category is passed to the chart as `categoryType`.
+ * - Accepts `mobileAccessData` (may be `null`); the chart component should handle loading/empty states.
+ * - Layout: header → filter panel → stacked chart → context panel → guidance cards.
+ *
+ * @returns Rendered analytics section for children’s mobile access.
+ */
 export function MobileAccessSection({
   mobileAccessData,
   radioValue,

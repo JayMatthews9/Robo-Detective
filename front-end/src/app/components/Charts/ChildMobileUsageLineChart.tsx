@@ -1,6 +1,22 @@
+/**
+ * @fileoverview Line chart of children’s mobile activities over time.
+ *
+ * @remarks
+ * Builds a multi-series {@link https://mantine.dev/charts/line-chart/ | Mantine LineChart}
+ * from flat entries and applies optional filters (Gender / Age / State).
+ * With no filters, the chart shows the average usage per activity per year.
+ * Renders a friendly empty state when no data/series are available.
+ */
+
 import { LineChart } from "@mantine/charts";
 import { Paper, Text, Stack } from "@mantine/core";
 
+/**
+ * A single observation of mobile activity usage.
+ *
+ * @remarks
+ * Used as the input row shape for the chart’s `data` prop.
+ */
 type ChildrenMobileUsageEntry = {
   categoryType: string;
   categoryValue: string;
@@ -16,6 +32,23 @@ type Props = {
   selectedState: string | null;
 };
 
+/**
+ * Multi-series line chart of children’s mobile activity usage (%), filterable by gender, age, or state.
+ *
+ * @remarks
+ * - **No filters:** averages all matching rows per activity/year.
+ * - **With filters:** includes rows matching any selected dimension (gender OR age OR state).
+ * - Series are generated per distinct activity; colors cycle through a predefined palette.
+ * - Custom tooltip sorts activities by value (desc) for quick comparison.
+ * - Shows an empty-state card when `chartData` or `series` is empty.
+ *
+ * @param props - Component props.
+ * @param props.data - Flat list of usage observations (default: `[]`).
+ * @param props.selectedGender - Active gender filter (`"Boys"`/`"Girls"`), or `null`.
+ * @param props.selectedAgeGroup - Active age-group filter (e.g., `"6–9 y/o"`), or `null`.
+ * @param props.selectedState - Active state filter (`"ALL" | "NSW/ACT" | "QLD" | "SA/NT" | "VIC/TAS" | "WA"`), or `null`.
+ * @returns A responsive line chart (with legend, grid, tooltips) of activity usage over time.
+ */
 export function ChildMobileUsageLineChart({
   data = [],
   selectedGender,
