@@ -1,8 +1,38 @@
+/**
+ * @fileoverview Radar (spider) chart visualizing AI content detection performance across categories.
+ *
+ * @remarks
+ * - Built with Mantine {@link https://mantine.dev/charts/radar-chart/ | RadarChart} for radial data visualization.
+ * - Displays two data series (Initial vs Latest Scores) drawn from static `RadarData`.
+ * - Wrapped in a styled Mantine {@link https://mantine.dev/core/paper/ | Paper} container with header, subtitle, and iconography.
+ * - Intended for analytics dashboards or performance comparison panels.
+ */
+
 import { RadarChart } from "@mantine/charts";
 import { Paper, Text, Group, Box } from "@mantine/core";
 import { IconArrowUpRight, IconChartRadar } from "@tabler/icons-react";
 import { RadarData } from "../mockData/data";
 
+/**
+ * Spider/radar chart component for displaying comparative AI content detection metrics.
+ *
+ * @remarks
+ * **Layout**
+ * - Header shows title, trend indicator (+12% improvement), and a {@link https://tabler-icons.io/ | Tabler} radar icon.
+ * - Subheading clarifies metric context (“Performance comparison across categories and months”).
+ * - Chart area expands to fill available vertical space (`flexGrow: 1`).
+ *
+ * **Chart configuration**
+ * - `data`: Imported `RadarData` array defining categories (under the `skill` key) and series values.
+ * - `series`: Two series visualized — `"Initial Score"` (blue) and `"Latest Score"` (green).
+ * - Enables grid, axes, legend, tooltips, and data point dots for readability.
+ *
+ * **Usage**
+ * - Ideal for summarizing comparative performance data between time periods, models, or evaluation metrics.
+ * - Can be reused with other datasets following the same key structure.
+ *
+ * @returns A styled Mantine Paper containing a labeled radar chart.
+ */
 export function SpiderChart() {
   return (
     <Paper

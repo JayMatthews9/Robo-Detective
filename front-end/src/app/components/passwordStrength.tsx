@@ -1,3 +1,13 @@
+/**
+ * @fileoverview Password strength input with live requirements checklist and progress bars.
+ *
+ * @remarks
+ * - Wraps a Mantine {@link https://mantine.dev/core/password-input/ | PasswordInput} and shows:
+ *   - A four-bar strength meter ({@link https://mantine.dev/core/progress/ | Progress}) derived from length + regex tests.
+ *   - A checklist of requirements (numbers, lowercase, uppercase, special symbol) with pass/fail indicators.
+ * - Intended for inline validation during sign-up or change-password flows.
+ */
+
 import { IconCheck, IconX } from '@tabler/icons-react';
 import { Box, Center, Group, PasswordInput, Progress, Text } from '@mantine/core';
 
@@ -8,6 +18,17 @@ const requirements = [
   { re: /[$&+,:;=?@#|'<>.^*()%!-]/, label: 'Includes special symbol' },
 ];
 
+/**
+ * Compute a password strength percentage (0–100).
+ *
+ * @remarks
+ * - Base penalty if `password.length < 8`.
+ * - Adds 1 penalty for each unmet regex requirement in {@link requirements}.
+ * - Final score = `max(100 - (100 / (requirements.length + 1)) * penalty, 0)`.
+ *
+ * @param password - Raw password string to evaluate.
+ * @returns Strength score in the range 0–100 (higher is stronger).
+ */
 function getStrength(password: string) {
   let multiplier = password.length >= 8 ? 0 : 1;
 
@@ -20,6 +41,18 @@ function getStrength(password: string) {
   return Math.max(100 - (100 / (requirements.length + 1)) * multiplier, 0);
 }
 
+/**
+ * Single requirement row with pass/fail icon and label.
+ *
+ * @remarks
+ * - Renders a green check or red cross using Tabler icons.
+ * - Used by {@link PasswordStrength} to list policy requirements.
+ *
+ * @param props - Component props.
+ * @param props.meets - Whether the requirement is currently satisfied.
+ * @param props.label - Human-readable description of the requirement.
+ * @returns A small, inline requirement indicator row.
+ */
 function PasswordRequirement({ meets, label }: { meets: boolean; label: string }) {
   return (
     <Text component="div" c={meets ? 'teal' : 'red'} mt={5} size="sm">
@@ -31,7 +64,33 @@ function PasswordRequirement({ meets, label }: { meets: boolean; label: string }
   );
 }
 
-// Add props here
+/**
+ * Password input with a dynamic strength meter and requirement checklist.
+ *
+ * @remarks
+ * **UI**
+ * - Uses Mantine {@link https://mantine.dev/core/password-input/ | PasswordInput} for masking and accessibility.
+ * - Strength meter renders four bars; color transitions from red → yellow → teal based on computed strength.
+ * - Checklist includes a minimum-length row plus regex-based rows from {@link requirements}.
+ *
+ * **Behavior**
+ * - Calls `onChange` with the raw string value on every edit.
+ * - Strength is recalculated on each keystroke via {@link getStrength}.
+ *
+ * **Customization**
+ * - Modify {@link requirements} or the minimum length rule to change policy and scoring.
+ * - Adjust the bar count or thresholds if you want finer granularity.
+ *
+ * @param props - Controlled input props.
+ * @param props.value - Current password value (controlled).
+ * @param props.onChange - Change handler receiving the new password string.
+ * @returns A controlled password field with live strength and requirement feedback.
+ *
+ * @example
+ * // Controlled usage inside a form:
+ * // const [pwd, setPwd] = useState("");
+ * // <PasswordStrength value={pwd} onChange={setPwd} />
+ */
 export function PasswordStrength({
   value,
   onChange,

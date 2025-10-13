@@ -1,3 +1,18 @@
+/**
+ * @fileoverview Responsive, sticky site navigation bar with desktop links and a mobile drawer.
+ *
+ * @remarks
+ * - Built as a Client Component (`"use client"`) so it can manage open/close state for the mobile drawer.
+ * - Uses Mantine primitives {@link https://mantine.dev/core/group/ | Group},
+ *   {@link https://mantine.dev/core/burger/ | Burger},
+ *   {@link https://mantine.dev/core/drawer/ | Drawer},
+ *   {@link https://mantine.dev/core/button/ | Button}, and {@link https://mantine.dev/core/text/ | Text}.
+ * - Integrates with Next.js {@link https://nextjs.org/docs/app/building-your-application/routing/linking-and-navigating | Link}
+ *   for client-side navigation and the Google {@link https://nextjs.org/docs/app/building-your-application/optimizing/fonts | Jua} font.
+ * - Tabler icons provide visual affordances (e.g., chevron for primary action, shield for safety theme).
+ * - Desktop: inline links (with one “primary” call-to-action button). Mobile: a burger toggles a right-side Drawer that lists the same links.
+ */
+
 "use client";
 
 import { BrandButton } from "./brandButton";
@@ -19,6 +34,28 @@ import { IconChevronRight, IconShieldCheck } from "@tabler/icons-react";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
+/**
+ * Header/navigation component for top-level app routing.
+ *
+ * @remarks
+ * **Layout & behavior**
+ * - Left: project brand via {@link BrandButton}.
+ * - Center/Right (≥ `sm`): inline nav links. The link with `primary: true` renders as a prominent gradient CTA button.
+ * - Mobile (< `sm`): a {@link https://mantine.dev/core/burger/ | Burger} toggles a {@link https://mantine.dev/core/drawer/ | Drawer}
+ *   that reuses the same `links` definition; selecting an item closes the drawer.
+ *
+ * **Styling**
+ * - Sticky header with a cyan gradient background, subtle border, and shadow.
+ * - Non-primary links use hover/focus transitions (background tint, border highlight, color change).
+ * - Drawer uses a soft gradient, section divider, and an informational card reinforcing the product theme.
+ * - Additional styles are sourced from `HeaderMegaMenu.module.css` (`.header`, `.link`, `.drawerLink`).
+ *
+ * **Accessibility**
+ * - Burger has `aria-label="Toggle navigation"`.
+ * - Mantine `Drawer` handles focus trapping and escape-to-close by default.
+ *
+ * @returns A sticky, responsive navigation header with desktop links and a mobile drawer menu.
+ */
 export function HeaderMegaMenu() {
   const [opened, { toggle, close }] = useDisclosure(false);
 

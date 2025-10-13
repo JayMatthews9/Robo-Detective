@@ -1,3 +1,13 @@
+/**
+ * @fileoverview Segment-based statistics component showing page views by device category.
+ *
+ * @remarks
+ * - Built with Mantine {@link https://mantine.dev/core/progress/ | Progress} and {@link https://mantine.dev/core/simple-grid/ | SimpleGrid}.
+ * - Displays a large cumulative metric with growth percentage, a stacked progress bar by device type, and per-segment details.
+ * - Styled via `StatsSegments.module.css` to align with other charts (e.g., `SpiderChart`, `DonutGraph`).
+ * - Fixed height (`h={400}`) ensures visual consistency when used in carousels or grid dashboards.
+ */
+
 import { IconArrowUpRight, IconDeviceAnalytics } from "@tabler/icons-react";
 import { Box, Group, Paper, Progress, SimpleGrid, Text } from "@mantine/core";
 import classes from "../css/StatsSegments.module.css";
@@ -8,6 +18,17 @@ const data = [
   { label: "Tablet", count: "31,118", part: 6, color: "#4fcdf7" },
 ];
 
+/**
+ * Card component showing total views, growth rate, and device breakdown.
+ *
+ * @remarks
+ * - Header with total and growth percentage.
+ * - Stacked progress bar representing device distribution.
+ * - Grid below lists each category with count and percentage.
+ * - Segments over 10% display a label inside the progress bar.
+ *
+ * @returns A styled analytics card visualizing traffic distribution.
+ */
 export function StatsSegments() {
   const segments = data.map((segment) => (
     <Progress.Section

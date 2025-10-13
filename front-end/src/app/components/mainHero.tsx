@@ -1,6 +1,14 @@
-// ================================================================
-// front-end/src/app/components/mainHero.tsx
-// ================================================================
+/**
+ * @fileoverview Homepage hero section introducing Robo Detective with headline, benefits, CTAs, and hero image.
+ *
+ * @remarks
+ * Presents the primary value proposition to parents and children with a trust badge, bold headline,
+ * concise benefit list, and two prominent calls-to-action. The right side features an optimized
+ * Next.js {@link https://nextjs.org/docs/app/api-reference/components/image | Image} with a subtle
+ * overlay gradient. Layout is built with Mantine `Container`, `Stack`, `Group`, `Paper`, and `Box`,
+ * and headings use the **Jua** Google Font for brand consistency. The grid is responsive via
+ * CSS `repeat(auto-fit, minmax(...))` to adapt across breakpoints.
+ */
 
 "use client";
 
@@ -21,6 +29,27 @@ import { IconCheck, IconStar } from "@tabler/icons-react";
 
 const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
+/**
+ * Main homepage hero with headline, benefits, and primary/secondary CTAs.
+ *
+ * @remarks
+ * - Trust badge highlights social proof using `Paper` and `IconStar`.  
+ * - Headline and subheading communicate the platform’s purpose and audience.  
+ * - Benefit list uses `IconCheck` markers for quick scanning and accessibility.  
+ * - Primary CTA: “Start Learning” → `/dashBoard`; Secondary CTA: “Parent Guide” → `/forParents`
+ *   (both rendered as Mantine `Button` components with Next.js `Link`).  
+ * - Right-aligned hero image (`/HeroImage.jpg`) is optimized with `next/image` and includes a soft
+ *   top gradient overlay for legibility and visual depth.  
+ * - Uses consistent spacing, shadows, and transitions to provide a polished, interactive feel.
+ *
+ * @returns A responsive hero section combining brand messaging, benefits, and navigation CTAs.
+ *
+ * @example
+ * ```tsx
+ * // Place at the top of the home page
+ * <Hero />
+ * ```
+ */
 export default function Hero() {
   return (
     <section

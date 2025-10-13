@@ -1,3 +1,12 @@
+/**
+ * @fileoverview Content card for game slides that renders either text (with inline tips) or an image (with optional magnifier).
+ *
+ * @remarks
+ * - Text mode: optional highlightable tips with tooltips and a toggle badge.
+ * - Image mode: uses {@link ImageMagnifier} for `M-IMAGES`; otherwise a single tips badge tooltip.
+ * - Designed for use inside carousel-based game panels.
+ */
+
 import {
   Card,
   Center,
@@ -25,6 +34,18 @@ interface CardProps {
   gameModule?: string;
 }
 
+/**
+ * Game slide card that displays text with inline tip highlights or an image (with magnifier for M-IMAGES).
+ *
+ * @remarks
+ * - Detects URL via `startsWith("http")` to switch between text/image modes.
+ * - Text mode: "Tips" badge toggles inline highlight rendering; each highlight shows a tooltip on hover.
+ * - Image mode: `M-IMAGES` → {@link ImageMagnifier}; otherwise a single badge tooltip listing all tips.
+ * - Hover state tracked per tip for subtle highlight emphasis.
+ *
+ * @param props - {@link CardProps}
+ * @returns A centered card with responsive text or image and contextual tips UI.
+ */
 export function TextGameCard({
   imageOrText,
   isTutorial = false,
@@ -35,7 +56,16 @@ export function TextGameCard({
   const [hoveredTip, setHoveredTip] = useState<number | null>(null);
   const [showTips, setShowTips] = useState(false); // New state to control tip visibility
 
-  // Function to highlight text with tips
+  /**
+  * Render the given text with inline highlighted spans for each tip highlight.
+  *
+  * @remarks
+  * - No-op if there are no tips or tips are hidden (badge toggle).
+  * - Splits by exact `tip.highlight` substrings; wraps matches with a tooltip and styled span.
+  *
+  * @param text - Source text to annotate.
+  * @returns Array of strings/elements with highlighted tip spans inserted.
+  */
   const renderTextWithTips = (text: string) => {
     // Only show highlights if showTips is true
     if (tips.length === 0 || !showTips) {

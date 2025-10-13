@@ -1,3 +1,13 @@
+/**
+ * @fileoverview Leaderboard component displaying player rankings and accuracy metrics.
+ *
+ * @remarks
+ * Fetches and displays a dynamic leaderboard of children’s progress across learning modules.
+ * Shows each player’s total points, accuracy (visualized via progress bars), and current rank.
+ * Highlights the active child (from context) for personalized feedback.
+ * Uses Mantine {@link https://mantine.dev/core/table/ | Table}, `Progress`, and `Text` components to ensure readability and visual clarity.
+ */
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -22,6 +32,24 @@ interface LeaderboardRow {
   Accuracy: number; // % of correct answers
 }
 
+/**
+ * Leaderboard table displaying player rankings, total points, and accuracy percentages.
+ *
+ * @remarks
+ * - Fetches leaderboard data from the backend API endpoint `/dashboard/leaderboard`.  
+ * - Integrates with global child context (`useChild`) to highlight the active player row.  
+ * - Displays accuracy as both a percentage and a dual-color progress bar (green for correct, red for incorrect).  
+ * - Renders a fallback message when no leaderboard data is available.  
+ * - Automatically updates when the active `childId` changes.  
+ * - Designed for dashboard views to motivate progress and encourage learning engagement.
+ *
+ * @returns A responsive leaderboard table visualizing player performance and accuracy.
+ *
+ * @example
+ * ```tsx
+ * <LeaderBoard />
+ * ```
+ */
 export function LeaderBoard() {
   const [data, setData] = useState<LeaderboardRow[]>([]);
   const { childId } = useChild();

@@ -1,3 +1,13 @@
+/**
+ * @fileoverview Interactive image magnifier component with optional learning tips.
+ *
+ * @remarks
+ * Provides a zoom-in magnifying glass effect when hovering over an image.  
+ * Commonly used in tutorial or game modules to let users explore detailed content closely.
+ * Optionally displays a tips badge that reveals contextual guidance when hovered.
+ * Built using Mantine {@link https://mantine.dev/core/tooltip/ | Tooltip}, `Badge`, and `Box` components for interactivity and accessibility.
+ */
+
 import React, { useState, useRef, useEffect } from "react";
 import { Box, Tooltip, Badge, Stack, Text } from "@mantine/core";
 import { IconInfoCircle } from "@tabler/icons-react";
@@ -17,6 +27,41 @@ interface ImageMagnifierProps {
   tips?: TipData[];
 }
 
+
+/**
+ * Interactive image magnifier with optional tutorial tips.
+ *
+ * @remarks
+ * - Uses a circular “magnifier lens” to enlarge part of the image under the cursor.  
+ * - Zoom level and lens size can be customized through props.  
+ * - Image size is dynamically tracked to ensure correct zoom scaling across responsive layouts.  
+ * - Includes optional tooltip-based tips for tutorial or lesson contexts.  
+ * - Uses Mantine’s `Tooltip` and `Badge` components to show contextual hints about the image.  
+ * - Designed for use in interactive lessons (e.g., M-IMAGES module) where users learn to identify visual details.
+ *
+ * @param props - Component props.
+ * @param props.src - Source URL for the image to magnify.
+ * @param props.alt - Alternative text for accessibility (default: `"Game image"`).
+ * @param props.magnifierSize - Diameter of the magnifier lens in pixels (default: `150`).
+ * @param props.zoomLevel - Magnification factor applied to the image (default: `2.5`).
+ * @param props.isTutorial - Whether the component is used in a tutorial context (default: `false`).
+ * @param props.tips - Optional array of tip objects containing `text`, `highlight`, and `position` fields.
+ *
+ * @returns An image viewer with a hover-based magnifier lens and optional contextual tips.
+ *
+ * @example
+ * ```tsx
+ * <ImageMagnifier
+ *   src="/lesson-images/example.png"
+ *   magnifierSize={180}
+ *   zoomLevel={3}
+ *   tips={[
+ *     { text: "Look for mismatched shadows or reflections." },
+ *     { text: "AI images often have warped hands or patterns." },
+ *   ]}
+ * />
+ * ```
+ */
 export function ImageMagnifier({
   src,
   alt = "Game image",

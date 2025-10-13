@@ -1,6 +1,11 @@
-// ================================================================
-// front-end/src/app/components/goalsSection.tsx
-// ================================================================
+/**
+ * @fileoverview Section component highlighting the primary goals of the Robo Detective platform.
+ *
+ * @remarks
+ * Presents three interactive cards describing the platform’s key objectives: **Fun Learning**, **Parental Support**, and **Raise Awareness**.
+ * Each card includes an icon, title, and description, styled with Mantine {@link https://mantine.dev/core/paper/ | Paper}, `Stack`, and `Text` components.
+ * A soft background image and gradient overlay provide visual depth, while hover effects create motion and engagement.
+ */
 
 "use client";
 
@@ -36,6 +41,24 @@ const goals = [
   },
 ];
 
+/**
+ * Goals section displaying the platform’s educational and awareness objectives.
+ *
+ * @remarks
+ * - Uses Mantine layout components (`Box`, `Container`, `Stack`, `Paper`, `Text`, `Title`) for structure and spacing.  
+ * - Background image (`/AboutImage.jpg`) is rendered via Next.js `Image` for optimization.  
+ * - Each goal card reacts to hover events with elevation and scaling transitions.  
+ * - The `goals` array defines the card content, including title, description, colors, and Tabler icons.  
+ * - Employs the **Jua** Google Font to maintain brand consistency across headings.  
+ * - Responsive grid layout automatically adjusts to available screen width.
+ *
+ * @returns A responsive section containing animated goal cards with titles, icons, and descriptions.
+ *
+ * @example
+ * ```tsx
+ * <GoalsSection />
+ * ```
+ */
 export default function GoalsSection() {
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
 

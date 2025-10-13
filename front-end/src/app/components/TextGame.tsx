@@ -1,3 +1,13 @@
+/**
+ * @fileoverview AI-vs-Human text/image classification game with tutorial and API modes.
+ *
+ * @remarks
+ * - Mantine Carousel + UI; Embla drag disabled (step-by-step flow).
+ * - Modes: tutorial (local `TUTORIAL_QUESTIONS`) and normal (API `/game`, `/game/guess`).
+ * - Uses `ChildContext` for `childId`; graceful error + countdown redirect.
+ * - Visual theming switches for images vs text modules (colors/gradients/icons).
+ */
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -52,6 +62,18 @@ interface TextGamePanelProps {
   difficulty: string;
 }
 
+/**
+ * Text/Image AI-detection game panel.
+ *
+ * @remarks
+ * - Tutorial: loads local Qs, checks answers client-side, awards +10 per correct, shows explanation then advances.
+ * - Normal: POST `/game` to fetch, POST `/game/guess` to score; shows explanation, advances or finishes.
+ * - Progress: top bar + score badge; feedback and explanation are time-limited.
+ * - Routing: returns to `/challenges/[module]` on finish/error via `useRouter`.
+ *
+ * @param props - {@link TextGamePanelProps}
+ * @returns Interactive panel for binary (AI/Human) judgments with progress and scoring.
+ */
 export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
   const theme = useMantineTheme();
   const mobile = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
@@ -146,6 +168,20 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
     </Carousel.Slide>
   ));
 
+/**
+ * Submit an answer for the current slide.
+ *
+ * @remarks
+ * - Tutorial: compares `ai` to `tutorialAnswers[question_number]`; updates score/counters; shows explanation; auto-advance.
+ * - Normal: POST `${API_URL}/game/guess` with `{ ai, child_id, challenge_id, module_id, question_number }`; updates `score` and `finished`.
+ * - Uses timed transitions for feedback/explanation; advances Embla or finalizes.
+ *
+ * @param ai - `true` if user chose AI-made; `false` if human-made.
+ * @param child_id - Current child id (0 in tutorial).
+ * @param challenge_id - Challenge id (from slide in normal mode).
+ * @param module_id - Module code (e.g., "M-IMAGES").
+ * @param question_number - Ordinal/question id.
+ */
   async function handleGuess(
     ai: boolean,
     child_id: number,
@@ -276,6 +312,14 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
     }
   }
 
+/**
+ * Load questions for the current module/mode.
+ *
+ * @remarks
+ * - Tutorial: reads `TUTORIAL_QUESTIONS[game_module]`, builds answer map, sets tutorial flags.
+ * - Normal: POST `${API_URL}/game` with `{ game_id, module }`; maps response to `slidesData`.
+ * - Initializes state: resets score/finished/slide; sets error on empty/failure.
+ */
   async function getTextGame() {
     try {
       // ===== TUTORIAL CHECK - USE PROPS! =====
@@ -364,6 +408,12 @@ export function TextGamePanel({ module, difficulty }: TextGamePanelProps) {
     }
   }
 
+  /**
+  * Navigate back to the module challenge menu.
+  *
+  * @remarks
+  * - Pushes to `/challenges/${game_module}` via Next.js router.
+  */
   async function returnToMenu() {
     try {
       router.push(`/challenges/${game_module}`);
