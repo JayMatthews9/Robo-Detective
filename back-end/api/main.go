@@ -1,13 +1,20 @@
 package main
 
 import (
+	"log"
+
 	_ "github.com/lib/pq"
 )
 
 func main() {
-
-	db := connectToDB()
+	db, err := connectToDB()
+	if err != nil {
+		log.Fatal(err)
+	}
 	defer db.Close() // Close when main exits
+	sqlDB := sqlDB{
+		DB: db,
+	}
 
 	r := setupRouter()
 	// Listen and Server in 0.0.0.0:8080
@@ -18,34 +25,33 @@ func main() {
 	// Game logic
 
 	// Creating Temp User
-	r.GET("/api/session-start", startSession(db))
+	r.GET("/api/session-start", startSession(sqlDB))
 
-	r.POST("/api/getModules", getModules(db))
+	r.POST("/api/getModules", getModules(sqlDB))
 
 	// Challenge Logic
-	r.GET("/api/challenges/:module", GetChallenges(db))
+	r.GET("/api/challenges/:module", GetChallenges(sqlDB))
 
-	r.GET("/api/latestChallenges", GetLatestChallenges(db))
-
-	r.POST("/api/game", getGame(db))
-	r.POST("/api/game/guess", handleTextGuess(db))
-	r.POST("/api/game/pwd-guess", handlePwdGuess(db))
+	r.GET("/api/latestChallenges", GetLatestChallenges(sqlDB))
+	r.POST("/api/game", getGame(sqlDB))
+	r.POST("/api/game/guess", handleTextGuess(sqlDB))
+	r.POST("/api/game/pwd-guess", handlePwdGuess(sqlDB))
 
 	// r.POST("/api/textgame/end", endGame)
 
 	//Analytics Logic
 
-	r.GET("/api/radar-plot" , getRadarPlotData(db))
+	r.GET("/api/radar-plot", getRadarPlotData(sqlDB))
 
-	r.GET("/api/analytics/house-hould-internet", GetAnalyticsByYearRange(db))
-	r.GET("/api/analytics/online-safety", GetAnalyticsByState(db))
-	r.GET("/api/analytics/children_internet_usage", GetChildrenInternetUsageData(db))
-	r.GET("/api/analytics/children_mobile_usage_by_category", GetChildrenMobileUsageByCategory(db))
-	r.GET("/api/analytics/children_mobile_access_rates_by_category", GetChildrenMobileAcessByCategory(db))
+	r.GET("/api/analytics/house-hould-internet", GetAnalyticsByYearRange(sqlDB))
+	r.GET("/api/analytics/online-safety", GetAnalyticsByState(sqlDB))
+	r.GET("/api/analytics/children_internet_usage", GetChildrenInternetUsageData(sqlDB))
+	r.GET("/api/analytics/children_mobile_usage_by_category", GetChildrenMobileUsageByCategory(sqlDB))
+	r.GET("/api/analytics/children_mobile_access_rates_by_category", GetChildrenMobileAcessByCategory(sqlDB))
 
 	// Leaderboard
 
-	r.GET("/api/dashboard/leaderboard", getLeaderBoard(db))
+	r.GET("/api/dashboard/leaderboard", getLeaderBoard(sqlDB))
 
 	r.Run(":8080")
 }

@@ -39,6 +39,20 @@ import { useWindowScroll } from "@mantine/hooks";
 import { IconArrowUp } from "@tabler/icons-react";
 import classes from "../css/HeroTitle.module.css";
 import { SideBar } from "../components/sideMenu";
+import { HouseHouldInterntChart } from "../components/LineGraph";
+import { useEffect, useState } from "react";
+import { PieChartMockdata } from "../mockData/data";
+import { PieChart } from "@mantine/charts";
+import { ChildInternetUsageBarChart } from "../components/Charts/ChildInternetUsageBarChart";
+import { ChildMobileUsageLineChart } from "../components/Charts/ChildMobileUsageLineChart";
+import { IconRestore } from "@tabler/icons-react";
+import { ChildMobileAccessRatesByCategoryStackChart,
+  MobileAccessData
+ } from "../components/Charts/ChildMobileAccessRatesByCategory";
+//no longer using user details
+//import { useChild } from "../context/ChildContext";
+
+// Jua Font
 import { Jua } from "next/font/google";
 import { useAnalyticsData } from "./hooks/useAnalyticsData";
 import { IntroSection } from "../components/analytics-components/IntroSection";
