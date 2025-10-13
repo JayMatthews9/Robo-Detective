@@ -1,20 +1,20 @@
 /**
  * @fileoverview About Us page for the Robo Detective web application.
- * 
+ *
  * @remarks
  * This page introduces the Robo Detective project, explaining its mission and
  * values to parents and children. It includes a hero section with a quote,
  * followed by sections describing the platform’s goals and team members.
- * 
+ *
  * The layout is structured with Mantine’s `Container`, `Box`, and `Title` components
  * for consistent spacing and typography, and integrates shared UI components such as
  * `HeaderMegaMenu` and `FooterCentered` for global navigation and branding.
- * 
+ *
  * @see {@link ../components/goalsSection.tsx | GoalsSection} – Displays the platform’s key goals.
  * @see {@link ../components/teamSection.tsx | TeamSection} – Lists the project team members.
  * @see {@link ../components/navbar.tsx | HeaderMegaMenu} – Provides top-level navigation.
  * @see {@link ../components/footer.tsx | FooterCentered} – Provides the footer used across the site.
- * 
+ *
  * @returns {JSX.Element} The rendered About Us page including the header, content sections, and footer.
  */
 
@@ -31,7 +31,7 @@ const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
 /**
  * Renders the About Us page for Robo Detective.
- * 
+ *
  * @remarks
  * This page is a static, client-rendered route under `/about` that showcases
  * the mission statement, goals, and team of the Robo Detective platform.
@@ -80,10 +80,10 @@ export default function AboutUsPage() {
                 margin: "0 auto",
               }}
             >
-              Robo Detective is an educational platform designed for primary
-              school aged children and their parents. Through interactive games,
-              practical lessons, and clear parental dashboards, we make online
-              safety approachable, engaging, and effective.
+              Robo Detective makes online safety simple for families. Children
+              explore interactive lessons that teach real-world digital skills,
+              while parents access clear dashboards to monitor progress and stay
+              involved in their child's learning journey.
             </Text>
           </Box>
         </Container>

@@ -20,7 +20,7 @@ const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 const goals = [
   {
     title: "Fun Learning",
-    desc: "To provide kids with safe, gamified environments to understand online risks.",
+    desc: "To provide kids with safe, playful, interactive environments to understand online risks.",
     icon: IconTarget,
     color: "#6366F1",
     bgColor: "#EEF2FF",

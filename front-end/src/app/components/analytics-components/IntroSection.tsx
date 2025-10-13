@@ -37,19 +37,6 @@ export function IntroSection() {
       <Stack gap={40}>
         {/* Hero Header */}
         <Box>
-          <Badge
-            size="xl"
-            variant="light"
-            color="blue"
-            style={{
-              padding: "12px 24px",
-              fontSize: "16px",
-              marginBottom: "24px",
-            }}
-          >
-            For Parents of Children Aged 7-11
-          </Badge>
-
           <Title
             order={1}
             style={{

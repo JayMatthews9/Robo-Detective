@@ -60,6 +60,50 @@ services:
       - custom_net
     restart: "no"
 
+  game_data:
+    image: postgres:16
+    container_name: pg_game_data
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      - db
+      - migrator
+      - loader
+    entrypoint: [ "/bin/bash", "-lc" ]
+    command: >
+      "echo 'Waiting for Postgres...' &&
+       until pg_isready -h db -U ${POSTGRES_USER} -d ${POSTGRES_DB}; do sleep 2; done &&
+       echo 'Running gamescriptdata.sql' &&
+       psql -h db -U ${POSTGRES_USER} -d ${POSTGRES_DB} -f /gamescriptdata.sql &&
+       echo 'Game data loaded successfully'"
+    volumes:
+      - ./gamescriptdata.sql:/gamescriptdata.sql:ro
+    networks:
+      - custom_net
+    restart: "no"
+
+  parent:
+    image: postgres:16
+    container_name: pg_parent
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      - db
+      - migrator
+      - loader
+    entrypoint: [ "/bin/bash", "-lc" ]
+    command: >
+      "echo 'Waiting for Postgres...' &&
+       until pg_isready -h db -U ${POSTGRES_USER} -d ${POSTGRES_DB}; do sleep 2; done &&
+       echo 'Running parentsetup.sql' &&
+       psql -h db -U ${POSTGRES_USER} -d ${POSTGRES_DB} -f /parentsetup.sql &&
+       echo 'Parent setup successfully'"
+    volumes:
+      - ./parentsetup.sql:/parentsetup.sql:ro
+    networks:
+      - custom_net
+    restart: "no"
+
   pgadmin4:
     ports:
       - 5050:80
