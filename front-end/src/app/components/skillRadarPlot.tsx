@@ -45,6 +45,13 @@ interface RadarChartProps {
   childId: number | null;
 }
 
+// Define total questions per module
+const MODULE_TOTAL_QUESTIONS: Record<string, number> = {
+  "M-TEXT": 5,
+  "M-IMAGES": 100,
+  "M-PASS": 100,
+};
+
 export function SkillsRadarChart({ childId }: RadarChartProps) {
   const [data, setData] = useState<ModuleData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -65,7 +72,7 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
         return res.json();
       })
       .then((apiData: ModuleData[]) => {
-        console.log("✅ Radar data received:", apiData); // Debug log
+        console.log("✅ Radar data received:", apiData);
         setData(apiData);
         setError(false);
       })
@@ -117,38 +124,47 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
     }
   };
 
-  const allModules = ["M-TEXT", "M-IMAGES", "M-PASS"]; // Reordered for better visual flow
+  const allModules = ["M-TEXT", "M-IMAGES", "M-PASS"];
   const chartData = allModules.map((moduleCode) => {
     const moduleData = Array.isArray(data)
       ? data.find((d) => d.ModuleCode === moduleCode)
       : null;
 
+    const totalQuestionsInModule = MODULE_TOTAL_QUESTIONS[moduleCode] || 0;
+    const completedQuestions = moduleData ? moduleData.TotalQuestions : 0;
+
+    // Calculate completion percentage
+    const completionPercentage =
+      totalQuestionsInModule > 0
+        ? Math.round((completedQuestions / totalQuestionsInModule) * 100)
+        : 0;
+
     return {
       subject: getModuleName(moduleCode),
-      score: moduleData ? Math.round(moduleData.AvgPointsPerQuestion) : 0,
+      score: completionPercentage,
       fullMark: 100,
       moduleCode: moduleCode,
-      totalQuestions: moduleData ? moduleData.TotalQuestions : 0,
+      totalQuestions: completedQuestions,
+      totalModuleQuestions: totalQuestionsInModule,
       totalPoints: moduleData ? moduleData.TotalPoints : 0,
     };
   });
 
-  // Count modules with activity
   const activeModules = data.filter((d) => d.TotalQuestions > 0).length;
 
-  const totalScore = (data ?? []).reduce(
-    (sum, item) => sum + item.TotalPoints,
+  // Calculate overall completion percentage
+  const totalPossibleQuestions = Object.values(MODULE_TOTAL_QUESTIONS).reduce(
+    (a, b) => a + b,
     0
   );
-  const totalQuestions = (data ?? []).reduce(
+  const totalCompletedQuestions = (data ?? []).reduce(
     (sum, item) => sum + item.TotalQuestions,
     0
   );
-
-  const overallAverage =
-    totalQuestions > 0
-      ? Math.round((totalScore / totalQuestions) * 10) / 10
-      : 0; // One decimal place
+  const overallCompletion =
+    totalPossibleQuestions > 0
+      ? Math.round((totalCompletedQuestions / totalPossibleQuestions) * 100)
+      : 0;
 
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
@@ -193,7 +209,7 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
                 {data.score}%
               </Text>
               <Text size="sm" c="gray.7" fw={600}>
-                Mastery Level
+                Completion Level
               </Text>
             </Box>
 
@@ -201,10 +217,10 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
               <SimpleGrid cols={2} spacing="md">
                 <Box>
                   <Text size="xs" c="gray.6" mb={4} fw={500}>
-                    Questions
+                    Completed
                   </Text>
                   <Text size="lg" fw={700} c="gray.9">
-                    {data.totalQuestions}
+                    {data.totalQuestions}/{data.totalModuleQuestions}
                   </Text>
                 </Box>
                 <Box>
@@ -312,7 +328,6 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
     );
   }
 
-  // Show empty state only if child exists but has no data at all
   if (!Array.isArray(data) || activeModules === 0) {
     return (
       <Paper
@@ -350,7 +365,7 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
       }}
     >
       <Stack gap={40}>
-        {/* Header with Overall Score */}
+        {/* Header with Overall Completion */}
         <Group justify="space-between" align="center" wrap="nowrap">
           <Group gap={16}>
             <ThemeIcon
@@ -366,8 +381,8 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
                 Your Skills Map
               </Text>
               <Text size="md" c="blue.7" fw={500}>
-                {activeModules} of 3 modules • {totalQuestions} questions
-                answered
+                {activeModules} of 3 modules • {totalCompletedQuestions} of{" "}
+                {totalPossibleQuestions} questions
               </Text>
             </Box>
           </Group>
@@ -376,14 +391,14 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
             size={140}
             thickness={14}
             roundCaps
-            sections={[{ value: overallAverage, color: "#3b82f6" }]}
+            sections={[{ value: overallCompletion, color: "#3b82f6" }]}
             label={
               <Stack align="center" gap={2}>
                 <Text size="32px" fw={800} c="blue.9">
-                  {Math.round(overallAverage)}%
+                  {overallCompletion}%
                 </Text>
                 <Text size="xs" c="blue.7" fw={700} tt="uppercase">
-                  Overall
+                  Complete
                 </Text>
               </Stack>
             }
@@ -404,7 +419,7 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
             <Stack gap="lg">
               <Group justify="space-between" align="center">
                 <Text size="lg" fw={700} c="blue.9">
-                  Skills Overview
+                  Module Progress
                 </Text>
                 <Badge
                   size="md"
@@ -422,7 +437,7 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
                     />
                   }
                 >
-                  Mastery Level
+                  Completion %
                 </Badge>
               </Group>
 
@@ -450,7 +465,7 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
                       tickCount={6}
                     />
                     <Radar
-                      name="Your Score"
+                      name="Completion"
                       dataKey="score"
                       stroke="#8b5cf6"
                       fill="#8b5cf6"
@@ -485,7 +500,7 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
                 }}
               >
                 <Text size="xs" c="gray.6" ta="center" fw={500}>
-                  💡 Hover over each point to see detailed statistics
+                  💡 Hover over each point to see detailed progress
                 </Text>
               </Paper>
             </Stack>
@@ -494,7 +509,7 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
           {/* Module Stats */}
           <Stack gap={20}>
             <Text size="lg" fw={700} c="blue.9" mb={8}>
-              Module Accuracy Breakdown
+              Module Completion Breakdown
             </Text>
 
             {chartData.map((module) => {
@@ -543,9 +558,9 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
                             {module.subject}
                           </Text>
                           <Text size="xs" c="gray.6" fw={500}>
-                            {moduleData && moduleData.TotalQuestions > 0
-                              ? `${moduleData.TotalQuestions} questions • ${moduleData.TotalPoints} points`
-                              : "Not started yet"}
+                            {module.totalQuestions} of{" "}
+                            {module.totalModuleQuestions} questions •{" "}
+                            {module.totalPoints} points
                           </Text>
                         </Box>
                       </Group>
@@ -597,29 +612,29 @@ export function SkillsRadarChart({ childId }: RadarChartProps) {
               <Group gap={16}>
                 <ThemeIcon size={56} radius="xl" color="orange" variant="light">
                   <Text size="32px">
-                    {overallAverage >= 80
+                    {overallCompletion >= 80
                       ? "⭐"
-                      : overallAverage >= 60
+                      : overallCompletion >= 50
                       ? "🎯"
                       : "🚀"}
                   </Text>
                 </ThemeIcon>
                 <Box style={{ flex: 1 }}>
                   <Text size="md" fw={700} c="orange.9" mb={6}>
-                    {overallAverage >= 80
-                      ? "Amazing work! You're a safety superstar!"
-                      : overallAverage >= 60
-                      ? "Great progress! Keep practicing!"
-                      : overallAverage > 0
+                    {overallCompletion >= 80
+                      ? "Amazing work! You're almost there!"
+                      : overallCompletion >= 50
+                      ? "Great progress! Keep going!"
+                      : overallCompletion > 0
                       ? "You're doing great! Keep learning!"
                       : "Start your safety journey today!"}
                   </Text>
                   <Text size="sm" c="orange.8" style={{ lineHeight: 1.5 }}>
-                    {activeModules === 3
-                      ? "You've mastered all modules! Incredible achievement! 🎉"
-                      : `Try ${3 - activeModules} more ${
-                          activeModules === 2 ? "module" : "modules"
-                        } to complete your training`}
+                    {overallCompletion === 100
+                      ? "You've completed all modules! Incredible achievement! 🎉"
+                      : `${
+                          totalPossibleQuestions - totalCompletedQuestions
+                        } questions remaining across all modules`}
                   </Text>
                 </Box>
               </Group>

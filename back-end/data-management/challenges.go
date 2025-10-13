@@ -359,7 +359,7 @@ var challengeTitles = map[string]map[string][]string{
 			"🖼️ Real or Fake? Picture Puzzle",
 			"👀 Image Detective Starter",
 			"🎨 Spot the AI Art",
-			"📷 Photo Truth Game",
+			"📷 Photo Truth Quiz",
 			"🌈 Picture Perfect Quiz",
 		},
 		"medium": {
