@@ -438,3 +438,17 @@ func getLeaderBoard(db dataManagement) gin.HandlerFunc {
 		c.JSON(http.StatusOK, leaderboard)
 	}
 }
+
+func estimatePassword(g gamesInterface) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var params games.PasswordTime
+		if err := c.ShouldBindQuery(&params); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Incorrect format"})
+			return
+		}
+
+		time := g.EstimateTime(params, 50000)
+
+		c.JSON(http.StatusOK, gin.H{"time": time})
+	}
+}
