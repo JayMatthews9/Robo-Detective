@@ -21,6 +21,10 @@ import {
   IconRobot,
   IconLock,
   IconDeviceLaptop,
+  IconPhoto,
+  IconBulb,
+  IconTrendingUp,
+  IconKey,
 } from "@tabler/icons-react";
 import { useState } from "react";
 
@@ -28,32 +32,46 @@ const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
 
 const features = [
   {
-    title: "Build Critical IT Skills",
-    desc: "Kids learn fake content identification, best practices, and critical thinking skills through fun, interactive challenges.",
-    icon: IconDeviceLaptop,
-    color: "#6366F1",
-    bgColor: "#EEF2FF",
-  },
-  {
-    title: "Parent Dashboard",
-    desc: "Explore fundamental concepts and news to keep yourself informed about your child's progress and online safety.",
-    icon: IconChartBar,
-    color: "#8B5CF6",
-    bgColor: "#F5F3FF",
-  },
-  {
     title: "Spot AI vs Human Text",
-    desc: "A safe space to practice AI-generated content spotting through gamified lessons designed for young learners.",
+    desc: "Your child learns to identify AI-generated text through fun, age-appropriate challenges that build critical thinking skills for their digital future.",
     icon: IconRobot,
     color: "#10B981",
     bgColor: "#ECFDF5",
   },
   {
-    title: "Privacy-first",
-    desc: "Minimal data collection and clear privacy settings so you feel confident about your family's safety online.",
-    icon: IconLock,
-    color: "#F59E0B",
-    bgColor: "#FFFBEB",
+    title: "Spot AI vs Real Images",
+    desc: "Interactive visual lessons help your child spot the difference between real photos and AI-generated images, developing essential online safety awareness.",
+    icon: IconPhoto,
+    color: "#EC4899",
+    bgColor: "#FDF2F8",
+  },
+  {
+    title: "Password Hygiene Module",
+    desc: "Teaches kids how to create strong passwords and avoid common mistakes, showing them why good password habits matter for staying safe online.",
+    icon: IconKey,
+    color: "#EF4444",
+    bgColor: "#FEF2F2",
+  },
+  {
+    title: "Parent Dashboard",
+    desc: "Stay informed with easy-to-understand insights about AI, online safety trends, and your child's learning progress—all in one place.",
+    icon: IconChartBar,
+    color: "#8B5CF6",
+    bgColor: "#F5F3FF",
+  },
+  {
+    title: "Tips & Explanations",
+    desc: "Every challenge includes kid-friendly tips and clear explanations that help your child understand what they're learning and why it matters.",
+    icon: IconBulb,
+    color: "#14B8A6",
+    bgColor: "#F0FDFA",
+  },
+  {
+    title: "Progress Analytics",
+    desc: "Track your child's achievements and watch them improve over time with detailed reports that highlight their strengths and learning opportunities.",
+    icon: IconTrendingUp,
+    color: "#3B82F6",
+    bgColor: "#EFF6FF",
   },
 ];
 
@@ -159,7 +177,14 @@ export default function HomeParents() {
                     >
                       {feature.title}
                     </Text>
-                    <Text size="md" c="#6B7280" style={{ lineHeight: 1.7 }}>
+                    <Text
+                      size="md"
+                      c="#6B7280"
+                      style={{
+                        lineHeight: 1.7,
+                        textAlign: "justify",
+                      }}
+                    >
                       {feature.desc}
                     </Text>
                   </div>
