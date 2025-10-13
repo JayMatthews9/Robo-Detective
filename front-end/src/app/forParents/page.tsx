@@ -4,14 +4,14 @@
  * @remarks
  * This page is a hub for Parents to learn about technology, its rising
  * prevelance in Australia, and contextualises their children's environment.
- * It features statistics displayed on cards, headsup tips, and references, 
+ * It features statistics displayed on cards, headsup tips, and references,
  * sorted into collapsable sections:
- * 
+ *
  * - Everything about AI
  * - Online Safety and Your Kids
  * - What Parents Can Do
  * - References
- * 
+ *
  * Data is rendered from client-side, and is data is taken from the sources
  * listed to the user.
  */
@@ -64,8 +64,8 @@ const jua = Jua({ subsets: ["latin"], weight: "400", display: "swap" });
  * - Stack
  * - Group
  * - Simplegrid
- * - Accordion 
- * 
+ * - Accordion
+ *
  * @returns The rendered Parents page.
  */
 export default function ForParents() {
@@ -233,7 +233,7 @@ export default function ForParents() {
                   style={{ lineHeight: 1.7 }}
                 >
                   You've most likely heard of <strong>ChatGPT</strong> and{" "}
-                  <strong>Copilot</strong> — examples of what's known as{" "}
+                  <strong>Copilot</strong> examples of what's known as{" "}
                   <Badge
                     size="lg"
                     variant="light"
@@ -707,6 +707,9 @@ export default function ForParents() {
                         e.currentTarget.style.borderColor = "#E0F2FE";
                         e.currentTarget.style.boxShadow = "none";
                       }}
+                      component="a"
+                      href="https://www.childsafe.org.au/help-for-families/e-safety-online/"
+                      target="_blank"
                     >
                       <Stack gap="sm">
                         <Group justify="space-between">
@@ -718,9 +721,6 @@ export default function ForParents() {
                         <Text
                           size="sm"
                           c="#64748B"
-                          component="a"
-                          href="https://www.childsafe.org.au/help-for-families/e-safety-online/"
-                          target="_blank"
                           style={{ textDecoration: "none" }}
                         >
                           childsafe.org.au/help-for-families/e-safety-online
@@ -757,6 +757,9 @@ export default function ForParents() {
                         e.currentTarget.style.borderColor = "#E0F2FE";
                         e.currentTarget.style.boxShadow = "none";
                       }}
+                      component="a"
+                      href="https://www.esafety.gov.au/"
+                      target="_blank"
                     >
                       <Stack gap="sm">
                         <Group justify="space-between">
@@ -768,9 +771,6 @@ export default function ForParents() {
                         <Text
                           size="sm"
                           c="#64748B"
-                          component="a"
-                          href="https://www.esafety.gov.au/"
-                          target="_blank"
                           style={{ textDecoration: "none" }}
                         >
                           esafety.gov.au
@@ -812,24 +812,28 @@ export default function ForParents() {
                 <Paper
                   p="md"
                   radius="md"
+                  component="a"
+                  href="https://www.acma.gov.au/publications/2020-12/report/kids-and-mobiles-how-australian-children-are-using-mobile-phones"
+                  target="_blank"
                   style={{
-                    backgroundColor: "#F8FAFC",
-                    border: "1px solid #E2E8F0",
+                    backgroundColor: "white",
+                    border: "2px solid #E0F2FE",
+                    transition: "all 0.2s ease",
+                    cursor: "pointer",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = "#3B82F6";
+                    e.currentTarget.style.boxShadow =
+                      "0 4px 12px rgba(59, 130, 246, 0.15)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = "#E0F2FE";
+                    e.currentTarget.style.boxShadow = "none";
                   }}
                 >
                   <Text size="sm" c="#475569" style={{ lineHeight: 1.8 }}>
                     <strong>ACMA.</strong> (2020). Kids and mobiles: how
                     Australian children are using mobile phones. ACMA.gov.au.
-                    <Text
-                      component="a"
-                      href="https://www.acma.gov.au/publications/2020-12/report/kids-and-mobiles-how-australian-children-are-using-mobile-phones"
-                      target="_blank"
-                      c="blue"
-                      style={{ wordBreak: "break-word" }}
-                    >
-                      {" "}
-                      Link →
-                    </Text>
                   </Text>
                 </Paper>
 
@@ -837,23 +841,27 @@ export default function ForParents() {
                   p="md"
                   radius="md"
                   style={{
-                    backgroundColor: "#F8FAFC",
-                    border: "1px solid #E2E8F0",
+                    backgroundColor: "white",
+                    border: "2px solid #E0F2FE",
+                    transition: "all 0.2s ease",
+                    cursor: "pointer",
                   }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = "#3B82F6";
+                    e.currentTarget.style.boxShadow =
+                      "0 4px 12px rgba(59, 130, 246, 0.15)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = "#E0F2FE";
+                    e.currentTarget.style.boxShadow = "none";
+                  }}
+                  component="a"
+                  href="https://www.education.gov.au/schooling/resources/australian-framework-generative-artificial-intelligence-ai-schools"
+                  target="_blank"
                 >
                   <Text size="sm" c="#475569" style={{ lineHeight: 1.8 }}>
                     <strong>Department of Education.</strong> (2023). Australian
                     Framework for Generative Artificial Intelligence in Schools.
-                    <Text
-                      component="a"
-                      href="https://www.education.gov.au/schooling/resources/australian-framework-generative-artificial-intelligence-ai-schools"
-                      target="_blank"
-                      c="blue"
-                      style={{ wordBreak: "break-word" }}
-                    >
-                      {" "}
-                      Link →
-                    </Text>
                   </Text>
                 </Paper>
 
@@ -861,23 +869,27 @@ export default function ForParents() {
                   p="md"
                   radius="md"
                   style={{
-                    backgroundColor: "#F8FAFC",
-                    border: "1px solid #E2E8F0",
+                    backgroundColor: "white",
+                    border: "2px solid #E0F2FE",
+                    transition: "all 0.2s ease",
+                    cursor: "pointer",
                   }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = "#3B82F6";
+                    e.currentTarget.style.boxShadow =
+                      "0 4px 12px rgba(59, 130, 246, 0.15)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = "#E0F2FE";
+                    e.currentTarget.style.boxShadow = "none";
+                  }}
+                  component="a"
+                  href="https://www.esafety.gov.au/research/the-online-experiences-of-children-in-australia"
+                  target="_blank"
                 >
                   <Text size="sm" c="#475569" style={{ lineHeight: 1.8 }}>
                     <strong>eSafety Commissioner.</strong> (2025). The online
                     experiences of children in Australia.
-                    <Text
-                      component="a"
-                      href="https://www.esafety.gov.au/research/the-online-experiences-of-children-in-australia"
-                      target="_blank"
-                      c="blue"
-                      style={{ wordBreak: "break-word" }}
-                    >
-                      {" "}
-                      Link →
-                    </Text>
                   </Text>
                 </Paper>
 
@@ -885,23 +897,27 @@ export default function ForParents() {
                   p="md"
                   radius="md"
                   style={{
-                    backgroundColor: "#F8FAFC",
-                    border: "1px solid #E2E8F0",
+                    backgroundColor: "white",
+                    border: "2px solid #E0F2FE",
+                    transition: "all 0.2s ease",
+                    cursor: "pointer",
                   }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = "#3B82F6";
+                    e.currentTarget.style.boxShadow =
+                      "0 4px 12px rgba(59, 130, 246, 0.15)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = "#E0F2FE";
+                    e.currentTarget.style.boxShadow = "none";
+                  }}
+                  component="a"
+                  href="https://kpmg.com/au/en/media/media-releases/2025/04/global-study-reveals-australia-lags-in-trust-of-ai-despite-growing-use.html"
+                  target="_blank"
                 >
                   <Text size="sm" c="#475569" style={{ lineHeight: 1.8 }}>
                     <strong>KPMG.</strong> (2025, April 29). Global study
                     reveals Australia lags in trust of AI despite growing use.
-                    <Text
-                      component="a"
-                      href="https://kpmg.com/au/en/media/media-releases/2025/04/global-study-reveals-australia-lags-in-trust-of-ai-despite-growing-use.html"
-                      target="_blank"
-                      c="blue"
-                      style={{ wordBreak: "break-word" }}
-                    >
-                      {" "}
-                      Link →
-                    </Text>
                   </Text>
                 </Paper>
               </Stack>

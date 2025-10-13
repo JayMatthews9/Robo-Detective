@@ -240,7 +240,7 @@ export function ChildMobileUsageLineChart({
                       }}
                     />
                     <span style={{ flex: 1 }}>{item.name}:</span>
-                    <span style={{ fontWeight: 600, color: "#0f172a" }}>
+                    <span style={{ color: "#0f172a" }}>
                       {item.value.toFixed(1)}%
                     </span>
                   </Text>

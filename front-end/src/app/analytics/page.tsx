@@ -1,16 +1,16 @@
 /**
  * @fileoverview Analytics page for the Robo Detective web application.
- * 
+ *
  * @remarks
  * This page provides interactive graphs accompanied by accessible information
  * highlighting the key takeaways for each visualisation. It's focused on providing
  * contextual information about internet usage, mobile usage, and statistics related
  * to Australian children's behaviour online.
- * 
+ *
  * The layout is structured with various Mantine components, integrates shared UI components
- * such as `HeaderMegaMenu` and `FooterCentered` for global navigation and branding, and 
+ * such as `HeaderMegaMenu` and `FooterCentered` for global navigation and branding, and
  * analytics data from an external React Hook and external components.
- * 
+ *
  * @see {@link ../components/analytics-components/IntroSection.IntroSection | IntroSection}
  * @see {@link ../components/analytics-components/HouseholdInternetSection.HouseholdInternetSection | HouseholdInternetSection}
  * @see {@link ../components/analytics-components/MobileAccessSection.MobileAccessSection | MobileAccessSection}
@@ -46,9 +46,10 @@ import { PieChart } from "@mantine/charts";
 import { ChildInternetUsageBarChart } from "../components/Charts/ChildInternetUsageBarChart";
 import { ChildMobileUsageLineChart } from "../components/Charts/ChildMobileUsageLineChart";
 import { IconRestore } from "@tabler/icons-react";
-import { ChildMobileAccessRatesByCategoryStackChart,
-  MobileAccessData
- } from "../components/Charts/ChildMobileAccessRatesByCategory";
+import {
+  ChildMobileAccessRatesByCategoryStackChart,
+  MobileAccessData,
+} from "../components/Charts/ChildMobileAccessRatesByCategory";
 //no longer using user details
 //import { useChild } from "../context/ChildContext";
 
@@ -135,7 +136,7 @@ export default function Analytics() {
                     color: "#0891b2",
                   }}
                 >
-                  For Parents of Children Aged 7-11
+                  For Parents
                 </Badge>
                 <Title
                   className={jua.className}
@@ -150,7 +151,6 @@ export default function Analytics() {
                 >
                   Analytics Dashboard
                 </Title>
-      
 
                 <Text
                   size="xl"
