@@ -23,6 +23,7 @@ import {
   RingProgress,
   List,
   ThemeIcon,
+  Loader,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { TextGameCard } from "./TextGameCard";
@@ -40,6 +41,7 @@ import {
   IconX,
   IconBulb,
   IconTarget,
+  IconClock,
 } from "@tabler/icons-react";
 import { TUTORIAL_QUESTIONS } from "../mockData/tutorialQuestions";
 
@@ -95,6 +97,10 @@ export function PasswordGamePanel({
   const [correctAnswers, setCorrectAnswers] = useState(0);
   const [totalAnswers, setTotalAnswers] = useState(0);
   const [wasCorrect, setWasCorrect] = useState(false);
+
+  // NEW: Crack time state
+  const [crackTime, setCrackTime] = useState<string>("");
+  const [loadingCrackTime, setLoadingCrackTime] = useState(false);
 
   const params = useParams();
 
@@ -157,6 +163,28 @@ export function PasswordGamePanel({
     </Carousel.Slide>
   ));
 
+  // NEW: Function to estimate password crack time
+  async function estimatePasswordCrackTime(password: string) {
+    try {
+      setLoadingCrackTime(true);
+      const res = await fetch(`${API_URL}/passwordEstimate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+
+      if (!res.ok) throw new Error("Failed to estimate crack time");
+
+      const result = await res.json();
+      setCrackTime(result.time || "Unknown");
+    } catch (err) {
+      console.error("Error estimating crack time:", err);
+      setCrackTime("Unable to calculate");
+    } finally {
+      setLoadingCrackTime(false);
+    }
+  }
+
   async function handleGuess(
     strengthValue: number,
     child_id: number,
@@ -166,8 +194,17 @@ export function PasswordGamePanel({
   ) {
     try {
       setShowFeedback(true);
+      setCrackTime(""); // Reset crack time
 
       const ai = strengthValue <= 2;
+
+      // Get the current password for crack time estimation
+      const currentPassword = slidesData[currentSlide]?.TextContent || "";
+
+      // Start estimating crack time in parallel
+      if (currentPassword) {
+        estimatePasswordCrackTime(currentPassword);
+      }
 
       // TUTORIAL MODE
       if (isTutorialMode) {
@@ -193,6 +230,7 @@ export function PasswordGamePanel({
 
           setTimeout(() => {
             setShowExplanation(false);
+            setCrackTime(""); // Reset for next question
 
             if (embla) {
               const lastIndex = slidesData.length - 1;
@@ -215,7 +253,7 @@ export function PasswordGamePanel({
 
       // NORMAL MODE - Call API
       const body = {
-        strength_value: strengthValue, // number directly
+        strength_value: strengthValue,
         child_id,
         challenge_id,
         module_id,
@@ -231,12 +269,14 @@ export function PasswordGamePanel({
       const result = await res.json();
       setScore(result.totalPoints || result.score || 0);
 
-      // Show explanation from current slide
+      // Set wasCorrect based on API response
+      const isCorrectAnswer = result.correct === true;
+      setWasCorrect(isCorrectAnswer);
+
       const currentQuestionData = slidesData[currentSlide];
       if (currentQuestionData?.explanation) {
         setCurrentExplanation(currentQuestionData.explanation);
         setShowExplanation(true);
-        setWasCorrect(result.correct || false);
       }
 
       setTimeout(() => {
@@ -244,6 +284,7 @@ export function PasswordGamePanel({
 
         setTimeout(() => {
           setShowExplanation(false);
+          setCrackTime(""); // Reset for next question
 
           if (embla) {
             const lastIndex = slidesData.length - 1;
@@ -274,12 +315,12 @@ export function PasswordGamePanel({
     } catch (err) {
       console.error(err);
       setShowFeedback(false);
+      setLoadingCrackTime(false);
     }
   }
 
   async function getPasswordGame() {
     try {
-      // TUTORIAL MODE
       if (isTutorial) {
         const tutorialQuestions = TUTORIAL_QUESTIONS[game_module];
 
@@ -313,7 +354,6 @@ export function PasswordGamePanel({
         return;
       }
 
-      // NORMAL MODE - Fetch from API
       setIsTutorialMode(false);
 
       const res = await fetch(`${API_URL}/game`, {
@@ -334,13 +374,12 @@ export function PasswordGamePanel({
         return;
       }
 
-      // Transform API data - tips already come as array from API!
       const formattedData = result.map((item: any) => ({
         QuestionOrder: item.question_order,
         TextContent: item.text_content,
         ChallengeID: item.challenge_id,
         explanation: item.explanation || "",
-        tips: item.tips || [], // API now returns proper array!
+        tips: item.tips || [],
       }));
 
       setSlidesData(formattedData);
@@ -493,7 +532,7 @@ export function PasswordGamePanel({
                   dragFree: false,
                   slidesToScroll: 1,
                   loop: false,
-                  watchDrag: false, // Add this - disables mouse/touch dragging
+                  watchDrag: false,
                 }}
                 withControls={false}
                 style={{ cursor: "default" }}
@@ -664,37 +703,84 @@ export function PasswordGamePanel({
                 p="lg"
                 radius="lg"
                 style={{
-                  backgroundColor:
-                    wasCorrect || !isTutorialMode ? "#F0FDF4" : "#FEF3C7",
-                  border: `2px solid ${
-                    wasCorrect || !isTutorialMode ? "#10B981" : "#F59E0B"
-                  }`,
+                  backgroundColor: wasCorrect ? "#F0FDF4" : "#FEF3C7",
+                  border: `2px solid ${wasCorrect ? "#10B981" : "#F59E0B"}`,
                   marginTop: "8px",
                 }}
               >
-                <Stack gap="sm">
+                <Stack gap="md">
                   <Group gap="xs">
                     <IconBulb
                       size={24}
-                      color={
-                        wasCorrect || !isTutorialMode ? "#059669" : "#D97706"
-                      }
+                      color={wasCorrect ? "#059669" : "#D97706"}
                     />
                     <Text
                       size="lg"
                       fw={700}
-                      c={wasCorrect || !isTutorialMode ? "#059669" : "#D97706"}
+                      c={wasCorrect ? "#059669" : "#D97706"}
                     >
                       {isTutorialMode
                         ? wasCorrect
                           ? "Great job!"
                           : "Learning opportunity!"
-                        : "Explanation"}
+                        : wasCorrect
+                        ? "Correct!"
+                        : "Not quite right"}
                     </Text>
                   </Group>
                   <Text size="md" c="#1e293b" style={{ lineHeight: 1.6 }}>
                     {currentExplanation}
                   </Text>
+
+                  {/* NEW: Crack time information */}
+                  <Paper
+                    p="md"
+                    radius="md"
+                    style={{
+                      backgroundColor: "rgba(255, 255, 255, 0.7)",
+                      border: "1px solid #E5E7EB",
+                    }}
+                  >
+                    <Stack gap="sm">
+                      <Group gap="sm" align="center">
+                        <IconClock size={20} color="#6B7280" />
+                        <Text size="sm" fw={600} c="#374151">
+                          Time to crack with brute force:
+                        </Text>
+                        {loadingCrackTime ? (
+                          <Loader size="xs" color="#F97316" />
+                        ) : (
+                          <Badge
+                            size="lg"
+                            radius="md"
+                            variant="filled"
+                            color={
+                              crackTime.includes("Instantly") ||
+                              crackTime.includes("seconds") ||
+                              crackTime.includes("minutes")
+                                ? "red"
+                                : crackTime.includes("hours") ||
+                                  crackTime.includes("days")
+                                ? "orange"
+                                : "green"
+                            }
+                          >
+                            {crackTime || "Calculating..."}
+                          </Badge>
+                        )}
+                      </Group>
+                      <Text
+                        size="xs"
+                        c="#6B7280"
+                        style={{ lineHeight: 1.5, fontStyle: "italic" }}
+                      >
+                        ⚠️ This is a simplified estimate. Always follow strong
+                        password policies, use dedicated password strength
+                        checkers, and never share passwords with anyone online
+                        or offline.
+                      </Text>
+                    </Stack>
+                  </Paper>
                 </Stack>
               </Paper>
             )}

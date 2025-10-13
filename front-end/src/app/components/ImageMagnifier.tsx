@@ -19,7 +19,7 @@ interface ImageMagnifierProps {
 
 export function ImageMagnifier({
   src,
-  alt = "Game image",
+  alt = "Challenge Question image",
   magnifierSize = 150,
   zoomLevel = 2.5,
   isTutorial = false,
